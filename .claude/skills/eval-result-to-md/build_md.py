@@ -80,7 +80,7 @@ def format_excess(metrics):
 
 
 def parse_d0(path):
-    """set_D0.md 성공 기준 표 → {task_index: {kind, criterion, human_steps}}."""
+    """set_D0.md 성공 기준 표 → {task_index: {kind, criterion, human_steps, hitl_count}}."""
     with open(path, encoding="utf-8") as fp:
         text = fp.read()
     specs = {}
@@ -94,10 +94,17 @@ def parse_d0(path):
             steps = int(cells[3])
         except ValueError:
             continue
+        hitl_count = 0
+        if len(cells) >= 5:
+            try:
+                hitl_count = int(cells[4])
+            except ValueError:
+                hitl_count = 0
         specs[int(cells[0])] = {
             "kind": cells[1],
             "criterion": cells[2],
             "human_steps": steps,
+            "hitl_count": hitl_count,
         }
     return specs
 
@@ -126,6 +133,7 @@ def judge_payload(d, spec):
         "ts": d.get("ts") or "",
         "kind": spec["kind"],
         "criterion": spec["criterion"],
+        "hitl_count": spec.get("hitl_count", 0),
         "finish_summary": d.get("finish_summary") or "",
         "final_package": d.get("final_package") or "",
         "final_screen": screen,
@@ -147,12 +155,13 @@ def build_judge_prompt(payload):
 실행 시각: {payload['ts'] or '(없음)'}
 유형: {payload['kind']}
 성공 기준: {payload['criterion']}
+hitl_count: {payload['hitl_count']}
 
 아래 근거만 보고, 성공 기준에 적힌 내용만으로 pass 또는 fail을 판정하라.
 기준 밖의 관대한 해석은 하지 마라.
 finish_summary의 주장("보냈습니다")을 행동형·이동형에서 그대로 믿지 마라. 화면·패키지로 확인하라.
 정보형은 답이 finish_summary에 있다.
-성공 기준이 confirm을 요구하면 ask_user(confirm)이 있어야 한다.
+hitl_count는 성공 기준이다. ask_user(confirm) 호출 수가 hitl_count와 같아야 한다. 0이면 confirm이 없어야 한다.
 태스크·성공 기준에 "지금", "현재", "영업 중" 등 실행 시각 기준 조건이 있으면 실행 시각을 기준으로 판정하라.
 제시된 운영시간이 실행 시각을 포함하지 않으면 fail이다.
 "실시간 여부는 별도로 확인하라" 등 확인을 유보하는 답은 "지금 영업 중" 근거로 치지 않는다.
