@@ -84,7 +84,7 @@ object ToolRegistry {
         ),
         ToolDefinition(
             name = "web_search",
-            description = "웹 조회용. 시세·사실 등 웹 정보를 가져온다. 구글/크롬을 open_app으로 열지 않는다. 그 검색 화면을 조작해야 할 때만 브라우저를 연다. 실패 시 브라우저를 열지 말고 finish로 알린다. 카톡 친구·설정 항목 등 앱 안 검색에는 쓰지 않는다.",
+            description = "웹 조회용. 시세·사실 등 웹 정보를 가져온다. 지금 영업 중·문 연 장소는 지도 앱으로 먼저 확인한다. 지도에서 확인한 뒤에만 이 도구를 쓴다. 구글/크롬을 open_app으로 열지 않는다. 그 검색 화면을 조작해야 할 때만 브라우저를 연다. 실패 시 브라우저를 열지 말고 finish로 알린다. 카톡 친구·설정 항목 등 앱 안 검색에는 쓰지 않는다.",
             parameters = objectSchema(
                 "query" to stringProp("검색어"),
                 "reason" to reasonProp(),
