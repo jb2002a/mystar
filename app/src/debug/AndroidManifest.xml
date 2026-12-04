@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <receiver
+            android:name=".EvalCommandReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.mystar.agent.EVAL_START" />
+                <action android:name="com.mystar.agent.EVAL_STOP" />
+                <action android:name="com.mystar.agent.EVAL_STATUS" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
