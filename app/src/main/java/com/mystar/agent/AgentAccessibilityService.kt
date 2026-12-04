@@ -628,7 +628,7 @@ class AgentAccessibilityService : AccessibilityService() {
      * 호출마다 node id를 재발급하고 nodeCoords를 갱신한다.
      * root가 없으면 null.
      */
-    fun getScreenTree(): String? {
+    fun getScreenTree(raw: Boolean = EvalExperimentConfig.treeMode.value == TreeMode.RAW): String? {
         val root = rootInActiveWindow ?: return null
         clearScrollRefs()
         nodeCoords.clear()
@@ -636,14 +636,124 @@ class AgentAccessibilityService : AccessibilityService() {
         uiBoxSnapshot.clear()
         nodeCounter.set(0)
         val sb = StringBuilder()
+        var rawComparison: String? = null
+        val pkg = root.packageName?.toString().orEmpty()
         try {
-            buildNodeTree(root, sb, 0)
+            if (raw) {
+                buildRawNodeTree(root, sb, 0, recordMapping = true, rawCounter = nodeCounter)
+            } else {
+                buildNodeTree(root, sb, 0)
+                if (EvalQueueRunner.state.value.running) {
+                    val rawSb = StringBuilder()
+                    val cmpCounter = AtomicInteger(0)
+                    buildRawNodeTree(root, rawSb, 0, recordMapping = false, rawCounter = cmpCounter)
+                    rawComparison = rawSb.toString()
+                }
+            }
         } finally {
             root.recycle()
         }
+        val result = sb.toString()
+        if (rawComparison != null) {
+            saveTreeSnapshotComparison(pkg, result, rawComparison)
+        }
         refreshBoxOverlayIfVisible()
-        return sb.toString()
+        return result
     }
+
+    private fun saveTreeSnapshotComparison(pkg: String, compressed: String, raw: String) {
+        val compLines = compressed.lines().count { it.isNotBlank() }
+        val rawLines = raw.lines().count { it.isNotBlank() }
+        Log.i(
+            "EvalTreeStats",
+            "pkg=$pkg comp_nodes=$compLines comp_chars=${compressed.length} raw_nodes=$rawLines raw_chars=${raw.length}",
+        )
+        try {
+            val dir = java.io.File(filesDir, "eval/snapshots")
+            if (!dir.exists()) dir.mkdirs()
+            val safePkg = pkg.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifEmpty { "unknown" }
+            val file = java.io.File(dir, "${System.currentTimeMillis()}_$safePkg.json")
+            val json = org.json.JSONObject().apply {
+                put("pkg", pkg)
+                put("compressed_nodes", compLines)
+                put("compressed_chars", compressed.length)
+                put("raw_nodes", rawLines)
+                put("raw_chars", raw.length)
+                put("compressed_tree", compressed)
+                put("raw_tree", raw)
+            }
+            file.writeText(json.toString(2))
+        } catch (e: Exception) {
+            Log.w(TAG, "snapshot save failed: ${e.message}")
+        }
+    }
+
+    private fun buildRawNodeTree(
+        node: AccessibilityNodeInfo,
+        sb: StringBuilder,
+        depth: Int,
+        recordMapping: Boolean,
+        rawCounter: AtomicInteger,
+    ) {
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        val nodeId = "n${rawCounter.incrementAndGet()}"
+        val text = node.text?.toString()?.trim().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+
+        if (recordMapping) {
+            val cx = (bounds.left + bounds.right) / 2
+            val cy = (bounds.top + bounds.bottom) / 2
+            nodeCoords[nodeId] = Point(cx, cy)
+            val label = when {
+                text.isNotEmpty() -> sanitizeRawText(text)
+                desc.isNotEmpty() -> sanitizeRawText(desc)
+                else -> ""
+            }
+            if (label.isNotEmpty()) {
+                nodeLabels[nodeId] = label
+            }
+            if (node.isScrollable) {
+                nodeScrollRefs[nodeId] = AccessibilityNodeInfo.obtain(node)
+            }
+        }
+
+        val line = StringBuilder()
+        repeat(depth) { line.append("  ") }
+        line.append('[').append(nodeId).append("] ")
+        line.append(node.className?.toString().orEmpty().ifEmpty { "View" })
+        node.viewIdResourceName?.takeIf { it.isNotBlank() }?.let {
+            line.append(" id=").append(it)
+        }
+        line.append(" bounds=(")
+            .append(bounds.left).append(',').append(bounds.top).append(',')
+            .append(bounds.right).append(',').append(bounds.bottom).append(')')
+        line.append(" vis=").append(node.isVisibleToUser)
+        if (text.isNotEmpty()) line.append(" text=\"").append(sanitizeRawText(text)).append('"')
+        if (desc.isNotEmpty()) line.append(" desc=\"").append(sanitizeRawText(desc)).append('"')
+        if (node.isClickable) line.append(" clickable")
+        if (node.isLongClickable) line.append(" longClickable")
+        if (node.isEditable) line.append(" editable")
+        if (node.isScrollable) line.append(" scrollable")
+        if (node.isCheckable) line.append(if (node.isChecked) " checked" else " checkable")
+        if (node.isEnabled) line.append(" enabled")
+        if (node.isFocusable) line.append(" focusable")
+        if (node.isFocused) line.append(" focused")
+        if (node.isSelected) line.append(" selected")
+        sb.append(line).append('\n')
+
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            try {
+                buildRawNodeTree(child, sb, depth + 1, recordMapping, rawCounter)
+            } finally {
+                child.recycle()
+            }
+        }
+    }
+
+    private fun sanitizeRawText(raw: String): String =
+        raw.replace('\n', ' ').replace('\r', ' ').replace('"', '\'')
 
     private fun refreshBoxOverlayIfVisible() {
         if (!ServiceStatus.overlayEnabled.value || dumpOverlayHiddenForHitl) return

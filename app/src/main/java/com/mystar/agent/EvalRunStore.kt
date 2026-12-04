@@ -198,6 +198,8 @@ object EvalRunStore {
         )
         put("max_rounds", ReactAgent.MAX_ROUNDS)
         put("system_prompt_sha", LlmPrompt.systemPromptSha)
+        put("tree_mode", EvalExperimentConfig.treeMode.value.apiName)
+        put("screen_history_mode", EvalExperimentConfig.screenHistoryMode.value.apiName)
         put("app_version", BuildConfig.VERSION_NAME)
         put("app_version_code", BuildConfig.VERSION_CODE)
         put("device", Build.MODEL)

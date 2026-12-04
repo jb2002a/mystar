@@ -41,20 +41,6 @@ class EvalCommandReceiver : BroadcastReceiver() {
         val goalsB64 = intent.getStringExtra(EXTRA_GOALS_B64)?.trim().orEmpty()
         val singleGoal = intent.getStringExtra(EXTRA_GOAL)?.trim().orEmpty()
         val tasksSpec = intent.getStringExtra(EXTRA_TASKS)?.trim().orEmpty()
-        val treeModeRaw = intent.getStringExtra(EXTRA_TREE_MODE)
-        val historyModeRaw = intent.getStringExtra(EXTRA_HISTORY_MODE)
-        val treeMode = TreeMode.fromApiName(treeModeRaw)
-        if (treeMode == null) {
-            replyError("invalid tree_mode: $treeModeRaw")
-            return
-        }
-        val historyMode = ScreenHistoryMode.fromApiName(historyModeRaw)
-        if (historyMode == null) {
-            replyError("invalid history_mode: $historyModeRaw")
-            return
-        }
-        EvalExperimentConfig.setTreeMode(treeMode)
-        EvalExperimentConfig.setScreenHistoryMode(historyMode)
 
         val resolvedTasks: List<EvalQueueRunner.EvalTask> = when {
             goalsB64.isNotEmpty() -> {
@@ -151,7 +137,5 @@ class EvalCommandReceiver : BroadcastReceiver() {
         const val EXTRA_GOALS_B64 = "goals_b64"
         const val EXTRA_REPEAT = "repeat"
         const val EXTRA_COOLDOWN = "cooldown"
-        const val EXTRA_TREE_MODE = "tree_mode"
-        const val EXTRA_HISTORY_MODE = "history_mode"
     }
 }

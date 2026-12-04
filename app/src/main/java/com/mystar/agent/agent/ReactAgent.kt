@@ -213,6 +213,7 @@ class ReactAgent(
                 llmClient.buildSystemMessage(),
                 llmClient.buildGoalUserMessage(goal),
             )
+            val historyMode = com.mystar.agent.EvalExperimentConfig.screenHistoryMode.value
             val initialAppCatalog = llmClient.buildInitialAppCatalogMessage(appCatalog)
             // val initialScreenContext = llmClient.buildInitialScreenContextMessage(initialTree)
             var latestScreen: String? = null
@@ -255,6 +256,9 @@ class ReactAgent(
                     listOf(messages[0], initialAppCatalog) + messages.drop(1)
                 } else {
                     messages
+                }
+                if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
+                    return base
                 }
                 val screen = latestScreen ?: return base
                 val nodes = screen.lines().count { it.isNotBlank() }
@@ -356,13 +360,26 @@ class ReactAgent(
                     return false
                 }
 
-                messages.add(llmClient.buildToolResultMessage(toolCall.id, actionResult.message))
                 val status = if (actionResult.success) "OK" else "실패"
                 onEvent("ReAct: 결과 $status — ${actionResult.message.lineSequence().first()}")
 
-                if (toolCall.name !in NON_SCREEN_TOOLS) {
-                    val settle = refreshLatestScreen()
-                    toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
+                if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
+                    if (toolCall.name !in NON_SCREEN_TOOLS) {
+                        val settle = refreshLatestScreen()
+                        toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
+                    }
+                    val toolContent = if (toolCall.name !in NON_SCREEN_TOOLS && latestScreen != null) {
+                        "${actionResult.message}\n\n<current_screen>\n$latestScreen\n</current_screen>"
+                    } else {
+                        actionResult.message
+                    }
+                    messages.add(llmClient.buildToolResultMessage(toolCall.id, toolContent))
+                } else {
+                    messages.add(llmClient.buildToolResultMessage(toolCall.id, actionResult.message))
+                    if (toolCall.name !in NON_SCREEN_TOOLS) {
+                        val settle = refreshLatestScreen()
+                        toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
+                    }
                 }
                 if (cancelled()) return false
             }
