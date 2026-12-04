@@ -1,6 +1,7 @@
 package com.mystar.agent
 
 import android.content.Context
+import android.util.Log
 import com.mystar.agent.agent.AskUserAnswer
 import com.mystar.agent.agent.AskUserKind
 import com.mystar.agent.agent.AskUserPrompt
@@ -48,6 +49,8 @@ object EvalQueueRunner {
         val goal: String = "",
         val phase: String = "",
     )
+
+    private const val LOG_TAG = "EvalQueue"
 
     /** 홈/최근 앱 전환 후 화면이 자리 잡을 때까지. */
     private const val NAV_SETTLE_MS = 1_200L
@@ -119,26 +122,46 @@ object EvalQueueRunner {
         return tasks.size * repeat
     }
 
+    data class StartResult(
+        val queueId: String? = null,
+        val total: Int = 0,
+        val error: String? = null,
+    )
+
     /** @return 시작하지 못한 이유. 정상 시작이면 null. */
     fun start(): String? {
-        if (_state.value.running) return "큐가 이미 실행 중입니다"
         val tasks = selectedTasks()
-        if (tasks.isEmpty()) return "선택된 태스크가 없습니다"
         val repeat = _repeatText.value.trim().toIntOrNull()
         if (repeat == null || repeat < 1) return "반복 횟수는 1 이상이어야 합니다"
         val cooldownS = _cooldownText.value.trim().toIntOrNull()
         if (cooldownS == null || cooldownS < 0) return "쿨다운(초)은 0 이상이어야 합니다"
-        if (AgentAccessibilityService.instance == null) return "접근성 서비스가 연결되지 않았습니다"
+        return startWith(tasks, repeat, cooldownS).error
+    }
 
+    /**
+     * 외부 트리거(ADB 브로드캐스트 등) 또는 UI에서 지정한 태스크 목록으로 큐를 시작한다.
+     * 성공 시 [StartResult.queueId]와 [StartResult.total]을 돌려준다.
+     */
+    fun startWith(tasks: List<EvalTask>, repeat: Int, cooldownS: Int): StartResult {
+        if (_state.value.running) return StartResult(error = "큐가 이미 실행 중입니다")
+        if (tasks.isEmpty()) return StartResult(error = "선택된 태스크가 없습니다")
+        if (repeat < 1) return StartResult(error = "반복 횟수는 1 이상이어야 합니다")
+        if (cooldownS < 0) return StartResult(error = "쿨다운(초)은 0 이상이어야 합니다")
+        if (AgentAccessibilityService.instance == null) {
+            return StartResult(error = "접근성 서비스가 연결되지 않았습니다")
+        }
+
+        val queueId = queueIdFormat().format(Date())
+        val total = tasks.size * repeat
         stopRequested = false
         _state.value = QueueState(
             running = true,
-            total = tasks.size * repeat,
+            total = total,
             repeat = repeat,
             phase = "시작",
         )
-        scope.launch { runQueue(tasks, repeat, cooldownS * 1000L) }
-        return null
+        scope.launch { runQueue(queueId, tasks, repeat, cooldownS * 1000L) }
+        return StartResult(queueId = queueId, total = total)
     }
 
     /** 현재 런을 끊고 큐를 멈춘다. 진행 중이던 런의 평가 JSON은 그대로 저장된다. */
@@ -151,11 +174,18 @@ object EvalQueueRunner {
 
     private fun selectedTasks(): List<EvalTask> = _tasks.value.filter { it.checked }
 
-    private suspend fun runQueue(tasks: List<EvalTask>, repeat: Int, cooldownMs: Long) {
-        val queueId = queueIdFormat().format(Date())
+    private suspend fun runQueue(
+        queueId: String,
+        tasks: List<EvalTask>,
+        repeat: Int,
+        cooldownMs: Long,
+    ) {
         val total = tasks.size * repeat
         var done = 0
         var succeeded = 0
+        var status = "completed"
+        val taskIndices = tasks.joinToString(",") { it.index.toString() }
+        Log.i(LOG_TAG, "EVAL_QUEUE_START queue_id=$queueId total=$total tasks=$taskIndices")
         ServiceStatus.appendLog(
             "큐: 시작 — 태스크 ${tasks.size}개 × ${repeat}회 = ${total}런 (id=$queueId)",
         )
@@ -165,11 +195,13 @@ object EvalQueueRunner {
                 val goal = task.goal
                 for (attempt in 1..repeat) {
                     if (stopRequested) {
+                        status = "stopped"
                         ServiceStatus.appendLog("큐: 중단됨 — $done/$total 실행")
                         return
                     }
                     val service = AgentAccessibilityService.instance
                     if (service == null) {
+                        status = "accessibility_lost"
                         ServiceStatus.appendLog("큐: 접근성 서비스 끊김 — $done/$total 에서 중단")
                         return
                     }
@@ -186,6 +218,7 @@ object EvalQueueRunner {
                     )
                     val precondition = resetApps(service, cooldownMs)
                     if (stopRequested) {
+                        status = "stopped"
                         ServiceStatus.appendLog("큐: 중단됨 — $done/$total 실행")
                         return
                     }
@@ -202,6 +235,10 @@ object EvalQueueRunner {
                     )
                     done++
                     if (ok) succeeded++
+                    Log.i(
+                        LOG_TAG,
+                        "EVAL_RUN_DONE queue_id=$queueId done=$done total=$total task=$taskNo attempt=$attempt ok=$ok",
+                    )
                     ServiceStatus.appendLog(
                         "큐: [$done/$total] t$taskNo a$attempt 결과 ${if (ok) "성공" else "실패"}",
                     )
@@ -210,7 +247,15 @@ object EvalQueueRunner {
             }
             ServiceStatus.appendLog("큐: 완료 — $total 런 중 $succeeded 성공")
             AgentTts.instance?.speak("평가 큐를 마쳤습니다. $total 건 중 $succeeded 건 성공했습니다.")
+        } catch (t: Throwable) {
+            status = "error"
+            Log.e(LOG_TAG, "EVAL_QUEUE_ERROR queue_id=$queueId error=${t.message}", t)
+            throw t
         } finally {
+            Log.i(
+                LOG_TAG,
+                "EVAL_QUEUE_DONE queue_id=$queueId status=$status done=$done total=$total succeeded=$succeeded",
+            )
             _state.value = QueueState()
             stopRequested = false
         }
