@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     UI 조작 없이 ADB 브로드캐스트로 MyStar Agent 평가 큐를 실행하고 결과 JSON을 수집한다.
 
@@ -17,10 +17,6 @@ param(
     [string[]]$Goals = @(),
     [int]$Repeat = 1,
     [int]$Cooldown = 3,
-    [ValidateSet("compressed", "raw")]
-    [string]$TreeMode = "compressed",
-    [ValidateSet("ephemeral", "accumulate")]
-    [string]$HistoryMode = "ephemeral",
     [int]$TimeoutSec = 600,
     [switch]$KeepRemote,
     [switch]$Stop,
@@ -114,9 +110,7 @@ $broadcastArgs = @(
     "-a", "$package.EVAL_START",
     "-n", $receiver,
     "--ei", "repeat", "$Repeat",
-    "--ei", "cooldown", "$Cooldown",
-    "--es", "tree_mode", $TreeMode,
-    "--es", "history_mode", $HistoryMode
+    "--ei", "cooldown", "$Cooldown"
 )
 
 if ($Goals.Count -gt 0 -or $Goal) {
