@@ -20,7 +20,8 @@ param(
     [int]$TimeoutSec = 600,
     [switch]$KeepRemote,
     [switch]$Stop,
-    [switch]$Status
+    [switch]$Status,
+    [string]$AttemptName = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -60,6 +61,22 @@ function Parse-BroadcastData([string]$rawOutput) {
     $m = [regex]::Match($rawOutput, 'data="([^"]*)"')
     if (-not $m.Success) { return $null }
     return $m.Groups[1].Value
+}
+
+function Resolve-AttemptDir([string]$resultRoot, [string]$attemptName) {
+    if ($attemptName) {
+        return (Join-Path $resultRoot $attemptName)
+    }
+    $maxNum = 0
+    if (Test-Path $resultRoot) {
+        Get-ChildItem -Path $resultRoot -Directory | ForEach-Object {
+            if ($_.Name -match '^attempt_(\d+)$') {
+                $n = [int]$Matches[1]
+                if ($n -gt $maxNum) { $maxNum = $n }
+            }
+        }
+    }
+    return (Join-Path $resultRoot ("attempt_{0:D2}" -f ($maxNum + 1)))
 }
 
 $adb = Resolve-AdbPath
@@ -176,7 +193,8 @@ Write-Host "큐 종료: $doneLine"
 
 # 이번 queue_id에 해당하는 결과 JSON만 수집
 $remoteDir = "files/eval"
-$localDir = Join-Path $repoRoot "docs\evaluation\result\device\files\eval\$queueId"
+$resultRoot = Join-Path $repoRoot "docs\evaluation\result"
+$localDir = Resolve-AttemptDir $resultRoot $AttemptName
 New-Item -ItemType Directory -Force -Path $localDir | Out-Null
 
 $listOutput = & $adb exec-out run-as $package ls $remoteDir 2>&1
@@ -195,16 +213,25 @@ foreach ($f in $remoteFiles) {
     $matched = & $adb shell run-as $package grep -F -l "`"$queueId`"" $remotePath 2>$null
     if (-not $matched) { continue }
 
-    $localPath = Join-Path $localDir $f
-    cmd /c "`"$adb`" exec-out run-as $package cat `"$remotePath`" > `"$localPath`""
-    if ((Test-Path $localPath) -and ((Get-Item $localPath).Length -gt 0)) {
+    $tmpPath = Join-Path $localDir $f
+    cmd /c "`"$adb`" exec-out run-as $package cat `"$remotePath`" > `"$tmpPath`""
+    if ((Test-Path $tmpPath) -and ((Get-Item $tmpPath).Length -gt 0)) {
+        $j = Get-Content -Raw -Encoding UTF8 $tmpPath | ConvertFrom-Json
+        if ($null -ne $j.task_index -and $null -ne $j.attempt) {
+            $scenarioDir = Join-Path $localDir "scenario_$($j.task_index)"
+            New-Item -ItemType Directory -Force -Path $scenarioDir | Out-Null
+            $destPath = Join-Path $scenarioDir "$($j.task_index)-$($j.attempt).json"
+            Move-Item -Force -Path $tmpPath -Destination $destPath
+        } else {
+            $destPath = $tmpPath
+        }
         if (-not $KeepRemote) {
             & $adb shell run-as $package rm $remotePath | Out-Null
         }
-        $pulled += $localPath
+        $pulled += $destPath
     } else {
         Write-Warning "pull 실패: $f"
-        Remove-Item -ErrorAction SilentlyContinue $localPath
+        Remove-Item -ErrorAction SilentlyContinue $tmpPath
     }
 }
 
@@ -228,5 +255,5 @@ if ($pulled.Count -gt 0) {
             FinalPkg = $j.final_package
         }
     }
-    $rows | Format-Table -AutoSize
+    $rows | Sort-Object TaskIdx, Attempt | Format-Table -AutoSize
 }
