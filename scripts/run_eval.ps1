@@ -17,6 +17,10 @@ param(
     [string[]]$Goals = @(),
     [int]$Repeat = 1,
     [int]$Cooldown = 3,
+    [ValidateSet("compressed", "raw")]
+    [string]$TreeMode = "compressed",
+    [ValidateSet("ephemeral", "accumulate")]
+    [string]$HistoryMode = "ephemeral",
     [int]$TimeoutSec = 600,
     [switch]$KeepRemote,
     [switch]$Stop,
@@ -127,7 +131,9 @@ $broadcastArgs = @(
     "-a", "$package.EVAL_START",
     "-n", $receiver,
     "--ei", "repeat", "$Repeat",
-    "--ei", "cooldown", "$Cooldown"
+    "--ei", "cooldown", "$Cooldown",
+    "--es", "tree_mode", $TreeMode,
+    "--es", "history_mode", $HistoryMode
 )
 
 if ($Goals.Count -gt 0 -or $Goal) {
