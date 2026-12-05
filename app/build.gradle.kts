@@ -82,13 +82,13 @@ android {
         buildConfig = true
     }
 
-    // 골든셋 원본은 docs/evaluation/set_D0.md 하나. copyEvalSet이 여기로 복사한다.
+    // 시나리오 원본은 docs/evaluation/scenario_database.md 하나. copyEvalSet이 여기로 복사한다.
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/evalAssets"))
 }
 
-/** 골든셋 원본 문서를 assets/eval/로 복사한다. 셋은 문서에서만 고친다. */
-val copyEvalSet by tasks.registering(Copy::class) {
-    from(rootProject.file("docs/evaluation/set_D0.md"))
+/** 시나리오 원본 문서를 assets/eval/로 복사한다. 셋은 문서에서만 고친다. */
+val copyEvalSet by tasks.registering(Sync::class) {
+    from(rootProject.file("docs/evaluation/scenario_database.md"))
     into(layout.buildDirectory.dir("generated/evalAssets/eval"))
 }
 

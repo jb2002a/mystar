@@ -4,17 +4,15 @@ import android.content.Context
 import java.io.IOException
 
 /**
- * 골든셋 원본. 원본 파일은 docs/evaluation/set_D0.md 하나이며,
+ * 시나리오 데이터베이스 원본. 원본 파일은 docs/evaluation/scenario_database.md 하나이며,
  * 빌드 시 assets로 복사된다(app/build.gradle.kts의 copyEvalSet).
  *
- * `<!-- tasks:start -->`와 `<!-- tasks:end -->` 사이의 번호 목록만 태스크로 읽는다.
+ * HTML 마커 없이 비어 있지 않은 각 줄을 순서대로 태스크로 읽는다 (`1. ` 접두사 선택적 제거).
  * 목록 순서가 task_index (1-based).
  */
 object EvalSet {
-    const val ASSET_PATH = "eval/set_D0.md"
+    const val ASSET_PATH = "eval/scenario_database.md"
 
-    private const val BEGIN_MARKER = "<!-- tasks:start -->"
-    private const val END_MARKER = "<!-- tasks:end -->"
     private val ITEM_REGEX = Regex("""^\d+\.\s+(.+)$""")
 
     fun load(context: Context): List<String> {
@@ -28,16 +26,10 @@ object EvalSet {
     }
 
     fun parse(markdown: String): List<String> {
-        val lines = markdown.lines()
-        val begin = lines.indexOfFirst { it.trim() == BEGIN_MARKER }
-        val end = lines.indexOfFirst { it.trim() == END_MARKER }
-        if (begin < 0 || end <= begin) {
-            ServiceStatus.appendLog("골든셋 파싱 실패 — tasks 마커를 찾지 못함")
-            return emptyList()
-        }
-        return lines.subList(begin + 1, end)
-            .mapNotNull { line ->
-                ITEM_REGEX.find(line.trim())?.groupValues?.get(1)?.trim()
+        return markdown.lines()
+            .map { line ->
+                val trimmed = line.trim()
+                ITEM_REGEX.find(trimmed)?.groupValues?.get(1)?.trim() ?: trimmed
             }
             .filter { it.isNotEmpty() }
     }
