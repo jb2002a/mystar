@@ -1,0 +1,9 @@
+{
+  "pkg": "com.android.settings.intelligence",
+  "compressed_nodes": 4,
+  "compressed_chars": 81,
+  "raw_nodes": 10,
+  "raw_chars": 1388,
+  "compressed_tree": "[n1] \"상위 메뉴로 이동\" tap\n[n2] \"글씨 크기\" tap edit\n[n3] \"검색창 지우기\" tap\n[n4] \"검색 결과가 없습니다\"\n",
+  "raw_tree": "[n1] android.widget.FrameLayout bounds=(0,0,720,1480) vis=true enabled\n  [n2] android.widget.TextView id=com.android.settings.intelligence:id\/collpasing_app_bar_extended_title bounds=(0,48,720,81) vis=false text=\"검색\" enabled\n  [n3] androidx.appcompat.widget.LinearLayoutCompat id=com.android.settings.intelligence:id\/search_view bounds=(0,56,720,152) vis=true enabled focusable\n    [n4] android.widget.ImageView id=com.android.settings.intelligence:id\/search_back_btn bounds=(40,60,104,148) vis=true desc=\"상위 메뉴로 이동\" clickable longClickable enabled focusable\n    [n5] android.widget.EditText id=com.android.settings.intelligence:id\/search_src_text bounds=(104,60,612,148) vis=true text=\"글씨 크기\" clickable longClickable editable enabled focusable focused\n    [n6] android.widget.ImageView id=com.android.settings.intelligence:id\/search_close_btn bounds=(612,60,700,148) vis=true desc=\"검색창 지우기\" clickable longClickable enabled focusable\n  [n7] android.widget.TextView bounds=(0,73,0,135) vis=false text=\"설정\" enabled\n  [n8] android.widget.ScrollView id=com.android.settings.intelligence:id\/extra_result_info_layout bounds=(0,184,720,786) vis=true enabled focusable\n    [n9] android.widget.TextView bounds=(0,452,720,518) vis=true text=\"검색 결과가 없습니다\" enabled\n  [n10] android.view.ViewGroup id=com.android.settings.intelligence:id\/list_results bounds=(0,786,720,786) vis=false enabled focusable\n"
+}
