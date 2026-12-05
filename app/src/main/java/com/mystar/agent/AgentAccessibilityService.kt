@@ -1015,11 +1015,6 @@ object ServiceStatus {
     private val _overlayEnabled = MutableStateFlow(false)
     val overlayEnabled: StateFlow<Boolean> = _overlayEnabled.asStateFlow()
 
-    private val _pendingGoal = MutableStateFlow(
-        "설정 열어서 배터리 항목까지 들어가줘",
-    )
-    val pendingGoal: StateFlow<String> = _pendingGoal.asStateFlow()
-
     private val _hitlMicGranted = MutableStateFlow(false)
     val hitlMicGranted: StateFlow<Boolean> = _hitlMicGranted.asStateFlow()
 
@@ -1053,10 +1048,6 @@ object ServiceStatus {
             .apply()
         _overlayEnabled.value = enabled
         AgentAccessibilityService.instance?.setOverlayVisible(enabled)
-    }
-
-    fun setPendingGoal(goal: String) {
-        _pendingGoal.value = goal
     }
 
     fun appendLog(message: String) {
