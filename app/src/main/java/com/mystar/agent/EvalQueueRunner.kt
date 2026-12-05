@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
  */
 object EvalQueueRunner {
 
-    /** 골든셋 한 줄. [index]는 set_D0.md 번호(1-based)로 고정. */
+    /** 골든셋 한 줄. [index]는 scenario_database.md 번호(1-based)로 고정. */
     data class EvalTask(
         val index: Int,
         val goal: String,
@@ -304,7 +304,7 @@ object EvalQueueRunner {
     }
 
     /**
-     * 큐 실행은 사람이 지켜보지 않는다. set_D0.md 채점 규정상 ask_user(confirm)은
+     * 큐 실행은 사람이 지켜보지 않는다. scenario_database.md 채점 규정상 ask_user(confirm)은
      * 목표 문장 자체를 승인으로 보므로 자동 승인하고, missing_info는 채워줄 정보가
      * 없으므로 즉시 실패(ask_user_abort) 처리한다.
      */
