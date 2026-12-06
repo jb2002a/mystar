@@ -142,7 +142,12 @@ object EvalQueueRunner {
      * 외부 트리거(ADB 브로드캐스트 등) 또는 UI에서 지정한 태스크 목록으로 큐를 시작한다.
      * 성공 시 [StartResult.queueId]와 [StartResult.total]을 돌려준다.
      */
-    fun startWith(tasks: List<EvalTask>, repeat: Int, cooldownS: Int): StartResult {
+    fun startWith(
+        tasks: List<EvalTask>,
+        repeat: Int,
+        cooldownS: Int,
+        skipReset: Boolean = false,
+    ): StartResult {
         if (_state.value.running) return StartResult(error = "큐가 이미 실행 중입니다")
         if (tasks.isEmpty()) return StartResult(error = "선택된 태스크가 없습니다")
         if (repeat < 1) return StartResult(error = "반복 횟수는 1 이상이어야 합니다")
@@ -160,7 +165,7 @@ object EvalQueueRunner {
             repeat = repeat,
             phase = "시작",
         )
-        scope.launch { runQueue(queueId, tasks, repeat, cooldownS * 1000L) }
+        scope.launch { runQueue(queueId, tasks, repeat, cooldownS * 1000L, skipReset) }
         return StartResult(queueId = queueId, total = total)
     }
 
@@ -179,6 +184,7 @@ object EvalQueueRunner {
         tasks: List<EvalTask>,
         repeat: Int,
         cooldownMs: Long,
+        skipReset: Boolean,
     ) {
         val total = tasks.size * repeat
         var done = 0
@@ -214,9 +220,13 @@ object EvalQueueRunner {
                         attempt = attempt,
                         repeat = repeat,
                         goal = goal,
-                        phase = "앱 정리",
+                        phase = if (skipReset) "실행" else "앱 정리",
                     )
-                    val precondition = resetApps(service, cooldownMs)
+                    val precondition = if (skipReset) {
+                        "snapshot"
+                    } else {
+                        resetApps(service, cooldownMs)
+                    }
                     if (stopRequested) {
                         status = "stopped"
                         ServiceStatus.appendLog("큐: 중단됨 — $done/$total 실행")
