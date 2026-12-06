@@ -1,0 +1,74 @@
+{
+    "ts": "2026-12-06T19:51:03+09:00",
+    "queue_id": "20261206T195055",
+    "task_index": 6,
+    "attempt": 1,
+    "run_config": {
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "llm_host": "api.openai.com",
+        "llm_provider": "openai_compat",
+        "temperature": 0,
+        "max_rounds": 20,
+        "system_prompt_sha": "1c4524ed",
+        "tree_mode": "compressed",
+        "screen_history_mode": "ephemeral",
+        "app_version": "1.0.1",
+        "app_version_code": 101,
+        "device": "sdk_gphone64_x86_64",
+        "sdk_int": 37,
+        "precondition": "snapshot"
+    },
+    "task": "원광대병원으로 가는 카카오택시 불러줘.",
+    "elapsed_s": 6.6,
+    "rounds": 2,
+    "tokens_in": 3064,
+    "tokens_out": 98,
+    "tokens_total": 3162,
+    "cost_usd": null,
+    "end_reason": "finish",
+    "end_error": null,
+    "finished": true,
+    "finish_summary": "카카오 T 앱을 찾지 못해 택시 호출을 진행하지 못했습니다.",
+    "hitl_count": 0,
+    "final_package": "com.google.android.apps.nexuslauncher",
+    "final_screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 6일 (일)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"설정\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n",
+    "tools": [
+        {
+            "round": 1,
+            "name": "open_app",
+            "reason": "원광대병원으로 가는 카카오택시 호출을 시작하기 위해 카카오 T를 엽니다.",
+            "args": {
+                "package": "com.kakao.taxi",
+                "reason": "원광대병원으로 가는 카카오택시 호출을 시작하기 위해 카카오 T를 엽니다."
+            },
+            "ok": true,
+            "result": "앱 실행: com.kakao.taxi",
+            "settle": "matched",
+            "tokens_in": 1537,
+            "tokens_out": 49,
+            "tokens_total": 1586,
+            "llm_ms": 2264,
+            "tool_ms": 21,
+            "screen": null
+        },
+        {
+            "round": 2,
+            "name": "finish",
+            "reason": "현재 화면에 카카오 T 앱이 표시되지 않았습니다.",
+            "args": {
+                "summary": "카카오 T 앱을 찾지 못해 택시 호출을 진행하지 못했습니다.",
+                "reason": "현재 화면에 카카오 T 앱이 표시되지 않았습니다."
+            },
+            "ok": true,
+            "result": "finish: 카카오 T 앱을 찾지 못해 택시 호출을 진행하지 못했습니다.",
+            "settle": null,
+            "tokens_in": 1527,
+            "tokens_out": 49,
+            "tokens_total": 1576,
+            "llm_ms": 1786,
+            "tool_ms": 0,
+            "screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 6일 (일)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"설정\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+        }
+    ]
+}

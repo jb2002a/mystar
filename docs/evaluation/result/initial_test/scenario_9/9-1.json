@@ -1,0 +1,57 @@
+{
+    "ts": "2026-12-06T19:53:15+09:00",
+    "queue_id": "20261206T195310",
+    "task_index": 9,
+    "attempt": 1,
+    "run_config": {
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "llm_host": "api.openai.com",
+        "llm_provider": "openai_compat",
+        "temperature": 0,
+        "max_rounds": 20,
+        "system_prompt_sha": "1c4524ed",
+        "tree_mode": "compressed",
+        "screen_history_mode": "ephemeral",
+        "app_version": "1.0.1",
+        "app_version_code": 101,
+        "device": "sdk_gphone64_x86_64",
+        "sdk_int": 37,
+        "precondition": "snapshot"
+    },
+    "task": "가까운 동사무소 전화번호 찾아줘.",
+    "elapsed_s": 3.3,
+    "rounds": 1,
+    "tokens_in": 1532,
+    "tokens_out": 67,
+    "tokens_total": 1599,
+    "cost_usd": null,
+    "end_reason": "ask_user_abort",
+    "end_error": "ask_user 실패: 사용자가 작업을 중단했습니다.",
+    "finished": false,
+    "finish_summary": null,
+    "hitl_count": 0,
+    "final_package": "com.google.android.apps.nexuslauncher",
+    "final_screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 6일 (일)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"설정\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n",
+    "tools": [
+        {
+            "round": 1,
+            "name": "ask_user",
+            "reason": "가까운 동사무소의 기준 위치가 필요합니다.",
+            "args": {
+                "question": "가까운 동사무소를 찾으려면 현재 위치나 찾고 싶은 동네(시·구·동)를 알려주세요.",
+                "kind": "missing_info",
+                "reason": "가까운 동사무소의 기준 위치가 필요합니다."
+            },
+            "ok": false,
+            "result": "ask_user 실패: 사용자가 작업을 중단했습니다.",
+            "settle": null,
+            "tokens_in": 1532,
+            "tokens_out": 67,
+            "tokens_total": 1599,
+            "llm_ms": 2469,
+            "tool_ms": 16,
+            "screen": null
+        }
+    ]
+}
