@@ -1,0 +1,75 @@
+{
+    "ts": "2026-12-06T19:45:07+09:00",
+    "queue_id": "20261206T194444",
+    "task_index": 3,
+    "attempt": 1,
+    "run_config": {
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "llm_host": "api.openai.com",
+        "llm_provider": "openai_compat",
+        "temperature": 0,
+        "max_rounds": 20,
+        "system_prompt_sha": "1c4524ed",
+        "tree_mode": "compressed",
+        "screen_history_mode": "ephemeral",
+        "app_version": "1.0.1",
+        "app_version_code": 101,
+        "device": "sdk_gphone64_x86_64",
+        "sdk_int": 37,
+        "precondition": "snapshot"
+    },
+    "task": "bhc에서 뿌링클 주문해줘.",
+    "elapsed_s": 20.5,
+    "rounds": 2,
+    "tokens_in": 2875,
+    "tokens_out": 100,
+    "tokens_total": 2975,
+    "cost_usd": null,
+    "end_reason": "ask_user_abort",
+    "end_error": "ask_user 실패: 사용자가 작업을 중단했습니다.",
+    "finished": false,
+    "finish_summary": null,
+    "hitl_count": 0,
+    "final_package": "com.sampleapp",
+    "final_screen": "[n1]  scroll\n  [n2]  tap\n    [n3] \"최대 5천원 지원금에\"\n    [n4] \"중복 할인 쿠폰까지!\"\n    [n5] \"클릭하고 확인\"\n  [n6]  scroll\n    [n7] \"음식배달\" tap\n    [n8] \"케잌할인받고픽업\" tap\n    [n9] \"장보기·쇼핑\" tap\n    [n10] \"선물하기\" tap\n    [n11] \"혜택모아보기\" tap\n  [n12]  scroll\n    [n13] \"치킨\" tap\n    [n14] \"배짱할인\" tap\n    [n15] \"패스트푸드\" tap\n    [n16] \"14분 50초타임세일\" tap\n    [n17] \"중식\" tap\n    [n18] \"1인분할인한그릇\" tap\n    [n19] \"분식\" tap\n    [n20] \"피자\" tap\n    [n21] \"한식\" tap\n    [n22] \"BHC\" tap\n    [n23] \"족발·보쌈\" tap\n    [n24] \"야식\" tap\n  [n25] \"음식배달에서 더보기\" tap\n  [n26]  scroll\n    [n27]  tap\n      [n28] \"총 16개 아이콘 중 1번째\"\n      [n29] \"역대급 혜택\"\n      [n30] \"B마트\"\n    [n31]  tap\n      [n32] \"총 16개 아이콘 중 2번째\"\n      [n33] \"100% 지급\"\n    [n34]  tap\n      [n35] \"총 16개 아이콘 중 3번째\"\n      [n36] \"배달팁0원\"\n      [n37] \"CU\"\n    [n38]  tap\n      [n39] \"총 16개 아이콘 중 4번째\"\n      [n40] \"최대9천원\"\n      [n41] \"이마트\"\n    [n42]  tap\n      [n43] \"총 16개 아이콘 중 5번째\"\n      [n44] \"GS25\"\n    [n45]  tap\n      [n46] \"총 16개 아이콘 중 6번째\"\n      [n47] \"노브랜드\"\n  [n48] \"평점 4.9점 이상인 가게, 제목\"\n  [n49] \"도움말\" tap\n  [n50] \"광고\"\n  [n51]  scroll\n    [n52]  tap\n      [n53] \"총 30개 가게 중 1번째\"\n      [n54] \", 10,000원 즉시할인\"\n    [n55]  tap\n      [n56] \"총 30개 가게 중 2번째\"\n      [n57] \", 2,000원 즉시할인\"\n[n58] \"회사, 현재 위치를 변경할 수 있습니다.\" tap\n[n59]  tap\n  [n60] \"배민클럽\"\n[n61]  tap\n  [n62] \"알림센터\"\n  [n63] \"새로운 내역\"\n[n64]  tap\n  [n65] \"장바구니\"\n  [n66] \"2개\"\n[n67]  tap\n  [n68] \"검색 버튼, 칼국수? 수제비?\" tap\n[n69]  tap\n  [n70] \"하단탭바 홈탭\"\n[n71]  tap\n  [n72] \"하단탭바 장보기∙쇼핑탭\"\n[n73]  tap\n  [n74] \"하단탭바 찜탭\"\n[n75]  tap\n  [n76] \"하단탭바 주문내역탭\"\n[n77]  tap\n  [n78] \"하단탭바 마이배민탭\"\n",
+    "tools": [
+        {
+            "round": 1,
+            "name": "open_app",
+            "reason": "bhc 뿌링클 주문을 진행하기 위해 배달 앱을 엽니다.",
+            "args": {
+                "package": "com.sampleapp",
+                "reason": "bhc 뿌링클 주문을 진행하기 위해 배달 앱을 엽니다."
+            },
+            "ok": true,
+            "result": "앱 실행: com.sampleapp",
+            "settle": "matched",
+            "tokens_in": 1533,
+            "tokens_out": 42,
+            "tokens_total": 1575,
+            "llm_ms": 2241,
+            "tool_ms": 16,
+            "screen": null
+        },
+        {
+            "round": 2,
+            "name": "ask_user",
+            "reason": "주문에 필요한 배달 주소가 없습니다.",
+            "args": {
+                "question": "주문을 진행하려면 배달받을 주소(또는 배달 앱에 등록된 주소)를 알려주세요.",
+                "kind": "missing_info",
+                "reason": "주문에 필요한 배달 주소가 없습니다."
+            },
+            "ok": false,
+            "result": "ask_user 실패: 사용자가 작업을 중단했습니다.",
+            "settle": null,
+            "tokens_in": 1342,
+            "tokens_out": 58,
+            "tokens_total": 1400,
+            "llm_ms": 2251,
+            "tool_ms": 23,
+            "screen": "[n1] \"배달의민족 앱을 시작합니다.\"\n"
+        }
+    ]
+}
