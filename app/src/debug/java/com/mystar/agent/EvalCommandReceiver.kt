@@ -38,6 +38,7 @@ class EvalCommandReceiver : BroadcastReceiver() {
     private fun handleStart(context: Context, intent: Intent) {
         val repeat = intent.getIntExtra(EXTRA_REPEAT, 1)
         val cooldown = intent.getIntExtra(EXTRA_COOLDOWN, 3)
+        val skipReset = intent.getBooleanExtra(EXTRA_SKIP_RESET, false)
         val goalsB64 = intent.getStringExtra(EXTRA_GOALS_B64)?.trim().orEmpty()
         val singleGoal = intent.getStringExtra(EXTRA_GOAL)?.trim().orEmpty()
         val tasksSpec = intent.getStringExtra(EXTRA_TASKS)?.trim().orEmpty()
@@ -109,6 +110,7 @@ class EvalCommandReceiver : BroadcastReceiver() {
             tasks = resolvedTasks,
             repeat = repeat,
             cooldownS = cooldown,
+            skipReset = skipReset,
         )
         if (res.error != null) {
             replyError(res.error)
@@ -153,5 +155,6 @@ class EvalCommandReceiver : BroadcastReceiver() {
         const val EXTRA_COOLDOWN = "cooldown"
         const val EXTRA_TREE_MODE = "tree_mode"
         const val EXTRA_HISTORY_MODE = "history_mode"
+        const val EXTRA_SKIP_RESET = "skip_reset"
     }
 }

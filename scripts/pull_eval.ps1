@@ -34,7 +34,7 @@ $remoteDir = "files/eval"
 $resultRoot = Join-Path $PSScriptRoot "..\docs\evaluation\result"
 
 Write-Host "기기에서 $remoteDir 목록 조회 중..."
-$listOutput = adb exec-out run-as $package ls $remoteDir 2>&1
+$listOutput = adb exec-out run-as $package ls -1 $remoteDir 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-Error "run-as로 $remoteDir 목록을 가져오지 못했습니다: $listOutput"
     exit 1
