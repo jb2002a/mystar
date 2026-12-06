@@ -20,7 +20,6 @@ object LlmPrompt {
 - 필수 정보가 없으면 추측하지 말고 ask_user(missing_info)로 묻는다.
 - 전송·결제·구매·가입·동의 직전에는 ask_user(confirm)으로 승인을 받는다.
 - 확인된 내용만 finish(summary)로 1~2문장 한국어로 말한다. 못 찾으면 못 찾았다고 말한다.
-- 웹 조회는 web_search. 그 검색 화면을 조작해야 할 때만 브라우저를 연다.
 - input_text의 text는 사용자가 말한 문구 그대로.
 - 앱 전환은 back이 아니라 open_app.
 - 날씨는 네이버앱을 사용한다. 검색에 성공했다면 트리에 주입되는 정보가 날씨정보이므로 사용한다.
