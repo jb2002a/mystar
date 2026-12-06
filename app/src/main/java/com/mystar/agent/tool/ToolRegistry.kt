@@ -2,7 +2,6 @@ package com.mystar.agent.tool
 
 import android.content.Intent
 import com.mystar.agent.AgentAccessibilityService
-import com.mystar.agent.search.WebSearchClient
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -62,15 +61,6 @@ object ToolRegistry {
             ),
         ),
         ToolDefinition(
-            name = "web_search",
-            description = "웹 검색 API로 시세·사실 등 웹 정보를 가져온다. 구글/크롬을 open_app으로 열지 않는다. 실패 시 브라우저를 열지 말고 finish로 알린다. 카톡 친구·설정 항목 등 앱 안 검색에는 쓰지 않는다.",
-            parameters = objectSchema(
-                "query" to stringProp("검색어"),
-                "reason" to reasonProp(),
-                required = listOf("query", "reason"),
-            ),
-        ),
-        ToolDefinition(
             name = "ask_user",
             description = "루프를 멈추고 사용자에게 질문한다. 한 호출에 하나만. " +
                 "kind=missing_info: 목표에 없는 필수 정보(수신자, 보낼 메시지 내용, 날짜, 도착역 등)를 묻는다(자유 텍스트 답). " +
@@ -108,7 +98,6 @@ object ToolRegistry {
             "input_text" -> executeInputText(call.args)
             "back" -> executeBack(call.args)
             "scroll" -> executeScroll(call.args)
-            "web_search" -> executeWebSearch(call.args)
             "ask_user" -> executeAskUser(call.args)
             "finish" -> executeFinish(call.args)
             else -> ToolResult(false, "알 수 없는 도구: ${call.name}")
@@ -197,12 +186,6 @@ object ToolRegistry {
         } else {
             ToolResult(false, "scroll($nodeId, $direction) 실패 (scroll 마크 없음 또는 스크롤 불가)")
         }
-    }
-
-    private fun executeWebSearch(args: JsonObject): ToolResult {
-        val query = requireString(args, "query")
-            ?: return ToolResult(false, "query 인자 필요")
-        return WebSearchClient.shared.search(query)
     }
 
     /** ReactAgent가 UI 대기 전에 인자 검증용으로 호출한다. 실제 대기는 onAskUser 콜백에서 수행. */

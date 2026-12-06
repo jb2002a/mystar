@@ -313,9 +313,7 @@ class ReactAgent(
                         onAskUser = onAskUser,
                         aborted = { stopRequested.get() },
                     )
-                    else -> withContext(
-                        if (toolCall.name == "web_search") Dispatchers.IO else Dispatchers.Default,
-                    ) {
+                    else -> withContext(Dispatchers.Default) {
                         ToolRegistry.execute(toolCall)
                     }
                 }
@@ -490,7 +488,7 @@ class ReactAgent(
         const val DEFAULT_FINISH_SUMMARY = "작업을 마쳤습니다."
         const val ASK_USER_TIMEOUT_MS = 15_000L
 
-        private val NON_SCREEN_TOOLS = setOf("web_search")
+        private val NON_SCREEN_TOOLS = emptySet<String>()
 
         val shared = ReactAgent()
     }
