@@ -1,6 +1,6 @@
 {
-    "ts": "2026-12-06T19:53:15+09:00",
-    "queue_id": "20261206T195310",
+    "ts": "2026-12-07T02:11:05+09:00",
+    "queue_id": "20261207T021040",
     "task_index": 9,
     "attempt": 1,
     "run_config": {
@@ -10,7 +10,7 @@
         "llm_provider": "openai_compat",
         "temperature": 0,
         "max_rounds": 20,
-        "system_prompt_sha": "1c4524ed",
+        "system_prompt_sha": "451a0c75",
         "tree_mode": "compressed",
         "screen_history_mode": "ephemeral",
         "app_version": "1.0.1",
@@ -20,38 +20,130 @@
         "precondition": "snapshot"
     },
     "task": "가까운 동사무소 전화번호 찾아줘.",
-    "elapsed_s": 3.3,
-    "rounds": 1,
-    "tokens_in": 1532,
-    "tokens_out": 67,
-    "tokens_total": 1599,
+    "elapsed_s": 24.3,
+    "rounds": 6,
+    "tokens_in": 9854,
+    "tokens_out": 290,
+    "tokens_total": 10144,
     "cost_usd": null,
     "end_reason": "ask_user_abort",
     "end_error": "ask_user 실패: 사용자가 작업을 중단했습니다.",
     "finished": false,
     "finish_summary": null,
     "hitl_count": 0,
-    "final_package": "com.google.android.apps.nexuslauncher",
-    "final_screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 6일 (일)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"설정\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n",
+    "final_package": "com.google.android.googlequicksearchbox",
+    "final_screen": "[n1]  tap\n  [n2] \"돌아가기\" tap\n  [n3] \"가까운 동사무소 전화번호\" tap edit\n  [n4] \"삭제\" tap\n  [n5] \"예상 검색어\"\n    [n6]  tap\n      [n7] \"추천 검색어 가까운 동사무소.\"\n        [n8] \"가까운 동사무소\"\n        [n9] \"가까운 동사무소에 관한 예상 검색어 표시\" tap\n    [n10]  tap\n      [n11] \"추천 검색어 가까운 동사무소 찾아줘.\"\n        [n12] \"가까운 동사무소 찾아줘\"\n        [n13] \"가까운 동사무소 찾아줘에 관한 예상 검색어 표시\" tap\n    [n14]  tap\n      [n15] \"추천 검색어 가까운 주민 센터 찾기.\"\n        [n16] \"가까운 주민 센터 찾기\"\n        [n17] \"가까운 주민 센터 찾기에 관한 예상 검색어 표시\" tap\n    [n18]  tap\n      [n19] \"추천 검색어 가까운 행정 기관.\"\n        [n20] \"가까운 행정 기관\"\n        [n21] \"가까운 행정 기관에 관한 예상 검색어 표시\" tap\n",
     "tools": [
         {
             "round": 1,
-            "name": "ask_user",
-            "reason": "가까운 동사무소의 기준 위치가 필요합니다.",
+            "name": "open_app",
+            "reason": "가까운 동사무소의 전화번호를 검색하기 위해 Google 앱을 엽니다.",
             "args": {
-                "question": "가까운 동사무소를 찾으려면 현재 위치나 찾고 싶은 동네(시·구·동)를 알려주세요.",
+                "package": "com.google.android.googlequicksearchbox",
+                "reason": "가까운 동사무소의 전화번호를 검색하기 위해 Google 앱을 엽니다."
+            },
+            "ok": true,
+            "result": "앱 실행: com.google.android.googlequicksearchbox",
+            "settle": "matched",
+            "tokens_in": 1363,
+            "tokens_out": 47,
+            "tokens_total": 1410,
+            "llm_ms": 2583,
+            "tool_ms": 15,
+            "screen": null
+        },
+        {
+            "round": 2,
+            "name": "tap_node",
+            "reason": "동사무소 검색어를 입력할 검색 화면으로 이동합니다.",
+            "args": {
+                "node_id": "n14",
+                "reason": "동사무소 검색어를 입력할 검색 화면으로 이동합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n14 \"검색\") OK",
+            "settle": "matched",
+            "tokens_in": 1704,
+            "tokens_out": 37,
+            "tokens_total": 1741,
+            "llm_ms": 1565,
+            "tool_ms": 109,
+            "screen": "[n1] \"Google 기념일 로고\"\n[n2]  tap\n  [n3] \"AI 모드 기록\"\n[n4] \"Jaebin Lee binjae2@gmail.com Google One ..\" tap\n[n5]  tap\n  [n6] \"AI 모드\"\n[n7]  tap\n  [n8] \"라이브 검색\"\n  [n9] \"라이브 검색\"\n[n10]  tap\n  [n11] \"이미지 생성\"\n  [n12] \"🍌\"\n[n13]  tap\n  [n14] \"검색\"\n  [n15]  tap\n    [n16] \"음성 검색\"\n  [n17]  tap\n    [n18] \"카메라 검색\"\n[n19]  scroll\n  [n20]  scroll\n    [n21]  tap\n      [n22] \"MU\"\n      [n23] \"-4.47%\"\n      [n24] \"$727.08\"\n      [n25] \"주가 하락률\"\n    [n26] \"토트넘 홋스퍼 FC vs. 아스널 FC. 오늘, 오전 1:30\" tap\n      [n27] \"인기, TOT 대 ARS\"\n      [n28] \"라이브\"\n      [n29] \"1\"\n      [n30] \"-\"\n      [n31] \"0\"\n    [n32]  tap\n      [n33] \"TOT · 프리미어리그\"\n      [n34] \"팀 관련 업데이트 받기\"\n  [n35]  tap\n    [n36] \"얘네는 자기 게임 홍보할 생각이 없다 ( AGF후기\"\n    [n37] \"아카라이브, 7시간\" tap\n      [n38] \"아카라이브\"\n    [n39] \"좋아요\" tap\n    [n40] \"얘네는 자기 게임 홍보할 생각이 없다 ( AGF후기 공유\" tap\n    [n41] \"옵션 더보기\" tap\n  [n42]  tap\n[n43] \"홈\"\n[n44] \"검색\" tap\n[n45] \"알림\" tap\n[n46] \"활동\" tap\n"
+        },
+        {
+            "round": 3,
+            "name": "input_text",
+            "reason": "가까운 동사무소의 전화번호를 검색합니다.",
+            "args": {
+                "node_id": "n3",
+                "text": "가까운 동사무소 전화번호",
+                "reason": "가까운 동사무소의 전화번호를 검색합니다."
+            },
+            "ok": true,
+            "result": "input_text(n3) OK",
+            "settle": "matched",
+            "tokens_in": 1678,
+            "tokens_out": 48,
+            "tokens_total": 1726,
+            "llm_ms": 1902,
+            "tool_ms": 440,
+            "screen": "[n1]  tap\n  [n2] \"돌아가기\" tap\n  [n3] \"검색…\" tap edit\n  [n4] \"음성 검색\" tap\n  [n5] \"카메라 검색\" tap\n  [n6] \"예상 검색어\" scroll\n    [n7]  tap\n      [n8] \"최근 검색 키유 만두.\"\n        [n9] \"키유 만두\"\n    [n10]  tap\n      [n11] \"최근 검색 익산역에서 원광대학교병원까지 버스타고가는법.\"\n        [n12] \"익산역에서 원광대학교병원까지 버스타고가는법\"\n    [n13]  tap\n      [n14] \"최근 검색 치치직컵.\"\n        [n15] \"치치직컵\"\n    [n16]  tap\n      [n17] \"최근 검색 이리갤.\"\n        [n18] \"이리갤\"\n    [n19]  tap\n      [n20] \"최근 검색 치지직컵.\"\n        [n21] \"치지직컵\"\n    [n22]  tap\n      [n23] \"최근 검색 엘리 에스더.\"\n        [n24] \"엘리 에스더\"\n    [n25]  tap\n      [n26] \"최근 검색 이리챈.\"\n        [n27] \"이리챈\"\n    [n28]  tap\n      [n29] \"최근 검색 촠ㅋ.\"\n        [n30] \"촠ㅋ\"\n    [n31]  tap\n      [n32] \"최근 검색 키유 1주년.\"\n        [n33] \"키유 1주년\"\n    [n34]  tap\n      [n35] \"최근 검색 gew.\"\n        [n36] \"gew\"\n"
+        },
+        {
+            "round": 4,
+            "name": "tap_node",
+            "reason": "입력한 검색어를 실행할 수 있도록 검색 입력창을 활성화합니다.",
+            "args": {
+                "node_id": "n3",
+                "reason": "입력한 검색어를 실행할 수 있도록 검색 입력창을 활성화합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n3 \"가까운 동사무소 전화번호\") OK",
+            "settle": "matched",
+            "tokens_in": 1638,
+            "tokens_out": 40,
+            "tokens_total": 1678,
+            "llm_ms": 2137,
+            "tool_ms": 104,
+            "screen": "[n1]  tap\n  [n2] \"돌아가기\" tap\n  [n3] \"가까운 동사무소 전화번호\" tap edit\n  [n4] \"삭제\" tap\n  [n5] \"예상 검색어\"\n    [n6]  tap\n      [n7] \"추천 검색어 가까운 동사무소.\"\n        [n8] \"가까운 동사무소\"\n        [n9] \"가까운 동사무소에 관한 예상 검색어 표시\" tap\n    [n10]  tap\n      [n11] \"추천 검색어 가까운 동사무소 찾아줘.\"\n        [n12] \"가까운 동사무소 찾아줘\"\n        [n13] \"가까운 동사무소 찾아줘에 관한 예상 검색어 표시\" tap\n    [n14]  tap\n      [n15] \"추천 검색어 가까운 주민 센터 찾기.\"\n        [n16] \"가까운 주민 센터 찾기\"\n        [n17] \"가까운 주민 센터 찾기에 관한 예상 검색어 표시\" tap\n    [n18]  tap\n      [n19] \"추천 검색어 가까운 행정 기관.\"\n        [n20] \"가까운 행정 기관\"\n        [n21] \"가까운 행정 기관에 관한 예상 검색어 표시\" tap\n"
+        },
+        {
+            "round": 5,
+            "name": "input_text",
+            "reason": "검색어를 입력창에 그대로 입력합니다.",
+            "args": {
+                "node_id": "n3",
+                "text": "가까운 동사무소 전화번호",
+                "reason": "검색어를 입력창에 그대로 입력합니다."
+            },
+            "ok": true,
+            "result": "input_text(n3) OK",
+            "settle": "matched",
+            "tokens_in": 1705,
+            "tokens_out": 44,
+            "tokens_total": 1749,
+            "llm_ms": 1918,
+            "tool_ms": 441,
+            "screen": "[n1]  tap\n  [n2] \"돌아가기\" tap\n  [n3] \"가까운 동사무소 전화번호\" tap edit\n  [n4] \"삭제\" tap\n  [n5] \"예상 검색어\"\n    [n6]  tap\n      [n7] \"추천 검색어 가까운 동사무소.\"\n        [n8] \"가까운 동사무소\"\n        [n9] \"가까운 동사무소에 관한 예상 검색어 표시\" tap\n    [n10]  tap\n      [n11] \"추천 검색어 가까운 동사무소 찾아줘.\"\n        [n12] \"가까운 동사무소 찾아줘\"\n        [n13] \"가까운 동사무소 찾아줘에 관한 예상 검색어 표시\" tap\n    [n14]  tap\n      [n15] \"추천 검색어 가까운 주민 센터 찾기.\"\n        [n16] \"가까운 주민 센터 찾기\"\n        [n17] \"가까운 주민 센터 찾기에 관한 예상 검색어 표시\" tap\n    [n18]  tap\n      [n19] \"추천 검색어 가까운 행정 기관.\"\n        [n20] \"가까운 행정 기관\"\n        [n21] \"가까운 행정 기관에 관한 예상 검색어 표시\" tap\n"
+        },
+        {
+            "round": 6,
+            "name": "ask_user",
+            "reason": "가까운 동사무소를 특정하려면 사용자의 위치 정보가 필요합니다.",
+            "args": {
+                "question": "현재 위치가 필요합니다. 어느 지역(동네명, 주소 또는 현재 위치 기준)에서 가까운 동사무소를 찾을까요?",
                 "kind": "missing_info",
-                "reason": "가까운 동사무소의 기준 위치가 필요합니다."
+                "reason": "가까운 동사무소를 특정하려면 사용자의 위치 정보가 필요합니다."
             },
             "ok": false,
             "result": "ask_user 실패: 사용자가 작업을 중단했습니다.",
             "settle": null,
-            "tokens_in": 1532,
-            "tokens_out": 67,
-            "tokens_total": 1599,
-            "llm_ms": 2469,
-            "tool_ms": 16,
-            "screen": null
+            "tokens_in": 1766,
+            "tokens_out": 74,
+            "tokens_total": 1840,
+            "llm_ms": 2055,
+            "tool_ms": 17,
+            "screen": "[n1]  tap\n  [n2] \"돌아가기\" tap\n  [n3] \"가까운 동사무소 전화번호\" tap edit\n  [n4] \"삭제\" tap\n  [n5] \"예상 검색어\"\n    [n6]  tap\n      [n7] \"추천 검색어 가까운 동사무소.\"\n        [n8] \"가까운 동사무소\"\n        [n9] \"가까운 동사무소에 관한 예상 검색어 표시\" tap\n    [n10]  tap\n      [n11] \"추천 검색어 가까운 동사무소 찾아줘.\"\n        [n12] \"가까운 동사무소 찾아줘\"\n        [n13] \"가까운 동사무소 찾아줘에 관한 예상 검색어 표시\" tap\n    [n14]  tap\n      [n15] \"추천 검색어 가까운 주민 센터 찾기.\"\n        [n16] \"가까운 주민 센터 찾기\"\n        [n17] \"가까운 주민 센터 찾기에 관한 예상 검색어 표시\" tap\n    [n18]  tap\n      [n19] \"추천 검색어 가까운 행정 기관.\"\n        [n20] \"가까운 행정 기관\"\n        [n21] \"가까운 행정 기관에 관한 예상 검색어 표시\" tap\n"
         }
     ]
 }
