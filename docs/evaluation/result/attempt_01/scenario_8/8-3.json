@@ -1,0 +1,255 @@
+{
+    "ts": "2026-12-08T23:38:49+09:00",
+    "queue_id": "20261208T233644",
+    "task_index": 8,
+    "attempt": 1,
+    "run_config": {
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "llm_host": "api.openai.com",
+        "llm_provider": "openai_compat",
+        "temperature": 0,
+        "max_rounds": 20,
+        "system_prompt_sha": "451a0c75",
+        "tree_mode": "compressed",
+        "screen_history_mode": "ephemeral",
+        "app_version": "1.0.1",
+        "app_version_code": 101,
+        "device": "sdk_gphone64_x86_64",
+        "sdk_int": 37,
+        "precondition": "snapshot"
+    },
+    "task": "유투브에서 아무 예능 틀고 자막 켜줘.",
+    "elapsed_s": 119.4,
+    "rounds": 12,
+    "tokens_in": 22422,
+    "tokens_out": 514,
+    "tokens_total": 22936,
+    "cost_usd": null,
+    "end_reason": "finish",
+    "end_error": null,
+    "finished": true,
+    "finish_summary": "유튜브에서 예능 영상 재생을 시작했고 자막을 켰습니다.",
+    "hitl_count": 0,
+    "final_package": "com.google.android.youtube",
+    "final_screen": "[n1] \"동영상 플레이어\"\n[n2] \"1시간 45분 45초 중 42분 51초\" tap\n[n3]  scroll\n  [n4]  tap\n    [n5] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n      [n6] \"#예능썰\" tap\n    [n7]  tap\n      [n8] \"@TVPeople\"\n    [n9] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n  [n10] \"TV-People 구독자 428만명\" tap\n  [n11] \"TV-People을(를) 구독합니다.\" tap\n    [n12] \"구독\"\n  [n13] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n  [n14] \"동영상에 싫어요 표시\" tap off\n  [n15] \"공유\" tap\n  [n16] \"질문하기\" tap\n  [n17] \"추가 작업\" tap\n  [n18]  tap\n    [n19] \"댓글\"\n    [n20] \"11\"\n    [n21]  scroll\n      [n22]  tap\n        [n23] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n  [n24] \"【#예능썰】 가끔 생각나는 개그맨 1위 김수용(수드래곤) 레전드 썰 모음..\" tap\n    [n25] \"TV-People 채널로 이동\" tap\n    [n26] \"작업 메뉴\" tap\n  [n27] \"【#예능썰】괴짜 가족 실사판💥 거를 타선 없는 레전드 웃수저 가족썰 모..\" tap\n",
+    "tools": [
+        {
+            "round": 1,
+            "name": "open_app",
+            "reason": "유튜브에서 예능 영상을 찾아 재생하기 위해 앱을 엽니다.",
+            "args": {
+                "package": "com.google.android.youtube",
+                "reason": "유튜브에서 예능 영상을 찾아 재생하기 위해 앱을 엽니다."
+            },
+            "ok": true,
+            "result": "앱 실행: com.google.android.youtube",
+            "settle": "matched",
+            "tokens_in": 1368,
+            "tokens_out": 42,
+            "tokens_total": 1410,
+            "llm_ms": 3924,
+            "tool_ms": 130,
+            "screen": null
+        },
+        {
+            "round": 2,
+            "name": "tap_node",
+            "reason": "예능 영상을 검색하기 위해 유튜브 검색을 엽니다.",
+            "args": {
+                "node_id": "n4",
+                "reason": "예능 영상을 검색하기 위해 유튜브 검색을 엽니다."
+            },
+            "ok": true,
+            "result": "tap_node(n4 \"검색\") OK",
+            "settle": "matched",
+            "tokens_in": 1346,
+            "tokens_out": 38,
+            "tokens_total": 1384,
+            "llm_ms": 2476,
+            "tool_ms": 355,
+            "screen": "[n1]  scroll\n  [n2] \"YouTube Premium\"\n  [n3] \"알림\" tap\n  [n4] \"검색\" tap\n[n5] \"홈\" tap\n  [n6] \"홈\"\n[n7] \"Shorts\" tap\n  [n8] \"Shorts\"\n[n9] \"만들기\" tap\n[n10] \"구독: 새로운 콘텐츠 이용 가능\" tap\n  [n11] \"새로운 콘텐츠 시청 가능\"\n  [n12] \"구독\"\n[n13] \"내 페이지\" tap\n  [n14] \"내 페이지\"\n"
+        },
+        {
+            "round": 3,
+            "name": "input_text",
+            "reason": "유튜브에서 예능 영상을 검색하기 위해 검색어를 입력합니다.",
+            "args": {
+                "node_id": "n2",
+                "text": "예능",
+                "reason": "유튜브에서 예능 영상을 검색하기 위해 검색어를 입력합니다."
+            },
+            "ok": true,
+            "result": "input_text(n2) OK",
+            "settle": "matched",
+            "tokens_in": 1687,
+            "tokens_out": 44,
+            "tokens_total": 1731,
+            "llm_ms": 2653,
+            "tool_ms": 770,
+            "screen": "[n1] \"위로 이동\" tap\n[n2] \"YouTube 검색\" tap edit\n[n3] \"음성 검색\" tap\n[n4]  scroll\n  [n5]  tap\n    [n6] \"메아 눈물\"\n    [n7] \"메아 눈물 제안 수정\" tap\n  [n8]  tap\n    [n9] \"유니버스 더빙게임\"\n    [n10] \"유니버스 더빙게임 제안 수정\" tap\n  [n11]  tap\n    [n12] \"예능\"\n    [n13] \"예능 제안 수정\" tap\n  [n14]  tap\n    [n15] \"임영웅 노래\"\n    [n16] \"임영웅 노래 제안 수정\" tap\n  [n17]  tap\n    [n18] \"퇴사할게요\"\n    [n19] \"퇴사할게요 제안 수정\" tap\n  [n20]  tap\n    [n21] \"아리사 가지\"\n    [n22] \"아리사 가지 제안 수정\" tap\n  [n23]  tap\n    [n24] \"킥복싱\"\n    [n25] \"킥복싱 제안 수정\" tap\n  [n26]  tap\n    [n27] \"미스터비스트\"\n    [n28] \"미스터비스트 제안 수정\" tap\n  [n29]  tap\n    [n30] \"다르만\"\n    [n31] \"다르만 제안 수정\" tap\n  [n32]  tap\n    [n33] \"cluade fm\"\n    [n34] \"cluade fm 제안 수정\" tap\n  [n35]  tap\n    [n36] \"스타 추리게임운명 제안 수정\" tap\n"
+        },
+        {
+            "round": 4,
+            "name": "tap_node",
+            "reason": "입력한 예능 검색어를 실행하기 위해 제안 항목을 탭합니다.",
+            "args": {
+                "node_id": "n5",
+                "reason": "입력한 예능 검색어를 실행하기 위해 제안 항목을 탭합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n5 \"예능\") OK",
+            "settle": "matched",
+            "tokens_in": 1713,
+            "tokens_out": 42,
+            "tokens_total": 1755,
+            "llm_ms": 2382,
+            "tool_ms": 126,
+            "screen": "[n1] \"위로 이동\" tap\n[n2] \"예능\" tap edit\n[n3] \"지우기\" tap\n[n4]  tap\n  [n5] \"예능\"\n  [n6] \"예능 제안 수정\" tap\n[n7]  tap\n  [n8] \"예능의기원\"\n  [n9] \"예능의기원 제안 수정\" tap\n[n10]  tap\n  [n11] \"최용수 예능\"\n  [n12] \"최용수 예능 제안 수정\" tap\n[n13]  tap\n  [n14] \"최용수 가족 예능\"\n  [n15] \"최용수 가족 예능 제안 수정\" tap\n[n16]  tap\n  [n17] \"일본 예능\"\n  [n18] \"일본 예능 제안 수정\" tap\n[n19]  tap\n  [n20] \"리센느 예능\"\n  [n21] \"리센느 예능 제안 수정\" tap\n[n22]  tap\n  [n23] \"코르티스 예능\"\n  [n24] \"코르티스 예능 제안 수정\" tap\n[n25]  tap\n  [n26] \"에이티즈 예능\"\n  [n27] \"에이티즈 예능 제안 수정\" tap\n[n28]  tap\n  [n29] \"빅뱅 예능\"\n  [n30] \"빅뱅 예능 제안 수정\" tap\n[n31]  tap\n  [n32] \"서바이벌 예능\"\n  [n33] \"서바이벌 예능 제안 수정\" tap\n"
+        },
+        {
+            "round": 5,
+            "name": "tap_node",
+            "reason": "검색 결과의 예능 영상을 재생하기 위해 해당 영상을 탭합니다.",
+            "args": {
+                "node_id": "n11",
+                "reason": "검색 결과의 예능 영상을 재생하기 위해 해당 영상을 탭합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n11 \"【#예능썰】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알바..\") OK",
+            "settle": "matched",
+            "tokens_in": 1654,
+            "tokens_out": 40,
+            "tokens_total": 1694,
+            "llm_ms": 2297,
+            "tool_ms": 120,
+            "screen": "[n1] \"위로 이동\" tap\n[n2] \"예능\" tap\n[n3] \"지우기\" tap\n[n4] \"음성 검색\" tap\n[n5] \"옵션 더보기\" tap\n[n6]  scroll\n  [n7] \"스폰서 - 유일한 가족 AI 요금제로 월 ₩7,500에 5명과 공유 - ..\" tap\n    [n8] \"옵션 더보기\" tap\n    [n9] \"시청\" tap\n    [n10] \"가입\" tap\n  [n11] \"【#예능썰】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알바..\" tap\n[n12] \"홈\" tap\n  [n13] \"홈\"\n[n14] \"Shorts\" tap\n  [n15] \"Shorts\"\n[n16] \"만들기\" tap\n[n17] \"구독: 새로운 콘텐츠 이용 가능\" tap\n  [n18] \"새로운 콘텐츠 시청 가능\"\n  [n19] \"구독\"\n[n20] \"내 페이지\" tap\n  [n21] \"내 페이지\"\n"
+        },
+        {
+            "round": 6,
+            "name": "tap_node",
+            "reason": "재생 중인 영상의 플레이어 컨트롤을 표시해 자막 설정에 접근합니다.",
+            "args": {
+                "node_id": "n1",
+                "reason": "재생 중인 영상의 플레이어 컨트롤을 표시해 자막 설정에 접근합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n1 \"1시간 45분 45초 중 42분 2초\") OK",
+            "settle": "matched",
+            "tokens_in": 1553,
+            "tokens_out": 43,
+            "tokens_total": 1596,
+            "llm_ms": 2932,
+            "tool_ms": 478,
+            "screen": "[n1] \"1시간 45분 45초 중 42분 2초\" tap\n[n2] \"【#예능썰】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알바..\"\n[n3] \"조회수 9.9만회\"\n"
+        },
+        {
+            "round": 7,
+            "name": "tap_node",
+            "reason": "플레이어의 추가 컨트롤을 열어 자막 설정을 찾습니다.",
+            "args": {
+                "node_id": "n2",
+                "reason": "플레이어의 추가 컨트롤을 열어 자막 설정을 찾습니다."
+            },
+            "ok": true,
+            "result": "tap_node(n2) OK",
+            "settle": "matched",
+            "tokens_in": 1879,
+            "tokens_out": 40,
+            "tokens_total": 1919,
+            "llm_ms": 2559,
+            "tool_ms": 244,
+            "screen": "[n1] \"1시간 45분 45초 중 42분 10초\" tap\n[n2]  tap\n  [n3] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n    [n4] \"#예능썰\" tap\n  [n5]  tap\n    [n6] \"@TVPeople\"\n  [n7] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n[n8] \"TV-People 구독자 428만명\" tap\n[n9] \"TV-People을(를) 구독합니다.\" tap\n  [n10] \"구독\"\n[n11] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n[n12] \"동영상에 싫어요 표시\" tap off\n[n13] \"공유\" tap\n[n14] \"질문하기\" tap\n[n15] \"추가 작업\" tap\n[n16]  tap\n  [n17] \"댓글\"\n  [n18] \"11\"\n  [n19]  scroll\n    [n20]  tap\n      [n21] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n"
+        },
+        {
+            "round": 8,
+            "name": "tap_node",
+            "reason": "영상 설명 패널을 닫아 플레이어의 자막 설정 컨트롤을 확인합니다.",
+            "args": {
+                "node_id": "n5",
+                "reason": "영상 설명 패널을 닫아 플레이어의 자막 설정 컨트롤을 확인합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n5 \"닫기\") OK",
+            "settle": "matched",
+            "tokens_in": 2123,
+            "tokens_out": 43,
+            "tokens_total": 2166,
+            "llm_ms": 2790,
+            "tool_ms": 148,
+            "screen": "[n1] \"동영상 플레이어\"\n[n2] \"1시간 45분 45초 중 42분 27초\" tap\n[n3] \"드래그 핸들\" tap\n[n4] \"설명\"\n[n5] \"닫기\" tap\n[n6]  scroll\n  [n7] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n    [n8] \"#예능썰\" tap\n  [n9] \"좋아요 331개\"\n    [n10] \"331\"\n    [n11] \"좋아요\"\n  [n12] \"조회수 99,484회\"\n    [n13] \"99,484\"\n    [n14] \"조회수\"\n  [n15] \"2026. 10. 29.\"\n    [n16] \"10월 29일\"\n    [n17] \"2026년\"\n  [n18] \"[예능썰] 예능에서 풀어놓은 숨겨진 이야기\" tap\n    [n19] \"[예능썰] 예능에서 풀어놓은 숨겨진 이야기\"\n  [n20]  tap\n    [n21] \"타임라인📌 00:00​ 전설의 삐끼 김원효 05:23​ 심진화 모텔 청..\"\n      [n22] \"0초\" tap\n      [n23] \"5분 23초\" tap\n      [n24] \"8분 26초\" tap\n      [n25] \"12분 13초\" tap\n      [n26] \"19분 40초\" tap\n      [n27] \"21분 27초\" tap\n    [n28] \"더보기\" tap\n      [n29] \"더보기\"\n  [n30] \"챕터\" tap\n    [n31] \"챕터\"\n  [n32]  scroll\n    [n33]  tap\n    [n34]  tap\n    [n35] \"모두 보기\" tap\n[n36] \"동영상을 요약해 줘\" tap\n  [n37] \"질문하기\"\n  [n38] \"동영상을 요약해 줘\"\n"
+        },
+        {
+            "round": 9,
+            "name": "tap_node",
+            "reason": "동영상 플레이어를 탭해 자막 버튼이 포함된 재생 컨트롤을 표시합니다.",
+            "args": {
+                "node_id": "n1",
+                "reason": "동영상 플레이어를 탭해 자막 버튼이 포함된 재생 컨트롤을 표시합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n1 \"동영상 플레이어\") OK",
+            "settle": "matched",
+            "tokens_in": 2142,
+            "tokens_out": 45,
+            "tokens_total": 2187,
+            "llm_ms": 2875,
+            "tool_ms": 234,
+            "screen": "[n1] \"동영상 플레이어\"\n[n2] \"1시간 45분 45초 중 42분 32초\" tap\n[n3]  scroll\n  [n4]  tap\n    [n5] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n      [n6] \"#예능썰\" tap\n    [n7]  tap\n      [n8] \"@TVPeople\"\n    [n9] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n  [n10] \"TV-People 구독자 428만명\" tap\n  [n11] \"TV-People을(를) 구독합니다.\" tap\n    [n12] \"구독\"\n  [n13] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n  [n14] \"동영상에 싫어요 표시\" tap off\n  [n15] \"공유\" tap\n  [n16] \"질문하기\" tap\n  [n17] \"추가 작업\" tap\n  [n18]  tap\n    [n19] \"댓글\"\n    [n20] \"11\"\n    [n21]  scroll\n      [n22]  tap\n        [n23] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n  [n24] \"【#예능썰】 가끔 생각나는 개그맨 1위 김수용(수드래곤) 레전드 썰 모음..\" tap\n    [n25] \"TV-People 채널로 이동\" tap\n    [n26] \"작업 메뉴\" tap\n  [n27] \"【#예능썰】괴짜 가족 실사판💥 거를 타선 없는 레전드 웃수저 가족썰 모..\" tap\n"
+        },
+        {
+            "round": 10,
+            "name": "tap_node",
+            "reason": "플레이어 컨트롤을 다시 표시해 자막 버튼을 확인합니다.",
+            "args": {
+                "node_id": "n1",
+                "reason": "플레이어 컨트롤을 다시 표시해 자막 버튼을 확인합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n1 \"동영상 플레이어\") OK",
+            "settle": "matched",
+            "tokens_in": 2209,
+            "tokens_out": 39,
+            "tokens_total": 2248,
+            "llm_ms": 2318,
+            "tool_ms": 364,
+            "screen": "[n1] \"동영상 플레이어\"\n[n2] \"1시간 45분 45초 중 42분 40초\" tap\n[n3]  scroll\n  [n4]  tap\n    [n5] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n      [n6] \"#예능썰\" tap\n    [n7]  tap\n      [n8] \"@TVPeople\"\n    [n9] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n  [n10] \"TV-People 구독자 428만명\" tap\n  [n11] \"TV-People을(를) 구독합니다.\" tap\n    [n12] \"구독\"\n  [n13] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n  [n14] \"동영상에 싫어요 표시\" tap off\n  [n15] \"공유\" tap\n  [n16] \"질문하기\" tap\n  [n17] \"추가 작업\" tap\n  [n18]  tap\n    [n19] \"댓글\"\n    [n20] \"11\"\n    [n21]  scroll\n      [n22]  tap\n        [n23] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n  [n24] \"【#예능썰】 가끔 생각나는 개그맨 1위 김수용(수드래곤) 레전드 썰 모음..\" tap\n    [n25] \"TV-People 채널로 이동\" tap\n    [n26] \"작업 메뉴\" tap\n  [n27] \"【#예능썰】괴짜 가족 실사판💥 거를 타선 없는 레전드 웃수저 가족썰 모..\" tap\n"
+        },
+        {
+            "round": 11,
+            "name": "tap_node",
+            "reason": "현재 재생 중인 예능 영상의 자막을 켜기 위해 자막 버튼을 탭합니다.",
+            "args": {
+                "node_id": "n4",
+                "reason": "현재 재생 중인 예능 영상의 자막을 켜기 위해 자막 버튼을 탭합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n4 \"자막\") OK",
+            "settle": "matched",
+            "tokens_in": 2412,
+            "tokens_out": 46,
+            "tokens_total": 2458,
+            "llm_ms": 2658,
+            "tool_ms": 132,
+            "screen": "[n1] \"동영상 플레이어\"\n  [n2] \"최소화\" tap\n  [n3] \"전송\" tap\n  [n4] \"자막\" tap\n  [n5] \"옵션 더보기\" tap\n  [n6] \"동영상 일지중지\" tap\n  [n7] \"42분 46초/1시간 45분 45초 경과\" tap\n    [n8] \"/ 1:45:45\"\n  [n9]  tap\n    [n10] \"레전드 알바썰 장인 이준혁\"\n  [n11] \"전체화면으로 전환\" tap\n[n12] \"1시간 45분 45초 중 42분 46초\" tap\n[n13]  scroll\n  [n14]  tap\n    [n15] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n      [n16] \"#예능썰\" tap\n    [n17]  tap\n      [n18] \"@TVPeople\"\n    [n19] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n  [n20] \"TV-People 구독자 428만명\" tap\n  [n21] \"TV-People을(를) 구독합니다.\" tap\n    [n22] \"구독\"\n  [n23] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n  [n24] \"동영상에 싫어요 표시\" tap off\n  [n25] \"공유\" tap\n  [n26] \"질문하기\" tap\n  [n27] \"추가 작업\" tap\n  [n28]  tap\n    [n29] \"댓글\"\n    [n30] \"11\"\n    [n31]  scroll\n      [n32]  tap\n        [n33] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n  [n34] \"【#예능썰】 가끔 생각나는 개그맨 1위 김수용(수드래곤) 레전드 썰 모음..\" tap\n    [n35] \"TV-People 채널로 이동\" tap\n    [n36] \"작업 메뉴\" tap\n  [n37] \"【#예능썰】괴짜 가족 실사판💥 거를 타선 없는 레전드 웃수저 가족썰 모..\" tap\n"
+        },
+        {
+            "round": 12,
+            "name": "finish",
+            "reason": "요청한 예능 영상 재생과 자막 활성화를 완료했습니다.",
+            "args": {
+                "summary": "유튜브에서 예능 영상 재생을 시작했고 자막을 켰습니다.",
+                "reason": "요청한 예능 영상 재생과 자막 활성화를 완료했습니다."
+            },
+            "ok": true,
+            "result": "finish: 유튜브에서 예능 영상 재생을 시작했고 자막을 켰습니다.",
+            "settle": null,
+            "tokens_in": 2336,
+            "tokens_out": 52,
+            "tokens_total": 2388,
+            "llm_ms": 2616,
+            "tool_ms": 40,
+            "screen": "[n1] \"동영상 플레이어\"\n[n2] \"1시간 45분 45초 중 42분 51초\" tap\n[n3]  scroll\n  [n4]  tap\n    [n5] \"【#예능썰​】 웃음보장🤣 병아리 보모 알바부터 다단계까지💥 레전드 알..\"\n      [n6] \"#예능썰\" tap\n    [n7]  tap\n      [n8] \"@TVPeople\"\n    [n9] \"좋아요 331개. 조회수 9.9만회. 1개월 전. [예능썰] 예능에서 풀..\"\n  [n10] \"TV-People 구독자 428만명\" tap\n  [n11] \"TV-People을(를) 구독합니다.\" tap\n    [n12] \"구독\"\n  [n13] \"다른 사용자 332명과 함께 이 동영상에 좋아요 표시\" tap off\n  [n14] \"동영상에 싫어요 표시\" tap off\n  [n15] \"공유\" tap\n  [n16] \"질문하기\" tap\n  [n17] \"추가 작업\" tap\n  [n18]  tap\n    [n19] \"댓글\"\n    [n20] \"11\"\n    [n21]  scroll\n      [n22]  tap\n        [n23] \"최강희 제로베이스 얘기듣고 좀 이상한사람인가 했는데 기부를 엄청 하셨더라\"\n  [n24] \"【#예능썰】 가끔 생각나는 개그맨 1위 김수용(수드래곤) 레전드 썰 모음..\" tap\n    [n25] \"TV-People 채널로 이동\" tap\n    [n26] \"작업 메뉴\" tap\n  [n27] \"【#예능썰】괴짜 가족 실사판💥 거를 타선 없는 레전드 웃수저 가족썰 모..\" tap\n"
+        }
+    ]
+}
