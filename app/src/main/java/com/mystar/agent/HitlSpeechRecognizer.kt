@@ -13,7 +13,6 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.mystar.agent.agent.AskUserAnswer
-import com.mystar.agent.agent.AskUserKind
 import com.mystar.agent.agent.AskUserResultFormatter
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
@@ -30,7 +29,6 @@ object HitlSpeechRecognizer {
     suspend fun recognize(
         context: Context,
         prompt: String,
-        kind: AskUserKind,
         onStatus: (String) -> Unit = {},
     ): AskUserAnswer? {
         if (!inProgress.compareAndSet(false, true)) {
@@ -53,7 +51,7 @@ object HitlSpeechRecognizer {
             }
 
             MicForegroundService.start(appContext)
-            Log.i(TAG, "FGS start, listen timeout=${SPEECH_TIMEOUT_MS}ms kind=$kind")
+            Log.i(TAG, "FGS start, listen timeout=${SPEECH_TIMEOUT_MS}ms")
             onStatus("듣는 중…")
 
             val spoken = listenOnce(appContext, prompt)
@@ -61,17 +59,19 @@ object HitlSpeechRecognizer {
 
             if (spoken.isNullOrBlank()) {
                 ServiceStatus.appendLog("HITL 음성: 결과 없음")
-                onStatus("인식 실패 — 다시 말하거나 텍스트/버튼으로 답하세요")
+                onStatus("인식 실패 — 다시 말하거나 버튼으로 답하세요")
                 return null
             }
 
             ServiceStatus.appendLog("HITL 음성: $spoken")
-            onStatus("")
-            return when (kind) {
-                AskUserKind.CONFIRM -> AskUserResultFormatter.parseConfirmSpeech(spoken)
-                    ?: AskUserAnswer.Text(spoken)
-                AskUserKind.MISSING_INFO -> AskUserAnswer.Text(spoken)
+            val parsed = AskUserResultFormatter.parseConfirmSpeech(spoken)
+            if (parsed == null) {
+                ServiceStatus.appendLog("HITL: confirm 음성 불명확 — $spoken")
+                onStatus("인식 실패 — \"승인\" / \"취소\"로 다시 말하세요")
+                return null
             }
+            onStatus("")
+            return parsed
         } finally {
             cancelActiveRecognizer()
             MicForegroundService.stop(appContext)

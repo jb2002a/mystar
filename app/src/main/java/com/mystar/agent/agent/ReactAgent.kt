@@ -130,6 +130,7 @@ class ReactAgent(
         var finishSummary: String? = null
         var hitlCount = 0
         val toolRecords = mutableListOf<EvalToolEntry>()
+        var latestScreen: String? = null
 
         fun accumulateTokens(llmResult: LlmResult) {
             when (llmResult) {
@@ -216,7 +217,6 @@ class ReactAgent(
             val historyMode = com.mystar.agent.EvalExperimentConfig.screenHistoryMode.value
             val initialAppCatalog = llmClient.buildInitialAppCatalogMessage(appCatalog)
             // val initialScreenContext = llmClient.buildInitialScreenContextMessage(initialTree)
-            var latestScreen: String? = null
 
             /** @return 평가 기록용 안정화 결과 라벨 */
             suspend fun refreshLatestScreen(): String {
@@ -400,7 +400,7 @@ class ReactAgent(
                 val elapsedS = ((SystemClock.elapsedRealtime() - runStartedAt) / 100.0).roundToInt() / 10.0
                 val finalScreen = withContext(Dispatchers.Default) {
                     service.getScreenTree()
-                }
+                } ?: latestScreen
                 val record = EvalRunRecord(
                     task = goal,
                     elapsedS = elapsedS,
@@ -444,14 +444,11 @@ class ReactAgent(
         return when (val parsed = ToolRegistry.parseAskUserPrompt(toolCall.args)) {
             is ToolRegistry.AskUserParseResult.Error -> ToolResult(false, parsed.message)
             is ToolRegistry.AskUserParseResult.Ok -> {
-                onEvent(
-                    "ReAct: 사용자에게 질문 (${AskUserKind.toApiString(parsed.prompt.kind)})",
-                )
+                onEvent("ReAct: 사용자에게 승인 요청")
                 val answer = withTimeoutOrNull(ASK_USER_TIMEOUT_MS) {
                     onAskUser(parsed.prompt)
                 } ?: AskUserAnswer.Timeout
                 AskUserResultFormatter.toToolResult(
-                    kind = parsed.prompt.kind,
                     answer = answer,
                     timeoutSeconds = (ASK_USER_TIMEOUT_MS / 1000L).toInt(),
                 )

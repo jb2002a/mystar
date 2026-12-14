@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     UI 조작 없이 ADB 브로드캐스트로 MyStar Agent 평가 큐를 실행하고 결과 JSON을 수집한다.
 
@@ -123,6 +123,71 @@ function Wait-EvalReady([string]$adbPath, [string]$targetSerial, [int]$maxWaitSe
     throw "기기 준비 대기 초과(${maxWaitSec}초). 마지막 상태: $lastOut"
 }
 
+function Collect-AdbPostState {
+    param(
+        [string]$AdbPath,
+        [string]$TargetSerial,
+        [int]$TaskIndex
+    )
+
+    $adbTaskIds = @(1, 6, 7, 8)
+    if ($adbTaskIds -notcontains $TaskIndex) {
+        return $null
+    }
+
+    $state = [ordered]@{
+        task_index  = $TaskIndex
+        captured_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
+    }
+
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        switch ($TaskIndex) {
+            1 {
+                $volOut = (& $AdbPath -s $TargetSerial shell cmd media_session volume --stream 0 --get 2>&1 | ForEach-Object { "$_" }) -join "`n"
+                $state["voice_volume_raw"] = $volOut.Trim()
+                $audioOut = (& $AdbPath -s $TargetSerial shell dumpsys audio 2>&1 | Select-String -Pattern "STREAM_VOICE_CALL" -Context 0,8 | Select-Object -First 1 | Out-String)
+                $state["dumpsys_audio_voice_call"] = $audioOut.Trim()
+            }
+            6 {
+                $devDate = (& $AdbPath -s $TargetSerial shell date "+%Y-%m-%dT%H:%M:%S%z" 2>&1 | ForEach-Object { "$_" }) -join "`n"
+                $state["device_time"] = $devDate.Trim()
+                $alarmLines = @(& $AdbPath -s $TargetSerial shell dumpsys alarm 2>&1 | ForEach-Object { "$_" })
+                $nextAlarmSlice = @()
+                $idx = -1
+                for ($i = 0; $i -lt $alarmLines.Count; $i++) {
+                    if ($alarmLines[$i] -match "Next alarm clock information") {
+                        $idx = $i
+                        break
+                    }
+                }
+                if ($idx -ge 0) {
+                    $endIdx = [Math]::Min($alarmLines.Count - 1, $idx + 15)
+                    $nextAlarmSlice = $alarmLines[$idx..$endIdx]
+                }
+                $deskclockLines = @($alarmLines | Where-Object { $_ -match "deskclock|AlarmClock|alarm_clock" } | Select-Object -First 20)
+                $state["next_alarm_raw"] = ($nextAlarmSlice -join "`n").Trim()
+                $state["deskclock_alarms_raw"] = ($deskclockLines -join "`n").Trim()
+            }
+            7 {
+                $fontScale = (& $AdbPath -s $TargetSerial shell settings get system font_scale 2>&1 | ForEach-Object { "$_" }) -join "`n"
+                $state["font_scale_raw"] = $fontScale.Trim()
+            }
+            8 {
+                $contactsOut = (& $AdbPath -s $TargetSerial shell content query --uri content://com.android.contacts/data/phones --projection display_name:data1 2>&1 | ForEach-Object { "$_" }) -join "`n"
+                $state["contacts_phones_raw"] = $contactsOut.Trim()
+            }
+        }
+    } catch {
+        $state["error"] = $_.Exception.Message
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+
+    return $state
+}
+
 function Invoke-EvalQueueAndPull {
     param(
         [string]$AdbPath,
@@ -220,6 +285,15 @@ function Invoke-EvalQueueAndPull {
                 Move-Item -Force -Path $tmpPath -Destination $destPath
             } else {
                 $destPath = $tmpPath
+            }
+            if ($totalRuns -le 1 -and $null -ne $j.task_index) {
+                $adbState = Collect-AdbPostState -AdbPath $AdbPath -TargetSerial $TargetSerial -TaskIndex ([int]$j.task_index)
+                if ($null -ne $adbState) {
+                    $j | Add-Member -NotePropertyName "adb_state" -NotePropertyValue $adbState -Force
+                    $updatedJson = $j | ConvertTo-Json -Depth 20
+                    [System.IO.File]::WriteAllText($destPath, $updatedJson, (New-Object System.Text.UTF8Encoding $false))
+                    Write-Host "  [ADB 후상태 수집 완료] task=$($j.task_index)"
+                }
             }
             if (-not $KeepRemoteFiles) {
                 & $AdbPath -s $TargetSerial shell run-as $package rm $remotePath | Out-Null

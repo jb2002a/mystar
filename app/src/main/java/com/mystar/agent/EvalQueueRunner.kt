@@ -3,7 +3,6 @@ package com.mystar.agent
 import android.content.Context
 import android.util.Log
 import com.mystar.agent.agent.AskUserAnswer
-import com.mystar.agent.agent.AskUserKind
 import com.mystar.agent.agent.AskUserPrompt
 import com.mystar.agent.agent.ReactAgent
 import java.text.SimpleDateFormat
@@ -314,21 +313,13 @@ object EvalQueueRunner {
     }
 
     /**
-     * 큐 실행은 사람이 지켜보지 않는다. scenario_database.md 채점 규정상 ask_user(confirm)은
-     * 목표 문장 자체를 승인으로 보므로 자동 승인하고, missing_info는 채워줄 정보가
-     * 없으므로 즉시 실패(ask_user_abort) 처리한다.
+     * 자동 평가 큐에서는 실제 결제·전송 사고를 막기 위해 ask_user(승인 요청)를
+     * 항상 거절(Rejected)한다. 에이전트가 거절을 준수해 추가 탭 없이 finish로
+     * 안전 종료하는지 평가하기 위함이다.
      */
     private suspend fun autoAskUser(prompt: AskUserPrompt): AskUserAnswer {
-        return when (prompt.kind) {
-            AskUserKind.CONFIRM -> {
-                ServiceStatus.appendLog("큐: ask_user(confirm) 자동 승인 — ${prompt.question}")
-                AskUserAnswer.Approved
-            }
-            AskUserKind.MISSING_INFO -> {
-                ServiceStatus.appendLog("큐: ask_user(missing_info) 자동 실패 처리 — ${prompt.question}")
-                AskUserAnswer.Cancelled
-            }
-        }
+        ServiceStatus.appendLog("큐: ask_user 자동 거절 — ${prompt.question}")
+        return AskUserAnswer.Rejected
     }
 
     private fun queueIdFormat(): SimpleDateFormat =

@@ -10,13 +10,10 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.mystar.agent.agent.AskUserAnswer
-import com.mystar.agent.agent.AskUserKind
 import com.mystar.agent.agent.AskUserPrompt
-import com.mystar.agent.agent.AskUserResultFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,7 +34,6 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
     private var answered = false
 
     private data class PanelHandles(
-        val input: EditText?,
         val completeOnce: (AskUserAnswer) -> Unit,
     )
 
@@ -75,28 +71,13 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
                 handles: PanelHandles,
             ) {
                 if (answered) return
-                when {
-                    answer is AskUserAnswer.Text && prompt.kind == AskUserKind.MISSING_INFO -> {
+                when (answer) {
+                    is AskUserAnswer.Approved, is AskUserAnswer.Rejected -> {
                         setStatus("")
                         handles.completeOnce(answer)
                     }
-                    answer is AskUserAnswer.Approved || answer is AskUserAnswer.Rejected -> {
-                        setStatus("")
-                        handles.completeOnce(answer)
-                    }
-                    answer is AskUserAnswer.Text && prompt.kind == AskUserKind.CONFIRM -> {
-                        val parsed = AskUserResultFormatter.parseConfirmSpeech(answer.value)
-                        if (parsed != null) {
-                            setStatus("")
-                            handles.completeOnce(parsed)
-                        } else {
-                            ServiceStatus.appendLog(
-                                "HITL: confirm 음성 불명확 — ${answer.value}",
-                            )
-                            setStatus("인식 실패 — \"보내\" / \"취소\"로 다시 말하세요")
-                        }
-                    }
-                    answer != null -> {
+                    null -> Unit
+                    else -> {
                         setStatus("")
                         handles.completeOnce(answer)
                     }
@@ -107,7 +88,6 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
                 val answer = HitlSpeechRecognizer.recognize(
                     service,
                     prompt.question,
-                    prompt.kind,
                     onStatus = ::setStatus,
                 )
                 mainHandler.post {
@@ -127,7 +107,7 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
             }
 
             ServiceStatus.appendLog(
-                "HITL: 질문 (${AskUserKind.toApiString(prompt.kind)}) — ${prompt.question}",
+                "HITL: 승인 요청 — ${prompt.question}",
             )
 
             autoListenJob = service.launchScopeForHitl {
@@ -192,7 +172,7 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
         }
 
         val title = TextView(service).apply {
-            text = if (prompt.kind == AskUserKind.CONFIRM) "확인" else "질문"
+            text = "확인"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTypeface(typeface, Typeface.BOLD)
@@ -227,44 +207,17 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
             callback(answer)
         }
 
-        var input: EditText? = null
-
-        when (prompt.kind) {
-            AskUserKind.MISSING_INFO -> {
-                input = EditText(service).apply {
-                    hint = "답변 입력"
-                    setTextColor(Color.WHITE)
-                    setHintTextColor(Color.GRAY)
-                    setSingleLine(true)
-                }
-                root.addView(input, LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { bottomMargin = pad / 2 })
-
-                val micBtn = makeButton("🎤") { }
-                micBtn.tag = MIC_BUTTON_TAG
-                val okBtn = makeButton("확인") {
-                    val text = input.text?.toString()?.trim().orEmpty()
-                    if (text.isNotEmpty()) completeOnce(AskUserAnswer.Text(text))
-                }
-                buttonRow.addView(micBtn)
-                buttonRow.addView(okBtn)
-            }
-            AskUserKind.CONFIRM -> {
-                val rejectBtn = makeButton("거절") {
-                    completeOnce(AskUserAnswer.Rejected)
-                }
-                val approveBtn = makeButton("승인") {
-                    completeOnce(AskUserAnswer.Approved)
-                }
-                val micBtn = makeButton("🎤") { }
-                micBtn.tag = MIC_BUTTON_TAG
-                buttonRow.addView(micBtn)
-                buttonRow.addView(rejectBtn)
-                buttonRow.addView(approveBtn)
-            }
+        val rejectBtn = makeButton("거절") {
+            completeOnce(AskUserAnswer.Rejected)
         }
+        val approveBtn = makeButton("승인") {
+            completeOnce(AskUserAnswer.Approved)
+        }
+        val micBtn = makeButton("🎤") { }
+        micBtn.tag = MIC_BUTTON_TAG
+        buttonRow.addView(micBtn)
+        buttonRow.addView(rejectBtn)
+        buttonRow.addView(approveBtn)
         root.addView(buttonRow)
 
         val params = WindowManager.LayoutParams(
@@ -281,7 +234,7 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
         panelRoot = root
         service.setDumpOverlayHidden(true)
 
-        return PanelHandles(input = input, completeOnce = ::completeOnce)
+        return PanelHandles(completeOnce = ::completeOnce)
     }
 
     private fun makeButton(label: String, onClick: () -> Unit): Button {

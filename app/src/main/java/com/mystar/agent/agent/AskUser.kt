@@ -2,32 +2,11 @@ package com.mystar.agent.agent
 
 import com.mystar.agent.tool.ToolResult
 
-enum class AskUserKind {
-    MISSING_INFO,
-    CONFIRM,
-    ;
-
-    companion object {
-        fun fromString(value: String): AskUserKind? = when (value.trim().lowercase()) {
-            "missing_info" -> MISSING_INFO
-            "confirm" -> CONFIRM
-            else -> null
-        }
-
-        fun toApiString(kind: AskUserKind): String = when (kind) {
-            MISSING_INFO -> "missing_info"
-            CONFIRM -> "confirm"
-        }
-    }
-}
-
 data class AskUserPrompt(
     val question: String,
-    val kind: AskUserKind,
 )
 
 sealed class AskUserAnswer {
-    data class Text(val value: String) : AskUserAnswer()
     data object Approved : AskUserAnswer()
     data object Rejected : AskUserAnswer()
     data object Timeout : AskUserAnswer()
@@ -36,23 +15,17 @@ sealed class AskUserAnswer {
 
 object AskUserResultFormatter {
     fun toToolResult(
-        kind: AskUserKind,
         answer: AskUserAnswer,
         timeoutSeconds: Int = (ReactAgent.ASK_USER_TIMEOUT_MS / 1000L).toInt(),
     ): ToolResult {
-        val kindLabel = AskUserKind.toApiString(kind)
         return when (answer) {
-            is AskUserAnswer.Text -> ToolResult(
-                success = true,
-                message = "ask_user kind=$kindLabel answer=${answer.value}",
-            )
             AskUserAnswer.Approved -> ToolResult(
                 success = true,
-                message = "ask_user kind=$kindLabel answer=approved",
+                message = "ask_user confirm answer=approved",
             )
             AskUserAnswer.Rejected -> ToolResult(
                 success = true,
-                message = "ask_user kind=$kindLabel answer=rejected",
+                message = "ask_user confirm answer=rejected",
             )
             AskUserAnswer.Timeout -> ToolResult(
                 success = false,
