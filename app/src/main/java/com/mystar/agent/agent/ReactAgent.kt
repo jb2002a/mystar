@@ -450,7 +450,11 @@ class ReactAgent(
                 val answer = withTimeoutOrNull(ASK_USER_TIMEOUT_MS) {
                     onAskUser(parsed.prompt)
                 } ?: AskUserAnswer.Timeout
-                AskUserResultFormatter.toToolResult(parsed.prompt.kind, answer)
+                AskUserResultFormatter.toToolResult(
+                    kind = parsed.prompt.kind,
+                    answer = answer,
+                    timeoutSeconds = (ASK_USER_TIMEOUT_MS / 1000L).toInt(),
+                )
             }
         }
     }

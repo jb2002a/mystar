@@ -35,7 +35,11 @@ sealed class AskUserAnswer {
 }
 
 object AskUserResultFormatter {
-    fun toToolResult(kind: AskUserKind, answer: AskUserAnswer): ToolResult {
+    fun toToolResult(
+        kind: AskUserKind,
+        answer: AskUserAnswer,
+        timeoutSeconds: Int = (ReactAgent.ASK_USER_TIMEOUT_MS / 1000L).toInt(),
+    ): ToolResult {
         val kindLabel = AskUserKind.toApiString(kind)
         return when (answer) {
             is AskUserAnswer.Text -> ToolResult(
@@ -52,7 +56,7 @@ object AskUserResultFormatter {
             )
             AskUserAnswer.Timeout -> ToolResult(
                 success = false,
-                message = "ask_user 실패: 60초 동안 응답 없음. finish로 알리거나 안전하게 중단하라.",
+                message = "ask_user 실패: ${timeoutSeconds}초 동안 응답 없음. finish로 알리거나 안전하게 중단하라.",
             )
             AskUserAnswer.Cancelled -> ToolResult(
                 success = false,
@@ -61,18 +65,20 @@ object AskUserResultFormatter {
         }
     }
 
-    /** confirm 음성 인식 결과를 승인/거절로 해석한다. */
+    /** confirm 음성 인식 결과를 승인/거절로 해석한다. 거절 키워드를 먼저 검사한다. */
     fun parseConfirmSpeech(spoken: String): AskUserAnswer? {
         val normalized = spoken.trim().lowercase()
         if (normalized.isEmpty()) return null
+        val rejectKeywords = listOf(
+            "취소", "아니", "아니요", "안돼", "안 돼", "안 보내", "안보내",
+            "보내지 마", "보내지마", "하지 마", "하지마", "거절", "싫어",
+            "중단", "멈춰", "no", "cancel",
+        )
         val approveKeywords = listOf(
             "보내", "보내줘", "예", "응", "네", "승인", "확인", "좋아", "ok", "okay", "yes",
         )
-        val rejectKeywords = listOf(
-            "취소", "아니", "아니요", "안돼", "안 보내", "거절", "싫어", "no", "cancel",
-        )
-        if (approveKeywords.any { normalized.contains(it) }) return AskUserAnswer.Approved
         if (rejectKeywords.any { normalized.contains(it) }) return AskUserAnswer.Rejected
+        if (approveKeywords.any { normalized.contains(it) }) return AskUserAnswer.Approved
         return null
     }
 }
