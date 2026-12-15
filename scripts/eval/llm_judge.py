@@ -152,17 +152,20 @@ class LlmJudge:
         user_prompt: str,
     ) -> tuple[Optional[dict[str, Any]], Optional[str]]:
         last_error: Optional[str] = None
-        for attempt in range(2):
+        use_temperature = self.config.temperature is not None
+        use_json_format = True
+        for _attempt in range(3):
             try:
                 kwargs: dict[str, Any] = {
                     "model": self.config.model,
-                    "temperature": self.config.temperature,
                     "messages": [
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
                     ],
                 }
-                if attempt == 0:
+                if use_temperature:
+                    kwargs["temperature"] = self.config.temperature
+                if use_json_format:
                     kwargs["response_format"] = {"type": "json_object"}
                 resp = self._client.chat.completions.create(**kwargs)
                 content = (resp.choices[0].message.content or "").strip()
@@ -171,7 +174,15 @@ class LlmJudge:
                     return parsed, None
                 last_error = f"JSON 파싱 실패: {content[:200]}"
             except Exception as exc:  # noqa: BLE001
-                last_error = f"{type(exc).__name__}: {exc}"
+                msg = str(exc)
+                last_error = f"{type(exc).__name__}: {msg}"
+                if use_temperature and "temperature" in msg.lower():
+                    use_temperature = False
+                    continue
+                if use_json_format and "response_format" in msg.lower():
+                    use_json_format = False
+                    continue
+                use_json_format = False
         return None, last_error
 
 
