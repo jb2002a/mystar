@@ -163,38 +163,6 @@ class ReactAgent(
             val initialAppCatalog = LlmPrompt.buildInitialAppCatalogMessage(appCatalog)
             // val initialScreenContext = LlmPrompt.buildInitialScreenContextMessage(initialTree)
 
-            /** @return 평가 기록용 안정화 결과 라벨 */
-            suspend fun refreshLatestScreen(): String {
-                onEvent(
-                    "ReAct: 안정화 대기 (poll=${AgentAccessibilityService.STABILIZE_POLL_MS}ms" +
-                        " match=${AgentAccessibilityService.STABILIZE_MATCH_COUNT}" +
-                        " hard=${AgentAccessibilityService.HARD_TIMEOUT_MS}ms)",
-                )
-                val outcome = service.waitForUiSettle(
-                    aborted = { stopRequested.get() },
-                )
-                val settleLabel = when (outcome) {
-                    StabilizeOutcome.QUIET -> "matched"
-                    StabilizeOutcome.HARD_TIMEOUT -> "hard timeout"
-                    StabilizeOutcome.ABORTED -> "aborted"
-                }
-                if (cancelled()) return settleLabel
-                onEvent("ReAct: 안정화 종료 ($settleLabel)")
-
-                val tree = withContext(Dispatchers.Default) {
-                    service.getScreenTree()
-                }
-                if (tree != null) {
-                    val nodes = tree.lines().count { it.isNotBlank() }
-                    onEvent("ReAct: 트리 갱신 ($nodes nodes)")
-                    latestScreen = tree
-                } else {
-                    onEvent("ReAct: 트리 null (root 없음)")
-                    latestScreen = null
-                }
-                return settleLabel
-            }
-
             for (round in 1..MAX_ROUNDS) {
                 if (cancelled()) return false
                 completedRounds = round
@@ -240,42 +208,13 @@ class ReactAgent(
                 messages.add(chosen.assistantMessage)
                 onEvent(formatToolChoice(toolCall))
 
-                val toolRunId = tracer.startRun(
-                    name = toolCall.name,
-                    runType = "tool",
-                    inputs = buildJsonObject {
-                        put("name", toolCall.name)
-                        put("args", LangSmithClient.sanitizeToolArgs(toolCall.name, toolCall.args))
-                        put("round", round)
-                    },
-                    parentRunId = rootRunId,
-                )
-
-                val toolStartedAt = SystemClock.elapsedRealtime()
-                val actionResult = when (toolCall.name) {
-                    "ask_user" -> executeAskUser(
-                        toolCall = toolCall,
-                        onEvent = onEvent,
-                        onSpeakQuestion = onSpeakQuestion,
-                        onAskUser = onAskUser,
-                        aborted = { stopRequested.get() },
-                    )
-                    else -> withContext(Dispatchers.Default) {
-                        ToolRegistry.execute(toolCall)
-                    }
-                }
-                val toolMs = SystemClock.elapsedRealtime() - toolStartedAt
-
-                tracer.endRun(
-                    toolRunId,
-                    outputs = buildJsonObject {
-                        put("success", actionResult.success)
-                        put(
-                            "message",
-                            LangSmithClient.sanitizeToolResultMessage(actionResult.message),
-                        )
-                    },
-                    error = if (actionResult.success) null else actionResult.message.lineSequence().first(),
+                val (actionResult, toolMs) = executeTool(
+                    toolCall = toolCall,
+                    round = round,
+                    rootRunId = rootRunId,
+                    onEvent = onEvent,
+                    onSpeakQuestion = onSpeakQuestion,
+                    onAskUser = onAskUser,
                 )
 
                 if (toolCall.name == "finish") {
@@ -308,26 +247,27 @@ class ReactAgent(
                 val status = if (actionResult.success) "OK" else "실패"
                 onEvent("ReAct: 결과 $status — ${actionResult.message.lineSequence().first()}")
 
-                if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
-                    if (toolCall.name !in NON_SCREEN_TOOLS) {
-                        val settle = refreshLatestScreen()
-                        evalRecorder.attachLastSettle(settle)
-                    }
-                    val attachedScreen = if (toolCall.name !in NON_SCREEN_TOOLS) latestScreen else null
-                    messages.add(
-                        LlmPrompt.buildToolResultMessage(
-                            toolCallId = toolCall.id,
-                            content = actionResult.message,
-                            screenTree = attachedScreen,
-                        ),
-                    )
-                } else {
-                    messages.add(LlmPrompt.buildToolResultMessage(toolCall.id, actionResult.message))
-                    if (toolCall.name !in NON_SCREEN_TOOLS) {
-                        val settle = refreshLatestScreen()
-                        evalRecorder.attachLastSettle(settle)
-                    }
+                val needsScreenRefresh = toolCall.name !in NON_SCREEN_TOOLS
+                if (needsScreenRefresh) {
+                    val refreshed = refreshLatestScreen(service, onEvent)
+                    evalRecorder.attachLastSettle(refreshed.settleLabel)
+                    if (refreshed.aborted && cancelled()) return false
+                    latestScreen = refreshed.screen
                 }
+                val attachedScreen = if (
+                    historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE && needsScreenRefresh
+                ) {
+                    latestScreen
+                } else {
+                    null
+                }
+                messages.add(
+                    LlmPrompt.buildToolResultMessage(
+                        toolCallId = toolCall.id,
+                        content = actionResult.message,
+                        screenTree = attachedScreen,
+                    ),
+                )
                 if (cancelled()) return false
             }
 
@@ -346,24 +286,137 @@ class ReactAgent(
                 error = endError,
             )
             if (shouldRecordEval) {
-                val finalScreen = withContext(Dispatchers.Default) {
-                    service.getScreenTree()
-                } ?: latestScreen
-                val record = evalRecorder.buildRecord(
-                    rounds = completedRounds,
+                saveEvalRecord(
+                    service = service,
+                    evalRecorder = evalRecorder,
+                    completedRounds = completedRounds,
                     endReason = endReason,
                     endError = endError,
-                    finalScreen = finalScreen,
-                    finalPackage = service.activePackageName(),
+                    latestScreen = latestScreen,
+                    onEvent = onEvent,
                 )
-                val fileName = EvalRunStore.save(service, record)
-                if (fileName != null) {
-                    onEvent("ReAct: 평가 JSON 저장 — $fileName")
-                } else {
-                    onEvent("ReAct: 평가 JSON 저장 실패")
-                }
             }
         }
+    }
+
+    private data class ExecutedTool(
+        val result: ToolResult,
+        val elapsedMs: Long,
+    )
+
+    private suspend fun executeTool(
+        toolCall: ToolCall,
+        round: Int,
+        rootRunId: String?,
+        onEvent: (String) -> Unit,
+        onSpeakQuestion: suspend (String) -> Unit,
+        onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
+    ): ExecutedTool {
+        val toolRunId = tracer.startRun(
+            name = toolCall.name,
+            runType = "tool",
+            inputs = buildJsonObject {
+                put("name", toolCall.name)
+                put("args", LangSmithClient.sanitizeToolArgs(toolCall.name, toolCall.args))
+                put("round", round)
+            },
+            parentRunId = rootRunId,
+        )
+
+        val toolStartedAt = SystemClock.elapsedRealtime()
+        val actionResult = when (toolCall.name) {
+            "ask_user" -> executeAskUser(
+                toolCall = toolCall,
+                onEvent = onEvent,
+                onSpeakQuestion = onSpeakQuestion,
+                onAskUser = onAskUser,
+                aborted = { stopRequested.get() },
+            )
+            else -> withContext(Dispatchers.Default) {
+                ToolRegistry.execute(toolCall)
+            }
+        }
+        val toolMs = SystemClock.elapsedRealtime() - toolStartedAt
+
+        tracer.endRun(
+            toolRunId,
+            outputs = buildJsonObject {
+                put("success", actionResult.success)
+                put(
+                    "message",
+                    LangSmithClient.sanitizeToolResultMessage(actionResult.message),
+                )
+            },
+            error = if (actionResult.success) null else actionResult.message.lineSequence().first(),
+        )
+        return ExecutedTool(result = actionResult, elapsedMs = toolMs)
+    }
+
+    private suspend fun saveEvalRecord(
+        service: AgentAccessibilityService,
+        evalRecorder: EvalRunRecorder,
+        completedRounds: Int,
+        endReason: String,
+        endError: String?,
+        latestScreen: String?,
+        onEvent: (String) -> Unit,
+    ) {
+        val finalScreen = withContext(Dispatchers.Default) {
+            service.getScreenTree()
+        } ?: latestScreen
+        val record = evalRecorder.buildRecord(
+            rounds = completedRounds,
+            endReason = endReason,
+            endError = endError,
+            finalScreen = finalScreen,
+            finalPackage = service.activePackageName(),
+        )
+        val fileName = EvalRunStore.save(service, record)
+        if (fileName != null) {
+            onEvent("ReAct: 평가 JSON 저장 — $fileName")
+        } else {
+            onEvent("ReAct: 평가 JSON 저장 실패")
+        }
+    }
+
+    private data class ScreenRefreshResult(
+        val settleLabel: String,
+        val screen: String?,
+        val aborted: Boolean,
+    )
+
+    private suspend fun refreshLatestScreen(
+        service: AgentAccessibilityService,
+        onEvent: (String) -> Unit,
+    ): ScreenRefreshResult {
+        onEvent(
+            "ReAct: 안정화 대기 (poll=${AgentAccessibilityService.STABILIZE_POLL_MS}ms" +
+                " match=${AgentAccessibilityService.STABILIZE_MATCH_COUNT}" +
+                " hard=${AgentAccessibilityService.HARD_TIMEOUT_MS}ms)",
+        )
+        val outcome = service.waitForUiSettle(
+            aborted = { stopRequested.get() },
+        )
+        val settleLabel = when (outcome) {
+            StabilizeOutcome.QUIET -> "matched"
+            StabilizeOutcome.HARD_TIMEOUT -> "hard timeout"
+            StabilizeOutcome.ABORTED -> "aborted"
+        }
+        if (stopRequested.get()) {
+            return ScreenRefreshResult(settleLabel = settleLabel, screen = null, aborted = true)
+        }
+        onEvent("ReAct: 안정화 종료 ($settleLabel)")
+
+        val tree = withContext(Dispatchers.Default) {
+            service.getScreenTree()
+        }
+        if (tree != null) {
+            val nodes = tree.lines().count { it.isNotBlank() }
+            onEvent("ReAct: 트리 갱신 ($nodes nodes)")
+        } else {
+            onEvent("ReAct: 트리 null (root 없음)")
+        }
+        return ScreenRefreshResult(settleLabel = settleLabel, screen = tree, aborted = false)
     }
 
     private suspend fun executeAskUser(
