@@ -181,8 +181,7 @@ object EvalRunStore {
 
     /** 모델별 단가 (USD per 1M tokens, 입력 to 출력). 출력 단가는 thinking 토큰 포함. */
     private val PRICES_PER_M = mapOf(
-        "gemini-3-flash-preview" to (0.50 to 3.00),
-        "gemini-3.7-flash" to (0.75 to 3.75),
+        "gpt-5.6-luna" to (0.20 to 1.20),
         "gpt-4o" to (2.50 to 10.00),
     )
 
@@ -288,17 +287,7 @@ object EvalRunStore {
             BuildConfig.LLM_REASONING_EFFORT.ifBlank { null }?.let { JsonPrimitive(it) } ?: JsonNull,
         )
         put("llm_host", llmHost()?.let { JsonPrimitive(it) } ?: JsonNull)
-        put("llm_provider", BuildConfig.LLM_PROVIDER)
-        // gemini_native는 temperature를 아예 보내지 않는다(Gemini 3 기본값 1.0 유지 권장).
-        // 실제로 전송된 값만 기록 — 안 보냈으면 null.
-        put(
-            "temperature",
-            if (BuildConfig.LLM_PROVIDER.trim().lowercase() == "gemini_native") {
-                JsonNull
-            } else {
-                JsonPrimitive(LlmPrompt.TEMPERATURE)
-            },
-        )
+        put("temperature", JsonPrimitive(LlmPrompt.TEMPERATURE))
         put("max_rounds", ReactAgent.MAX_ROUNDS)
         put("system_prompt_sha", LlmPrompt.systemPromptSha)
         put("tree_mode", EvalExperimentConfig.treeMode.value.apiName)

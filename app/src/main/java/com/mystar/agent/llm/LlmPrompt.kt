@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** OpenAI 형태 messages 빌더. ReactAgent가 만든 messages를 공급자 클라이언트가 번역한다. */
+/** OpenAI Chat Completions messages 빌더. */
 object LlmPrompt {
     /** 요청 temperature. 평가 기록(run_config)에도 남긴다. */
     const val TEMPERATURE = 0

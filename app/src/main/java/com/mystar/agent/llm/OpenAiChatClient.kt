@@ -6,7 +6,6 @@ import com.mystar.agent.tool.ToolCall
 import com.mystar.agent.tool.ToolDefinition
 import com.mystar.agent.tool.ToolRegistry
 import com.mystar.agent.tracing.LangSmithClient
-import java.net.URI
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,6 +21,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -33,7 +33,7 @@ class OpenAiChatClient(
     private val reasoningEffort: String = BuildConfig.LLM_REASONING_EFFORT,
     private val tools: List<ToolDefinition> = ToolRegistry.definitions,
     private val tracer: LangSmithClient = LangSmithClient.shared,
-) : LlmClient {
+) {
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -45,7 +45,7 @@ class OpenAiChatClient(
         .callTimeout(75, TimeUnit.SECONDS)
         .build()
 
-    override fun configErrorOrNull(): String? {
+    fun configErrorOrNull(): String? {
         return when {
             apiKey.isBlank() -> "LLM_API_KEY 미설정 (local.properties)"
             baseUrl.isBlank() -> "LLM_BASE_URL 미설정 (local.properties)"
@@ -54,7 +54,7 @@ class OpenAiChatClient(
         }
     }
 
-    override suspend fun chooseNextTool(
+    suspend fun chooseNextTool(
         messages: List<JsonObject>,
         parentRunId: String?,
     ): LlmResult =
@@ -67,8 +67,8 @@ class OpenAiChatClient(
             val endpoint = buildChatCompletionsUrl(baseUrl)
             val body = buildRequestBody(messages)
             val bodyText = body.toString()
-            Log.i(LlmHttpSupport.TAG, "LLM req → $endpoint model=$model messages=${messages.size}")
-            LlmHttpSupport.logChunked(LlmHttpSupport.TAG, "LLM req body", bodyText)
+            Log.i(TAG, "LLM req → $endpoint model=$model messages=${messages.size}")
+            logChunked("LLM req body", bodyText)
 
             val llmRunId = tracer.startRun(
                 name = "choose_next_tool",
@@ -79,14 +79,13 @@ class OpenAiChatClient(
                     put("message_count", messages.size)
                     put("tools", toolsToJson(tools))
                     put("tool_choice", "required")
-                    put("llm_provider", "openai_compat")
                 },
                 parentRunId = parentRunId,
                 extra = buildJsonObject {
                     put(
                         "metadata",
                         buildJsonObject {
-                            put("ls_provider", langSmithProvider())
+                            put("ls_provider", "openai")
                             put("ls_model_name", model)
                             put("ls_model_type", "chat")
                         },
@@ -99,25 +98,24 @@ class OpenAiChatClient(
                 .url(endpoint)
                 .header("Authorization", "Bearer $apiKey")
                 .header("Content-Type", "application/json")
-                .post(bodyText.toRequestBody(LlmHttpSupport.JSON_MEDIA_TYPE))
+                .post(bodyText.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
 
             try {
                 httpClient.newCall(request).execute().use { response ->
                     val responseBody = response.body?.string().orEmpty()
                     val latencyMs = System.currentTimeMillis() - startedAt
-                    Log.i(LlmHttpSupport.TAG, "LLM res ← HTTP ${response.code} (${responseBody.length} chars)")
-                    LlmHttpSupport.logChunked(LlmHttpSupport.TAG, "LLM res body", responseBody)
+                    Log.i(TAG, "LLM res ← HTTP ${response.code} (${responseBody.length} chars)")
+                    logChunked("LLM res body", responseBody)
                     val usageMetadata = parseUsage(responseBody)
-                    val (inputTokens, outputTokens) = LlmHttpSupport.tokensFromUsage(usageMetadata)
+                    val (inputTokens, outputTokens) = tokensFromUsage(usageMetadata)
                     val totalTokens = usageMetadata?.get("total_tokens")?.jsonPrimitive?.contentOrNull?.toIntOrNull()
                     if (!response.isSuccessful) {
                         val snippet = responseBody.take(200).replace('\n', ' ')
                         val err = "HTTP ${response.code}: $snippet"
                         tracer.endRun(
                             llmRunId,
-                            outputs = LlmHttpSupport.buildLlmRunOutputs(
-                                model = model,
+                            outputs = buildLlmRunOutputs(
                                 latencyMs = latencyMs,
                                 error = err,
                                 usageMetadata = usageMetadata,
@@ -131,7 +129,7 @@ class OpenAiChatClient(
                             totalTokens = totalTokens,
                         )
                     }
-                    val parsed = LlmHttpSupport.attachUsage(
+                    val parsed = attachUsage(
                         parseToolCall(responseBody),
                         inputTokens,
                         outputTokens,
@@ -141,8 +139,7 @@ class OpenAiChatClient(
                         is LlmResult.Success -> {
                             tracer.endRun(
                                 llmRunId,
-                                outputs = LlmHttpSupport.buildLlmRunOutputs(
-                                    model = model,
+                                outputs = buildLlmRunOutputs(
                                     latencyMs = latencyMs,
                                     toolCall = parsed.toolCall,
                                     usageMetadata = usageMetadata,
@@ -152,8 +149,7 @@ class OpenAiChatClient(
                         is LlmResult.Failure -> {
                             tracer.endRun(
                                 llmRunId,
-                                outputs = LlmHttpSupport.buildLlmRunOutputs(
-                                    model = model,
+                                outputs = buildLlmRunOutputs(
                                     latencyMs = latencyMs,
                                     error = parsed.message,
                                     usageMetadata = usageMetadata,
@@ -166,7 +162,7 @@ class OpenAiChatClient(
                 }
             } catch (e: Exception) {
                 val latencyMs = System.currentTimeMillis() - startedAt
-                Log.e(LlmHttpSupport.TAG, "LLM call failed: ${e.message}", e)
+                Log.e(TAG, "LLM call failed: ${e.message}", e)
                 val err = "네트워크/호출 실패: ${e.message}"
                 tracer.endRun(
                     llmRunId,
@@ -218,19 +214,6 @@ class OpenAiChatClient(
         }
     }
 
-    private fun langSmithProvider(): String {
-        val host = try {
-            URI(baseUrl.trim()).host?.lowercase().orEmpty()
-        } catch (_: Exception) {
-            baseUrl.lowercase()
-        }
-        return when {
-            host.contains("anthropic") -> "anthropic"
-            host.contains("openai") -> "openai"
-            else -> "openai"
-        }
-    }
-
     private fun parseUsage(responseBody: String): JsonObject? {
         val root = try {
             json.parseToJsonElement(responseBody).jsonObject
@@ -239,9 +222,7 @@ class OpenAiChatClient(
         }
         val usage = root["usage"]?.jsonObject ?: return null
         val inputTokens = usage["prompt_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
-            ?: usage["input_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
         val outputTokens = usage["completion_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
-            ?: usage["output_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
         if (inputTokens == null && outputTokens == null) return null
         val totalTokens = usage["total_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
             ?: listOfNotNull(inputTokens, outputTokens).takeIf { it.isNotEmpty() }?.sum()
@@ -250,6 +231,75 @@ class OpenAiChatClient(
             outputTokens?.let { put("output_tokens", it) }
             totalTokens?.let { put("total_tokens", it) }
         }
+    }
+
+    private fun logChunked(label: String, text: String) {
+        if (text.isEmpty()) {
+            Log.i(TAG, "$label: <empty>")
+            return
+        }
+        if (text.length <= LOG_CHUNK) {
+            Log.i(TAG, "$label:\n$text")
+            return
+        }
+        var offset = 0
+        var part = 1
+        val total = (text.length + LOG_CHUNK - 1) / LOG_CHUNK
+        while (offset < text.length) {
+            val end = minOf(offset + LOG_CHUNK, text.length)
+            Log.i(TAG, "$label ($part/$total):\n${text.substring(offset, end)}")
+            offset = end
+            part++
+        }
+    }
+
+    private fun attachUsage(
+        result: LlmResult,
+        inputTokens: Int?,
+        outputTokens: Int?,
+        totalTokens: Int?,
+    ): LlmResult = when (result) {
+        is LlmResult.Success -> result.copy(
+            inputTokens = inputTokens,
+            outputTokens = outputTokens,
+            totalTokens = totalTokens,
+        )
+        is LlmResult.Failure -> result.copy(
+            inputTokens = inputTokens,
+            outputTokens = outputTokens,
+            totalTokens = totalTokens,
+        )
+    }
+
+    private fun buildLlmRunOutputs(
+        latencyMs: Long,
+        toolCall: ToolCall? = null,
+        error: String? = null,
+        usageMetadata: JsonObject? = null,
+    ): JsonObject = buildJsonObject {
+        put("model", model)
+        put("latency_ms", latencyMs)
+        if (toolCall != null) {
+            put("tool_name", toolCall.name)
+            put(
+                "tool_args",
+                LangSmithClient.sanitizeToolArgs(toolCall.name, toolCall.args),
+            )
+            put("tool_call_id", toolCall.id)
+        }
+        if (error != null) {
+            put("error", error)
+        }
+        if (usageMetadata != null) {
+            put("usage_metadata", usageMetadata)
+        }
+    }
+
+    private fun tokensFromUsage(usageMetadata: JsonObject?): Pair<Int?, Int?> {
+        if (usageMetadata == null) return null to null
+        val inputTokens = usageMetadata["input_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
+        val outputTokens = usageMetadata["output_tokens"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
+        return inputTokens to outputTokens
     }
 
     private fun parseToolCall(responseBody: String): LlmResult {
@@ -334,6 +384,10 @@ class OpenAiChatClient(
     }
 
     companion object {
+        private const val TAG = "AgentA11y"
+        private const val LOG_CHUNK = 3500
+        private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
         fun buildChatCompletionsUrl(baseUrl: String): String {
             val trimmed = baseUrl.trimEnd('/')
             return if (trimmed.endsWith("/chat/completions")) {

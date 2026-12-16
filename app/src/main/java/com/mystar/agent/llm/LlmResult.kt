@@ -10,11 +10,11 @@ sealed class LlmResult {
 
     data class Success(
         val toolCall: ToolCall,
-        /** 히스토리에 그대로 넣을 assistant/model message. */
+        /** 히스토리에 그대로 넣을 assistant message. */
         val assistantMessage: JsonObject,
         override val inputTokens: Int? = null,
         override val outputTokens: Int? = null,
-        /** 응답 usage.total_tokens. Gemini는 thinking 토큰이 여기에만 포함될 수 있다. */
+        /** 응답 usage.total_tokens (reasoning 토큰 포함). */
         override val totalTokens: Int? = null,
     ) : LlmResult()
 
