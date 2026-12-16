@@ -100,9 +100,44 @@ object LlmPrompt {
         )
     }
 
-    fun buildToolResultMessage(toolCallId: String, content: String): JsonObject = buildJsonObject {
+    /**
+     * 이번 라운드 LLM 요청용 messages 리스트를 조립한다.
+     * - [initialAppCatalog]가 주어지면 system 메시지(history[0]) 바로 뒤에 1회 삽입한다.
+     * - [currentScreen]이 주어지면 요청 끝에 단발 <current_screen> system 메시지를 붙인다.
+     */
+    fun buildRequestMessages(
+        history: List<JsonObject>,
+        initialAppCatalog: JsonObject? = null,
+        currentScreen: String? = null,
+    ): List<JsonObject> {
+        val base = if (initialAppCatalog != null) {
+            if (history.isNotEmpty()) {
+                listOf(history.first(), initialAppCatalog) + history.drop(1)
+            } else {
+                listOf(initialAppCatalog)
+            }
+        } else {
+            history
+        }
+        return if (currentScreen != null) {
+            base + buildCurrentScreenMessage(currentScreen)
+        } else {
+            base
+        }
+    }
+
+    fun buildToolResultMessage(
+        toolCallId: String,
+        content: String,
+        screenTree: String? = null,
+    ): JsonObject = buildJsonObject {
         put("role", "tool")
         put("tool_call_id", toolCallId)
-        put("content", content)
+        val fullContent = if (screenTree != null) {
+            "$content\n\n<current_screen>\n$screenTree\n</current_screen>"
+        } else {
+            content
+        }
+        put("content", fullContent)
     }
 }

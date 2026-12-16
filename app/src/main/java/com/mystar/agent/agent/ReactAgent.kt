@@ -3,12 +3,12 @@ package com.mystar.agent.agent
 import android.os.SystemClock
 import com.mystar.agent.AgentAccessibilityService
 import com.mystar.agent.BuildConfig
-import com.mystar.agent.EvalRunRecord
+import com.mystar.agent.EvalRunRecorder
 import com.mystar.agent.EvalRunStore
 import com.mystar.agent.EvalTag
-import com.mystar.agent.EvalToolEntry
 import com.mystar.agent.StabilizeOutcome
 import com.mystar.agent.llm.LlmClient
+import com.mystar.agent.llm.LlmPrompt
 import com.mystar.agent.llm.LlmResult
 import com.mystar.agent.tool.AppCatalog
 import com.mystar.agent.tool.ToolCall
@@ -16,7 +16,6 @@ import com.mystar.agent.tool.ToolRegistry
 import com.mystar.agent.tool.ToolResult
 import com.mystar.agent.tracing.LangSmithClient
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -122,63 +121,9 @@ class ReactAgent(
         var endError: String? = null
         var success = false
         var endReason = "unknown"
-        val runStartedAt = SystemClock.elapsedRealtime()
         var shouldRecordEval = false
-        var tokensIn = 0
-        var tokensOut = 0
-        var tokensTotal = 0
-        var finishSummary: String? = null
-        var hitlCount = 0
-        val toolRecords = mutableListOf<EvalToolEntry>()
         var latestScreen: String? = null
-
-        fun accumulateTokens(llmResult: LlmResult) {
-            when (llmResult) {
-                is LlmResult.Success -> {
-                    llmResult.inputTokens?.let { tokensIn += it }
-                    llmResult.outputTokens?.let { tokensOut += it }
-                    llmResult.totalTokens?.let { tokensTotal += it }
-                }
-                is LlmResult.Failure -> {
-                    llmResult.inputTokens?.let { tokensIn += it }
-                    llmResult.outputTokens?.let { tokensOut += it }
-                    llmResult.totalTokens?.let { tokensTotal += it }
-                }
-            }
-        }
-
-        fun recordTool(
-            round: Int,
-            toolCall: ToolCall,
-            actionResult: ToolResult,
-            screen: String?,
-            llmResult: LlmResult.Success,
-            llmMs: Long,
-            toolMs: Long,
-        ) {
-            val reason = toolCall.args["reason"]?.jsonPrimitive?.contentOrNull?.trim()
-                ?.takeIf { it.isNotEmpty() }
-            toolRecords.add(
-                EvalToolEntry(
-                    round = round,
-                    name = toolCall.name,
-                    reason = reason,
-                    args = toolCall.args,
-                    ok = actionResult.success,
-                    result = actionResult.message,
-                    screen = screen,
-                    settle = null,
-                    tokensIn = llmResult.inputTokens,
-                    tokensOut = llmResult.outputTokens,
-                    tokensTotal = llmResult.totalTokens,
-                    llmMs = llmMs,
-                    toolMs = toolMs,
-                ),
-            )
-            if (toolCall.name == "ask_user" && actionResult.success) {
-                hitlCount++
-            }
-        }
+        val evalRecorder = EvalRunRecorder(task = goal, tag = evalTag)
 
         fun cancelled(): Boolean {
             if (!stopRequested.get()) return false
@@ -211,12 +156,12 @@ class ReactAgent(
             onEvent("ReAct: 앱 카탈로그 1회 주입 준비 ($catalogLines apps)")
 
             val messages = mutableListOf<JsonObject>(
-                llmClient.buildSystemMessage(),
-                llmClient.buildGoalUserMessage(goal),
+                LlmPrompt.buildSystemMessage(),
+                LlmPrompt.buildGoalUserMessage(goal),
             )
             val historyMode = com.mystar.agent.EvalExperimentConfig.screenHistoryMode.value
-            val initialAppCatalog = llmClient.buildInitialAppCatalogMessage(appCatalog)
-            // val initialScreenContext = llmClient.buildInitialScreenContextMessage(initialTree)
+            val initialAppCatalog = LlmPrompt.buildInitialAppCatalogMessage(appCatalog)
+            // val initialScreenContext = LlmPrompt.buildInitialScreenContextMessage(initialTree)
 
             /** @return 평가 기록용 안정화 결과 라벨 */
             suspend fun refreshLatestScreen(): String {
@@ -250,33 +195,35 @@ class ReactAgent(
                 return settleLabel
             }
 
-            fun buildRequestMessages(round: Int): List<JsonObject> {
-                val base = if (round == 1) {
-                    onEvent("ReAct: 앱 카탈로그 1회 전달 (히스토리 비누적)")
-                    listOf(messages[0], initialAppCatalog) + messages.drop(1)
-                } else {
-                    messages
-                }
-                if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
-                    return base
-                }
-                val screen = latestScreen ?: return base
-                val nodes = screen.lines().count { it.isNotBlank() }
-                onEvent("ReAct: 현재 화면 단발 주입 ($nodes nodes)")
-                return base + llmClient.buildCurrentScreenMessage(screen)
-            }
-
             for (round in 1..MAX_ROUNDS) {
                 if (cancelled()) return false
                 completedRounds = round
                 onEvent("ReAct: 라운드 $round/$MAX_ROUNDS")
 
                 val screenSeen = latestScreen
-                val requestMessages = buildRequestMessages(round)
+                val roundAppCatalog = if (round == 1) {
+                    onEvent("ReAct: 앱 카탈로그 1회 전달 (히스토리 비누적)")
+                    initialAppCatalog
+                } else {
+                    null
+                }
+                val roundScreen = if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
+                    null
+                } else {
+                    latestScreen?.also { screen ->
+                        val nodes = screen.lines().count { it.isNotBlank() }
+                        onEvent("ReAct: 현재 화면 단발 주입 ($nodes nodes)")
+                    }
+                }
+                val requestMessages = LlmPrompt.buildRequestMessages(
+                    history = messages,
+                    initialAppCatalog = roundAppCatalog,
+                    currentScreen = roundScreen,
+                )
                 val llmStartedAt = SystemClock.elapsedRealtime()
                 val llmResult = llmClient.chooseNextTool(requestMessages, parentRunId = rootRunId)
                 val llmMs = SystemClock.elapsedRealtime() - llmStartedAt
-                accumulateTokens(llmResult)
+                evalRecorder.recordTokens(llmResult)
                 val chosen = when (llmResult) {
                     is LlmResult.Success -> llmResult
                     is LlmResult.Failure -> {
@@ -332,11 +279,11 @@ class ReactAgent(
                 )
 
                 if (toolCall.name == "finish") {
-                    recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
+                    evalRecorder.recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
                     onEvent("ReAct: 완료 — ${actionResult.message}")
                     val summary = toolCall.args["summary"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
                     val spokenSummary = summary.ifEmpty { DEFAULT_FINISH_SUMMARY }
-                    finishSummary = spokenSummary
+                    evalRecorder.recordFinishSummary(spokenSummary)
                     onFinishSummary(spokenSummary)
                     success = actionResult.success
                     endReason = if (success) "finish" else "finish_failed"
@@ -346,7 +293,7 @@ class ReactAgent(
                     return actionResult.success
                 }
 
-                recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
+                evalRecorder.recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
 
                 if (cancelled()) return false
 
@@ -364,19 +311,21 @@ class ReactAgent(
                 if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
                     if (toolCall.name !in NON_SCREEN_TOOLS) {
                         val settle = refreshLatestScreen()
-                        toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
+                        evalRecorder.attachLastSettle(settle)
                     }
-                    val toolContent = if (toolCall.name !in NON_SCREEN_TOOLS && latestScreen != null) {
-                        "${actionResult.message}\n\n<current_screen>\n$latestScreen\n</current_screen>"
-                    } else {
-                        actionResult.message
-                    }
-                    messages.add(llmClient.buildToolResultMessage(toolCall.id, toolContent))
+                    val attachedScreen = if (toolCall.name !in NON_SCREEN_TOOLS) latestScreen else null
+                    messages.add(
+                        LlmPrompt.buildToolResultMessage(
+                            toolCallId = toolCall.id,
+                            content = actionResult.message,
+                            screenTree = attachedScreen,
+                        ),
+                    )
                 } else {
-                    messages.add(llmClient.buildToolResultMessage(toolCall.id, actionResult.message))
+                    messages.add(LlmPrompt.buildToolResultMessage(toolCall.id, actionResult.message))
                     if (toolCall.name !in NON_SCREEN_TOOLS) {
                         val settle = refreshLatestScreen()
-                        toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
+                        evalRecorder.attachLastSettle(settle)
                     }
                 }
                 if (cancelled()) return false
@@ -397,32 +346,15 @@ class ReactAgent(
                 error = endError,
             )
             if (shouldRecordEval) {
-                val elapsedS = ((SystemClock.elapsedRealtime() - runStartedAt) / 100.0).roundToInt() / 10.0
                 val finalScreen = withContext(Dispatchers.Default) {
                     service.getScreenTree()
                 } ?: latestScreen
-                val record = EvalRunRecord(
-                    task = goal,
-                    elapsedS = elapsedS,
+                val record = evalRecorder.buildRecord(
                     rounds = completedRounds,
-                    tokensIn = tokensIn,
-                    tokensOut = tokensOut,
-                    tokensTotal = tokensTotal,
-                    costUsd = EvalRunStore.estimateCostUsd(
-                        BuildConfig.LLM_MODEL,
-                        tokensIn,
-                        tokensOut,
-                        tokensTotal,
-                    ),
                     endReason = endReason,
                     endError = endError,
-                    finished = endReason == "finish" || endReason == "finish_failed",
-                    finishSummary = finishSummary,
-                    hitlCount = hitlCount,
-                    tools = toolRecords.toList(),
                     finalScreen = finalScreen,
                     finalPackage = service.activePackageName(),
-                    tag = evalTag,
                 )
                 val fileName = EvalRunStore.save(service, record)
                 if (fileName != null) {
