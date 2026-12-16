@@ -26,8 +26,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
@@ -47,7 +45,6 @@ class ReactAgent(
 ) {
     private val running = AtomicBoolean(false)
     private val activeJob = AtomicReference<Job?>(null)
-    private val mutex = Mutex()
 
     /** 실행 중이면 현재 실행 코루틴을 취소한다. */
     fun requestStop(): Boolean {
@@ -72,7 +69,7 @@ class ReactAgent(
         onSpeakQuestion: suspend (String) -> Unit = {},
         onAskUser: (suspend (AskUserPrompt) -> AskUserAnswer)? = null,
         evalTag: EvalTag? = null,
-    ): Boolean = mutex.withLock {
+    ): Boolean {
         if (!running.compareAndSet(false, true)) {
             onEvent("ReAct: 이미 실행 중")
             return false
@@ -80,7 +77,7 @@ class ReactAgent(
         val resolvedAskUser: suspend (AskUserPrompt) -> AskUserAnswer = onAskUser ?: { prompt ->
             askUserDefault(prompt, onSpeakQuestion)
         }
-        try {
+        return try {
             coroutineScope {
                 val deferred = async {
                     execute(goal.trim(), onEvent, onFinishSummary, onSpeakQuestion, resolvedAskUser, evalTag)
@@ -145,6 +142,9 @@ class ReactAgent(
         var latestScreen: String? = null
         val evalRecorder = EvalRunRecorder(task = goal, tag = evalTag)
 
+
+        // messages 구성 : 앱카탈로그(최초 1회만) + 메세지(시스템 메세지 + 유저 목표 + 누적{tool_selection 기록}) + 현재 화면
+        // 1라운드에서는 앱카탈로그 보고 앱 실행 이후 화면 보고 tool selection, tool 고르고 화면 보고 tool selection 반복
         try {
             shouldRecordEval = true
 
@@ -152,16 +152,17 @@ class ReactAgent(
             val appCatalog = withContext(Dispatchers.Default) {
                 AppCatalog.buildCatalog(service)
             }
+            val initialAppCatalog = LlmPrompt.buildInitialAppCatalogMessage(appCatalog)
             val catalogLines = appCatalog.lines().count { it.isNotBlank() }
             onEvent("ReAct: 앱 카탈로그 1회 주입 준비 ($catalogLines apps)")
 
-            // 누적 메세지
+            // 메세지 (시스템 메세지 + 유저 목표) 초기화
             val messages = mutableListOf<JsonObject>(
                 LlmPrompt.buildSystemMessage(),
                 LlmPrompt.buildGoalUserMessage(goal),
             )
             val historyMode = com.mystar.agent.EvalExperimentConfig.screenHistoryMode.value
-            val initialAppCatalog = LlmPrompt.buildInitialAppCatalogMessage(appCatalog)
+            
 
             for (round in 1..MAX_ROUNDS) {
                 currentCoroutineContext().ensureActive()
@@ -169,7 +170,7 @@ class ReactAgent(
                 onEvent("ReAct: 라운드 $round/$MAX_ROUNDS")
 
                 val screenSeen = latestScreen
-                // 카탈로그
+
                 val roundAppCatalog = if (round == 1) {
                     onEvent("ReAct: 앱 카탈로그 1회 전달 (히스토리 비누적)")
                     initialAppCatalog
@@ -186,7 +187,7 @@ class ReactAgent(
                         onEvent("ReAct: 현재 화면 단발 주입 ($nodes nodes)")
                     }
                 }
-                // 래퍼로 감싸기
+                // request용 래퍼
                 val requestMessages = LlmPrompt.buildRequestMessages(
                     history = messages,
                     initialAppCatalog = roundAppCatalog,
@@ -210,10 +211,12 @@ class ReactAgent(
                 }
                 val toolCall = chosen.toolCall
 
+                // tool selection 기록
                 messages.add(chosen.assistantMessage)
                 onEvent(formatToolChoice(toolCall))
 
-                val (actionResult, toolMs) = executeTool(
+                // 선택된 툴 실행
+                val (actionResult, toolMs, abortedByUser) = executeTool(
                     toolCall = toolCall,
                     round = round,
                     rootRunId = rootRunId,
@@ -239,14 +242,13 @@ class ReactAgent(
 
                 evalRecorder.recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
 
-                if (toolCall.name == "ask_user" &&
-                    actionResult.message.contains("사용자가 작업을 중단")
-                ) {
+                if (abortedByUser) {
                     endReason = "ask_user_abort"
                     endError = actionResult.message.lineSequence().first()
                     return false
                 }
 
+                // 툴 실행 성공시 화면 읽어오기
                 val status = if (actionResult.success) "OK" else "실패"
                 onEvent("ReAct: 결과 $status — ${actionResult.message.lineSequence().first()}")
 
@@ -286,6 +288,15 @@ class ReactAgent(
             endReason = "cancelled"
             endError = "forced stop"
             throw e
+        } catch (t: Throwable) {
+            val errorSummary = t.message?.takeIf { it.isNotBlank() } ?: t::class.simpleName ?: "unknown error"
+            onEvent("ReAct: 예외 발생 — $errorSummary")
+            endReason = "exception"
+            endError = errorSummary
+            if (t is Error) {
+                throw t
+            }
+            return false
         } finally {
             withContext(NonCancellable) {
                 tracer.endRun(
@@ -315,6 +326,12 @@ class ReactAgent(
     private data class ExecutedTool(
         val result: ToolResult,
         val elapsedMs: Long,
+        val abortedByUser: Boolean = false,
+    )
+
+    private data class AskUserExecution(
+        val result: ToolResult,
+        val abortedByUser: Boolean,
     )
 
     private suspend fun executeTool(
@@ -337,17 +354,17 @@ class ReactAgent(
         )
 
         val toolStartedAt = SystemClock.elapsedRealtime()
-        val actionResult = try {
+        val (actionResult, abortedByUser) = try {
             when (toolCall.name) {
                 "ask_user" -> executeAskUser(
                     toolCall = toolCall,
                     onEvent = onEvent,
                     onSpeakQuestion = onSpeakQuestion,
                     onAskUser = onAskUser,
-                )
+                ).let { it.result to it.abortedByUser }
                 else -> withContext(Dispatchers.Default) {
                     ToolRegistry.execute(toolCall)
-                }
+                } to false
             }
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
@@ -372,7 +389,7 @@ class ReactAgent(
             },
             error = if (actionResult.success) null else actionResult.message.lineSequence().first(),
         )
-        return ExecutedTool(result = actionResult, elapsedMs = toolMs)
+        return ExecutedTool(result = actionResult, elapsedMs = toolMs, abortedByUser = abortedByUser)
     }
 
     private suspend fun saveEvalRecord(
@@ -440,17 +457,23 @@ class ReactAgent(
         onEvent: (String) -> Unit,
         onSpeakQuestion: suspend (String) -> Unit,
         onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
-    ): ToolResult {
+    ): AskUserExecution {
         return when (val parsed = ToolRegistry.parseAskUserPrompt(toolCall.args)) {
-            is ToolRegistry.AskUserParseResult.Error -> ToolResult(false, parsed.message)
+            is ToolRegistry.AskUserParseResult.Error -> AskUserExecution(
+                result = ToolResult(false, parsed.message),
+                abortedByUser = false,
+            )
             is ToolRegistry.AskUserParseResult.Ok -> {
                 onEvent("ReAct: 사용자에게 승인 요청")
                 val answer = withTimeoutOrNull(ASK_USER_TIMEOUT_MS) {
                     onAskUser(parsed.prompt)
                 } ?: AskUserAnswer.Timeout
-                AskUserResultFormatter.toToolResult(
-                    answer = answer,
-                    timeoutSeconds = (ASK_USER_TIMEOUT_MS / 1000L).toInt(),
+                AskUserExecution(
+                    result = AskUserResultFormatter.toToolResult(
+                        answer = answer,
+                        timeoutSeconds = (ASK_USER_TIMEOUT_MS / 1000L).toInt(),
+                    ),
+                    abortedByUser = answer is AskUserAnswer.Cancelled,
                 )
             }
         }
