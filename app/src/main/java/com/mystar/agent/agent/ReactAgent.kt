@@ -144,7 +144,7 @@ class ReactAgent(
 
 
         // messages 구성 : 앱카탈로그(최초 1회만) + 메세지(시스템 메세지 + 유저 목표 + 누적{tool_selection 기록}) + 현재 화면
-        // 1라운드에서는 앱카탈로그 보고 앱 실행 이후 화면 보고 tool selection, tool 고르고 화면 보고 tool selection 반복
+        // 1라운드에서는 앱카탈로그 보고 앱 실행 이후 안정화, 화면 보고 tool selection, tool 고르고 화면 보고 tool selection 반복
         try {
             shouldRecordEval = true
 
