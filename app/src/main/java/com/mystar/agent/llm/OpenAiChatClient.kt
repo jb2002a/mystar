@@ -6,8 +6,14 @@ import com.mystar.agent.tool.ToolCall
 import com.mystar.agent.tool.ToolDefinition
 import com.mystar.agent.tool.ToolRegistry
 import com.mystar.agent.tracing.LangSmithClient
+import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -21,10 +27,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 
 class OpenAiChatClient(
     private val apiKey: String = BuildConfig.LLM_API_KEY,
@@ -102,7 +111,7 @@ class OpenAiChatClient(
                 .build()
 
             try {
-                httpClient.newCall(request).execute().use { response ->
+                httpClient.newCall(request).awaitResponse().use { response ->
                     val responseBody = response.body?.string().orEmpty()
                     val latencyMs = System.currentTimeMillis() - startedAt
                     Log.i(TAG, "LLM res ← HTTP ${response.code} (${responseBody.length} chars)")
@@ -160,6 +169,19 @@ class OpenAiChatClient(
                     }
                     parsed
                 }
+            } catch (e: CancellationException) {
+                val latencyMs = System.currentTimeMillis() - startedAt
+                withContext(NonCancellable) {
+                    tracer.endRun(
+                        llmRunId,
+                        outputs = buildJsonObject {
+                            put("error", "cancelled")
+                            put("latency_ms", latencyMs)
+                        },
+                        error = "cancelled",
+                    )
+                }
+                throw e
             } catch (e: Exception) {
                 val latencyMs = System.currentTimeMillis() - startedAt
                 Log.e(TAG, "LLM call failed: ${e.message}", e)
@@ -382,6 +404,26 @@ class OpenAiChatClient(
             assistantMessage = assistantMessage,
         )
     }
+
+    private suspend fun Call.awaitResponse(): Response =
+        suspendCancellableCoroutine { cont ->
+            cont.invokeOnCancellation { cancel() }
+            enqueue(object : Callback {
+                override fun onResponse(call: Call, response: Response) {
+                    if (cont.isActive) {
+                        cont.resume(response)
+                    } else {
+                        response.close()
+                    }
+                }
+
+                override fun onFailure(call: Call, e: IOException) {
+                    if (cont.isActive) {
+                        cont.resumeWithException(e)
+                    }
+                }
+            })
+        }
 
     companion object {
         private const val TAG = "AgentA11y"

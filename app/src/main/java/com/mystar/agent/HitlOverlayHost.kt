@@ -40,7 +40,6 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
     suspend fun askUser(
         prompt: AskUserPrompt,
         speakQuestion: suspend (String) -> Unit,
-        aborted: () -> Boolean,
     ): AskUserAnswer = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { cont ->
             answered = false
@@ -124,21 +123,9 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
                 startHitlSpeech(handles)
             }
 
-            val pollRunnable = object : Runnable {
-                override fun run() {
-                    if (answered) return
-                    if (aborted()) {
-                        finish(AskUserAnswer.Cancelled)
-                        return
-                    }
-                    mainHandler.postDelayed(this, ABORT_POLL_MS)
-                }
-            }
-            mainHandler.postDelayed(pollRunnable, ABORT_POLL_MS)
             cont.invokeOnCancellation {
                 autoListenJob?.cancel()
                 HitlSpeechRecognizer.cancel()
-                mainHandler.removeCallbacks(pollRunnable)
                 mainHandler.post {
                     if (!answered) {
                         answered = true
@@ -263,7 +250,6 @@ class HitlOverlayHost(private val service: AgentAccessibilityService) {
     }
 
     companion object {
-        private const val ABORT_POLL_MS = 200L
         private const val POST_TTS_DELAY_MS = 400L
         private const val MIC_BUTTON_TAG = "hitl_mic_button"
         private const val STATUS_TEXT_TAG = "hitl_status_text"

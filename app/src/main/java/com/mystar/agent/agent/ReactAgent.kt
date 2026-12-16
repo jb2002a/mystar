@@ -16,7 +16,16 @@ import com.mystar.agent.tool.ToolRegistry
 import com.mystar.agent.tool.ToolResult
 import com.mystar.agent.tracing.LangSmithClient
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -37,13 +46,14 @@ class ReactAgent(
     private val tracer: LangSmithClient = LangSmithClient.shared,
 ) {
     private val running = AtomicBoolean(false)
-    private val stopRequested = AtomicBoolean(false)
+    private val activeJob = AtomicReference<Job?>(null)
     private val mutex = Mutex()
 
-    /** 실행 중이면 다음 체크 지점에서 루프를 강제 종료한다. */
+    /** 실행 중이면 현재 실행 코루틴을 취소한다. */
     fun requestStop(): Boolean {
-        if (!running.get()) return false
-        stopRequested.set(true)
+        val job = activeJob.get() ?: return false
+        if (!job.isActive) return false
+        job.cancel(CancellationException("forced stop"))
         return true
     }
 
@@ -67,15 +77,25 @@ class ReactAgent(
             onEvent("ReAct: 이미 실행 중")
             return false
         }
-        stopRequested.set(false)
         val resolvedAskUser: suspend (AskUserPrompt) -> AskUserAnswer = onAskUser ?: { prompt ->
             askUserDefault(prompt, onSpeakQuestion)
         }
         try {
-            execute(goal.trim(), onEvent, onFinishSummary, onSpeakQuestion, resolvedAskUser, evalTag)
+            coroutineScope {
+                val deferred = async {
+                    execute(goal.trim(), onEvent, onFinishSummary, onSpeakQuestion, resolvedAskUser, evalTag)
+                }
+                activeJob.set(deferred)
+                try {
+                    deferred.await()
+                } catch (e: CancellationException) {
+                    if (currentCoroutineContext().isActive) false else throw e
+                } finally {
+                    activeJob.compareAndSet(deferred, null)
+                }
+            }
         } finally {
             running.set(false)
-            stopRequested.set(false)
         }
     }
 
@@ -125,56 +145,39 @@ class ReactAgent(
         var latestScreen: String? = null
         val evalRecorder = EvalRunRecorder(task = goal, tag = evalTag)
 
-        fun cancelled(): Boolean {
-            if (!stopRequested.get()) return false
-            onEvent("ReAct: 강제 종료됨")
-            endReason = "cancelled"
-            endError = "forced stop"
-            return true
-        }
-
         try {
             shouldRecordEval = true
 
-            // 초기 트리 주입 임시 비활성. 첫 화면은 행동 후 tool_result로만 본다.
-            // val initialTree = withContext(Dispatchers.Default) {
-            //     service.getScreenTree()
-            // }
-            // if (initialTree == null) {
-            //     onEvent("ReAct: 초기 화면 트리 null (활성 창 없음?)")
-            //     endReason = "initial_tree_null"
-            //     endError = "initial screen tree null"
-            //     return false
-            // }
-            // val initialNodes = initialTree.lines().count { it.isNotBlank() }
-            // onEvent("ReAct: 초기 트리 1회 주입 준비 ($initialNodes nodes)")
-
+            //앱 카탈로그 (최초 1회)
             val appCatalog = withContext(Dispatchers.Default) {
                 AppCatalog.buildCatalog(service)
             }
             val catalogLines = appCatalog.lines().count { it.isNotBlank() }
             onEvent("ReAct: 앱 카탈로그 1회 주입 준비 ($catalogLines apps)")
 
+            // 누적 메세지
             val messages = mutableListOf<JsonObject>(
                 LlmPrompt.buildSystemMessage(),
                 LlmPrompt.buildGoalUserMessage(goal),
             )
             val historyMode = com.mystar.agent.EvalExperimentConfig.screenHistoryMode.value
             val initialAppCatalog = LlmPrompt.buildInitialAppCatalogMessage(appCatalog)
-            // val initialScreenContext = LlmPrompt.buildInitialScreenContextMessage(initialTree)
 
             for (round in 1..MAX_ROUNDS) {
-                if (cancelled()) return false
+                currentCoroutineContext().ensureActive()
                 completedRounds = round
                 onEvent("ReAct: 라운드 $round/$MAX_ROUNDS")
 
                 val screenSeen = latestScreen
+                // 카탈로그
                 val roundAppCatalog = if (round == 1) {
                     onEvent("ReAct: 앱 카탈로그 1회 전달 (히스토리 비누적)")
                     initialAppCatalog
                 } else {
                     null
                 }
+
+                // 라운드스크린 누적(기본값 null)
                 val roundScreen = if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
                     null
                 } else {
@@ -183,15 +186,19 @@ class ReactAgent(
                         onEvent("ReAct: 현재 화면 단발 주입 ($nodes nodes)")
                     }
                 }
+                // 래퍼로 감싸기
                 val requestMessages = LlmPrompt.buildRequestMessages(
                     history = messages,
                     initialAppCatalog = roundAppCatalog,
                     currentScreen = roundScreen,
                 )
+
+                // 시간기록
                 val llmStartedAt = SystemClock.elapsedRealtime()
                 val llmResult = llmClient.chooseNextTool(requestMessages, parentRunId = rootRunId)
                 val llmMs = SystemClock.elapsedRealtime() - llmStartedAt
                 evalRecorder.recordTokens(llmResult)
+                
                 val chosen = when (llmResult) {
                     is LlmResult.Success -> llmResult
                     is LlmResult.Failure -> {
@@ -202,8 +209,6 @@ class ReactAgent(
                     }
                 }
                 val toolCall = chosen.toolCall
-
-                if (cancelled()) return false
 
                 messages.add(chosen.assistantMessage)
                 onEvent(formatToolChoice(toolCall))
@@ -234,8 +239,6 @@ class ReactAgent(
 
                 evalRecorder.recordTool(round, toolCall, actionResult, screenSeen, chosen, llmMs, toolMs)
 
-                if (cancelled()) return false
-
                 if (toolCall.name == "ask_user" &&
                     actionResult.message.contains("사용자가 작업을 중단")
                 ) {
@@ -249,9 +252,13 @@ class ReactAgent(
 
                 val needsScreenRefresh = toolCall.name !in NON_SCREEN_TOOLS
                 if (needsScreenRefresh) {
-                    val refreshed = refreshLatestScreen(service, onEvent)
+                    val refreshed = try {
+                        refreshLatestScreen(service, onEvent)
+                    } catch (e: CancellationException) {
+                        evalRecorder.attachLastSettle("aborted")
+                        throw e
+                    }
                     evalRecorder.attachLastSettle(refreshed.settleLabel)
-                    if (refreshed.aborted && cancelled()) return false
                     latestScreen = refreshed.screen
                 }
                 val attachedScreen = if (
@@ -268,33 +275,39 @@ class ReactAgent(
                         screenTree = attachedScreen,
                     ),
                 )
-                if (cancelled()) return false
             }
 
             onEvent("ReAct: 최대 라운드($MAX_ROUNDS) 도달 — 중단 (완료 여부 불명확)")
             endReason = "max_rounds"
             endError = "max rounds reached"
             return false
+        } catch (e: CancellationException) {
+            onEvent("ReAct: 강제 종료됨")
+            endReason = "cancelled"
+            endError = "forced stop"
+            throw e
         } finally {
-            tracer.endRun(
-                rootRunId,
-                outputs = buildJsonObject {
-                    put("success", success)
-                    put("reason", endReason)
-                    put("rounds", completedRounds)
-                },
-                error = endError,
-            )
-            if (shouldRecordEval) {
-                saveEvalRecord(
-                    service = service,
-                    evalRecorder = evalRecorder,
-                    completedRounds = completedRounds,
-                    endReason = endReason,
-                    endError = endError,
-                    latestScreen = latestScreen,
-                    onEvent = onEvent,
+            withContext(NonCancellable) {
+                tracer.endRun(
+                    rootRunId,
+                    outputs = buildJsonObject {
+                        put("success", success)
+                        put("reason", endReason)
+                        put("rounds", completedRounds)
+                    },
+                    error = endError,
                 )
+                if (shouldRecordEval) {
+                    saveEvalRecord(
+                        service = service,
+                        evalRecorder = evalRecorder,
+                        completedRounds = completedRounds,
+                        endReason = endReason,
+                        endError = endError,
+                        latestScreen = latestScreen,
+                        onEvent = onEvent,
+                    )
+                }
             }
         }
     }
@@ -324,17 +337,27 @@ class ReactAgent(
         )
 
         val toolStartedAt = SystemClock.elapsedRealtime()
-        val actionResult = when (toolCall.name) {
-            "ask_user" -> executeAskUser(
-                toolCall = toolCall,
-                onEvent = onEvent,
-                onSpeakQuestion = onSpeakQuestion,
-                onAskUser = onAskUser,
-                aborted = { stopRequested.get() },
-            )
-            else -> withContext(Dispatchers.Default) {
-                ToolRegistry.execute(toolCall)
+        val actionResult = try {
+            when (toolCall.name) {
+                "ask_user" -> executeAskUser(
+                    toolCall = toolCall,
+                    onEvent = onEvent,
+                    onSpeakQuestion = onSpeakQuestion,
+                    onAskUser = onAskUser,
+                )
+                else -> withContext(Dispatchers.Default) {
+                    ToolRegistry.execute(toolCall)
+                }
             }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) {
+                tracer.endRun(
+                    toolRunId,
+                    outputs = buildJsonObject { put("error", "cancelled") },
+                    error = "cancelled",
+                )
+            }
+            throw e
         }
         val toolMs = SystemClock.elapsedRealtime() - toolStartedAt
 
@@ -382,7 +405,6 @@ class ReactAgent(
     private data class ScreenRefreshResult(
         val settleLabel: String,
         val screen: String?,
-        val aborted: Boolean,
     )
 
     private suspend fun refreshLatestScreen(
@@ -394,16 +416,10 @@ class ReactAgent(
                 " match=${AgentAccessibilityService.STABILIZE_MATCH_COUNT}" +
                 " hard=${AgentAccessibilityService.HARD_TIMEOUT_MS}ms)",
         )
-        val outcome = service.waitForUiSettle(
-            aborted = { stopRequested.get() },
-        )
+        val outcome = service.waitForUiSettle()
         val settleLabel = when (outcome) {
             StabilizeOutcome.QUIET -> "matched"
             StabilizeOutcome.HARD_TIMEOUT -> "hard timeout"
-            StabilizeOutcome.ABORTED -> "aborted"
-        }
-        if (stopRequested.get()) {
-            return ScreenRefreshResult(settleLabel = settleLabel, screen = null, aborted = true)
         }
         onEvent("ReAct: 안정화 종료 ($settleLabel)")
 
@@ -416,7 +432,7 @@ class ReactAgent(
         } else {
             onEvent("ReAct: 트리 null (root 없음)")
         }
-        return ScreenRefreshResult(settleLabel = settleLabel, screen = tree, aborted = false)
+        return ScreenRefreshResult(settleLabel = settleLabel, screen = tree)
     }
 
     private suspend fun executeAskUser(
@@ -424,7 +440,6 @@ class ReactAgent(
         onEvent: (String) -> Unit,
         onSpeakQuestion: suspend (String) -> Unit,
         onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
-        aborted: () -> Boolean,
     ): ToolResult {
         return when (val parsed = ToolRegistry.parseAskUserPrompt(toolCall.args)) {
             is ToolRegistry.AskUserParseResult.Error -> ToolResult(false, parsed.message)
@@ -450,7 +465,6 @@ class ReactAgent(
         return service.askUser(
             prompt = prompt,
             speakQuestion = speakQuestion,
-            aborted = { stopRequested.get() },
         )
     }
 
