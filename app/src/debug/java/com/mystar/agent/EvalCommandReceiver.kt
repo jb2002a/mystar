@@ -81,7 +81,7 @@ class EvalCommandReceiver : BroadcastReceiver() {
                     return
                 }
                 if (tasksSpec.equals("all", ignoreCase = true)) {
-                    golden.map { it.copy(checked = true) }
+                    golden
                 } else {
                     val requested = tasksSpec.split(",")
                         .map { it.trim() }
@@ -97,7 +97,7 @@ class EvalCommandReceiver : BroadcastReceiver() {
                         replyError("unknown task indices: ${missing.joinToString(",")}")
                         return
                     }
-                    requested.map { idx -> byIndex.getValue(idx).copy(checked = true) }
+                    requested.map { idx -> byIndex.getValue(idx) }
                 }
             }
             else -> {

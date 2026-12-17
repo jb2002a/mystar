@@ -80,7 +80,7 @@ class ReactAgent(
         return try {
             coroutineScope {
                 val deferred = async {
-                    execute(goal.trim(), onEvent, onFinishSummary, onSpeakQuestion, resolvedAskUser, evalTag)
+                    execute(goal.trim(), onEvent, onFinishSummary, resolvedAskUser, evalTag)
                 }
                 activeJob.set(deferred)
                 try {
@@ -100,7 +100,6 @@ class ReactAgent(
         goal: String,
         onEvent: (String) -> Unit,
         onFinishSummary: (String) -> Unit,
-        onSpeakQuestion: suspend (String) -> Unit,
         onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
         evalTag: EvalTag?,
     ): Boolean {
@@ -221,7 +220,6 @@ class ReactAgent(
                     round = round,
                     rootRunId = rootRunId,
                     onEvent = onEvent,
-                    onSpeakQuestion = onSpeakQuestion,
                     onAskUser = onAskUser,
                 )
 
@@ -248,24 +246,19 @@ class ReactAgent(
                     return false
                 }
 
-                // 툴 실행 성공시 화면 읽어오기
+                // 툴 실행 후 화면 읽어오기
                 val status = if (actionResult.success) "OK" else "실패"
                 onEvent("ReAct: 결과 $status — ${actionResult.message.lineSequence().first()}")
 
-                val needsScreenRefresh = toolCall.name !in NON_SCREEN_TOOLS
-                if (needsScreenRefresh) {
-                    val refreshed = try {
-                        refreshLatestScreen(service, onEvent)
-                    } catch (e: CancellationException) {
-                        evalRecorder.attachLastSettle("aborted")
-                        throw e
-                    }
-                    evalRecorder.attachLastSettle(refreshed.settleLabel)
-                    latestScreen = refreshed.screen
+                val refreshed = try {
+                    refreshLatestScreen(service, onEvent)
+                } catch (e: CancellationException) {
+                    evalRecorder.attachLastSettle("aborted")
+                    throw e
                 }
-                val attachedScreen = if (
-                    historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE && needsScreenRefresh
-                ) {
+                evalRecorder.attachLastSettle(refreshed.settleLabel)
+                latestScreen = refreshed.screen
+                val attachedScreen = if (historyMode == com.mystar.agent.ScreenHistoryMode.ACCUMULATE) {
                     latestScreen
                 } else {
                     null
@@ -339,7 +332,6 @@ class ReactAgent(
         round: Int,
         rootRunId: String?,
         onEvent: (String) -> Unit,
-        onSpeakQuestion: suspend (String) -> Unit,
         onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
     ): ExecutedTool {
         val toolRunId = tracer.startRun(
@@ -359,7 +351,6 @@ class ReactAgent(
                 "ask_user" -> executeAskUser(
                     toolCall = toolCall,
                     onEvent = onEvent,
-                    onSpeakQuestion = onSpeakQuestion,
                     onAskUser = onAskUser,
                 ).let { it.result to it.abortedByUser }
                 else -> withContext(Dispatchers.Default) {
@@ -455,7 +446,6 @@ class ReactAgent(
     private suspend fun executeAskUser(
         toolCall: ToolCall,
         onEvent: (String) -> Unit,
-        onSpeakQuestion: suspend (String) -> Unit,
         onAskUser: suspend (AskUserPrompt) -> AskUserAnswer,
     ): AskUserExecution {
         return when (val parsed = ToolRegistry.parseAskUserPrompt(toolCall.args)) {
@@ -510,8 +500,6 @@ class ReactAgent(
         const val MAX_ROUNDS = 20
         const val DEFAULT_FINISH_SUMMARY = "작업을 마쳤습니다."
         const val ASK_USER_TIMEOUT_MS = 15_000L
-
-        private val NON_SCREEN_TOOLS = emptySet<String>()
 
         val shared = ReactAgent()
     }

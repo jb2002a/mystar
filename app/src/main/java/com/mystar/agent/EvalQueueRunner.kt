@@ -33,7 +33,6 @@ object EvalQueueRunner {
     data class EvalTask(
         val index: Int,
         val goal: String,
-        val checked: Boolean = true,
     )
 
     data class QueueState(
@@ -76,49 +75,17 @@ object EvalQueueRunner {
     private val _tasks = MutableStateFlow<List<EvalTask>>(emptyList())
     val tasks: StateFlow<List<EvalTask>> = _tasks.asStateFlow()
 
-    private val _repeatText = MutableStateFlow("3")
-    val repeatText: StateFlow<String> = _repeatText.asStateFlow()
-
-    private val _cooldownText = MutableStateFlow("5")
-    val cooldownText: StateFlow<String> = _cooldownText.asStateFlow()
-
-    fun setTaskChecked(index: Int, checked: Boolean) {
-        _tasks.value = _tasks.value.map { task ->
-            if (task.index == index) task.copy(checked = checked) else task
-        }
-    }
-
-    fun uncheckAll() {
-        _tasks.value = _tasks.value.map { it.copy(checked = false) }
-    }
-
     /** 목록이 비어 있을 때만 원본을 채운다. 앱 시작 시 1회. */
     fun ensureLoaded(context: Context) {
         if (_tasks.value.isNotEmpty()) return
         loadFromAsset(context)
     }
 
-    /** 체크 상태를 초기화하고 원본을 다시 읽는다. */
+    /** 원본을 다시 읽는다. */
     fun loadFromAsset(context: Context) {
         val goals = EvalSet.load(context)
         _tasks.value = goals.mapIndexed { i, goal -> EvalTask(index = i + 1, goal = goal) }
         ServiceStatus.appendLog("큐: 골든셋 ${goals.size}개 불러옴 (${EvalSet.ASSET_PATH})")
-    }
-
-    fun setRepeatText(value: String) {
-        _repeatText.value = value
-    }
-
-    fun setCooldownText(value: String) {
-        _cooldownText.value = value
-    }
-
-    /** 현재 선택으로 만들어질 총 런 수. 입력이 잘못되면 0. */
-    fun plannedTotal(): Int {
-        val tasks = selectedTasks()
-        val repeat = _repeatText.value.trim().toIntOrNull() ?: return 0
-        if (repeat < 1) return 0
-        return tasks.size * repeat
     }
 
     data class StartResult(
@@ -127,18 +94,8 @@ object EvalQueueRunner {
         val error: String? = null,
     )
 
-    /** @return 시작하지 못한 이유. 정상 시작이면 null. */
-    fun start(): String? {
-        val tasks = selectedTasks()
-        val repeat = _repeatText.value.trim().toIntOrNull()
-        if (repeat == null || repeat < 1) return "반복 횟수는 1 이상이어야 합니다"
-        val cooldownS = _cooldownText.value.trim().toIntOrNull()
-        if (cooldownS == null || cooldownS < 0) return "쿨다운(초)은 0 이상이어야 합니다"
-        return startWith(tasks, repeat, cooldownS).error
-    }
-
     /**
-     * 외부 트리거(ADB 브로드캐스트 등) 또는 UI에서 지정한 태스크 목록으로 큐를 시작한다.
+     * 외부 트리거(ADB 브로드캐스트 등)에서 지정한 태스크 목록으로 큐를 시작한다.
      * 성공 시 [StartResult.queueId]와 [StartResult.total]을 돌려준다.
      */
     fun startWith(
@@ -175,8 +132,6 @@ object EvalQueueRunner {
         ReactAgent.shared.requestStop()
         ServiceStatus.appendLog("큐: 중단 요청 — 현재 런을 정리한 뒤 멈춥니다")
     }
-
-    private fun selectedTasks(): List<EvalTask> = _tasks.value.filter { it.checked }
 
     private suspend fun runQueue(
         queueId: String,

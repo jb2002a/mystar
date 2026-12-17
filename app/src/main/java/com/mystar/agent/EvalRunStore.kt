@@ -40,7 +40,7 @@ data class EvalToolEntry(
     val result: String,
     /** 이 도구를 고를 때 LLM이 본 화면 트리. 1라운드는 초기 트리 주입이 꺼져 있어 null. */
     val screen: String?,
-    /** 행동 후 안정화 결과. 화면을 갱신하지 않은 도구(web_search, finish)는 null. */
+    /** 행동 후 안정화 결과. 화면을 갱신하지 않은 도구(finish)는 null. */
     val settle: String?,
     val tokensIn: Int?,
     val tokensOut: Int?,
