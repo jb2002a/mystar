@@ -80,6 +80,7 @@ class AgentAccessibilityService : AccessibilityService() {
         ServiceStatus.setConnected(true)
         ServiceStatus.appendLog("onServiceConnected: instance bound")
         Log.i(TAG, "onServiceConnected: instance bound")
+        connectionListener?.onServiceConnected(this)
         setOverlayVisible(ServiceStatus.overlayEnabled.value)
     }
 
@@ -268,6 +269,7 @@ class AgentAccessibilityService : AccessibilityService() {
         clearScrollRefs()
         if (instance === this) {
             instance = null
+            connectionListener?.onServiceDisconnected()
             ServiceStatus.setConnected(false)
             ServiceStatus.appendLog("onDestroy: instance cleared")
             Log.i(TAG, "onDestroy: instance cleared")
@@ -1002,7 +1004,25 @@ class AgentAccessibilityService : AccessibilityService() {
         var instance: AgentAccessibilityService? = null
             private set
 
+        @Volatile
+        private var connectionListener: ConnectionListener? = null
+
         fun isBound(): Boolean = instance != null
+
+        /** app-shell 등 외부 조립 계층이 접근성 서비스 연결/해제 수명주기를 구독할 때 사용한다. */
+        fun setConnectionListener(listener: ConnectionListener?) {
+            connectionListener = listener
+            val current = instance
+            if (listener != null && current != null) {
+                listener.onServiceConnected(current)
+            }
+        }
+    }
+
+    /** 접근성 서비스 연결/해제 이벤트를 외부 모듈에 전달하기 위한 수명주기 리스너. */
+    interface ConnectionListener {
+        fun onServiceConnected(service: AccessibilityService)
+        fun onServiceDisconnected()
     }
 }
 
