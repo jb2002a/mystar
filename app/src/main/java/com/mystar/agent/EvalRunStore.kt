@@ -2,20 +2,15 @@ package com.mystar.agent
 
 import android.content.Context
 import android.os.Build
-import android.os.SystemClock
 import android.util.Log
 import com.mystar.agent.agent.ReactAgent
 import com.mystar.agent.llm.LlmPrompt
-import com.mystar.agent.llm.LlmResult
-import com.mystar.agent.tool.ToolCall
-import com.mystar.agent.tool.ToolResult
 import java.io.File
 import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -25,8 +20,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 data class EvalToolEntry(
@@ -40,7 +33,7 @@ data class EvalToolEntry(
     val result: String,
     /** 이 도구를 고를 때 LLM이 본 화면 트리. 1라운드는 초기 트리 주입이 꺼져 있어 null. */
     val screen: String?,
-    /** 행동 후 안정화 결과. 화면을 갱신하지 않은 도구(finish)는 null. */
+    /** 행동 후 안정화 결과. 화면을 갱신하지 않은 도구(web_search, finish)는 null. */
     val settle: String?,
     val tokensIn: Int?,
     val tokensOut: Int?,
@@ -78,102 +71,6 @@ data class EvalRunRecord(
     val tag: EvalTag? = null,
 )
 
-/**
- * 단일 ReAct 실행 중 평가 지표(토큰, 도구 호출 이력, 안정화 결과, HITL 횟수)를 수집하고
- * 종료 시 [EvalRunRecord]를 조립한다.
- */
-class EvalRunRecorder(
-    private val task: String,
-    private val tag: EvalTag? = null,
-    private val clock: () -> Long = { SystemClock.elapsedRealtime() },
-) {
-    private val startedAtMs = clock()
-    private var tokensIn = 0
-    private var tokensOut = 0
-    private var tokensTotal = 0
-    private var hitlCount = 0
-    private var finishSummary: String? = null
-    private val toolRecords = mutableListOf<EvalToolEntry>()
-
-    fun recordTokens(llmResult: LlmResult) {
-        llmResult.usage.inputTokens?.let { tokensIn += it }
-        llmResult.usage.outputTokens?.let { tokensOut += it }
-        llmResult.usage.totalTokens?.let { tokensTotal += it }
-    }
-
-    fun recordTool(
-        round: Int,
-        toolCall: ToolCall,
-        actionResult: ToolResult,
-        screen: String?,
-        llmResult: LlmResult.Success,
-        llmMs: Long,
-        toolMs: Long,
-    ) {
-        val reason = toolCall.args["reason"]?.jsonPrimitive?.contentOrNull?.trim()
-            ?.takeIf { it.isNotEmpty() }
-        toolRecords.add(
-            EvalToolEntry(
-                round = round,
-                name = toolCall.name,
-                reason = reason,
-                args = toolCall.args,
-                ok = actionResult.success,
-                result = actionResult.message,
-                screen = screen,
-                settle = null,
-                tokensIn = llmResult.usage.inputTokens,
-                tokensOut = llmResult.usage.outputTokens,
-                tokensTotal = llmResult.usage.totalTokens,
-                llmMs = llmMs,
-                toolMs = toolMs,
-            ),
-        )
-        if (toolCall.name == "ask_user" && actionResult.success) {
-            hitlCount++
-        }
-    }
-
-    fun attachLastSettle(settle: String) {
-        if (toolRecords.isNotEmpty()) {
-            toolRecords[toolRecords.lastIndex] = toolRecords.last().copy(settle = settle)
-        }
-    }
-
-    fun recordFinishSummary(summary: String) {
-        finishSummary = summary
-    }
-
-    fun buildRecord(
-        rounds: Int,
-        endReason: String,
-        endError: String?,
-        finalScreen: String?,
-        finalPackage: String?,
-        model: String = BuildConfig.LLM_MODEL,
-    ): EvalRunRecord {
-        val elapsedS = ((clock() - startedAtMs) / 100.0).roundToInt() / 10.0
-        return EvalRunRecord(
-            task = task,
-            elapsedS = elapsedS,
-            rounds = rounds,
-            tokensIn = tokensIn,
-            tokensOut = tokensOut,
-            tokensTotal = tokensTotal,
-            costUsd = EvalRunStore.estimateCostUsd(model, tokensIn, tokensOut, tokensTotal),
-            endReason = endReason,
-            endError = endError,
-            finished = endReason == "finish" || endReason == "finish_failed",
-            finishSummary = finishSummary,
-            hitlCount = hitlCount,
-            tools = toolRecords.toList(),
-            finalScreen = finalScreen,
-            finalPackage = finalPackage,
-            tag = tag,
-        )
-    }
-}
-
 object EvalRunStore {
     private const val TAG = "AgentA11y"
     private const val EVAL_DIR = "eval"
@@ -181,7 +78,8 @@ object EvalRunStore {
 
     /** 모델별 단가 (USD per 1M tokens, 입력 to 출력). 출력 단가는 thinking 토큰 포함. */
     private val PRICES_PER_M = mapOf(
-        "gpt-5.6-luna" to (0.20 to 1.20),
+        "gemini-3-flash-preview" to (0.50 to 3.00),
+        "gemini-3.7-flash" to (0.75 to 3.75),
         "gpt-4o" to (2.50 to 10.00),
     )
 
@@ -287,7 +185,17 @@ object EvalRunStore {
             BuildConfig.LLM_REASONING_EFFORT.ifBlank { null }?.let { JsonPrimitive(it) } ?: JsonNull,
         )
         put("llm_host", llmHost()?.let { JsonPrimitive(it) } ?: JsonNull)
-        put("temperature", JsonPrimitive(LlmPrompt.TEMPERATURE))
+        put("llm_provider", BuildConfig.LLM_PROVIDER)
+        // gemini_native는 temperature를 아예 보내지 않는다(Gemini 3 기본값 1.0 유지 권장).
+        // 실제로 전송된 값만 기록 — 안 보냈으면 null.
+        put(
+            "temperature",
+            if (BuildConfig.LLM_PROVIDER.trim().lowercase() == "gemini_native") {
+                JsonNull
+            } else {
+                JsonPrimitive(LlmPrompt.TEMPERATURE)
+            },
+        )
         put("max_rounds", ReactAgent.MAX_ROUNDS)
         put("system_prompt_sha", LlmPrompt.systemPromptSha)
         put("tree_mode", EvalExperimentConfig.treeMode.value.apiName)

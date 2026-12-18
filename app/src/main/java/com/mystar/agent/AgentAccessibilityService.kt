@@ -31,14 +31,11 @@ import com.mystar.agent.agent.ReactAgent
 import com.mystar.agent.agent.AskUserAnswer
 import com.mystar.agent.agent.AskUserPrompt
 import com.mystar.agent.tool.ToolRegistry
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +44,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class StabilizeOutcome {
     QUIET,
     HARD_TIMEOUT,
+    ABORTED,
 }
 
 /**
@@ -80,7 +78,6 @@ class AgentAccessibilityService : AccessibilityService() {
         ServiceStatus.setConnected(true)
         ServiceStatus.appendLog("onServiceConnected: instance bound")
         Log.i(TAG, "onServiceConnected: instance bound")
-        connectionListener?.onServiceConnected(this)
         setOverlayVisible(ServiceStatus.overlayEnabled.value)
     }
 
@@ -104,6 +101,7 @@ class AgentAccessibilityService : AccessibilityService() {
      */
     suspend fun waitForUiSettle(
         hardTimeoutMs: Long = HARD_TIMEOUT_MS,
+        aborted: () -> Boolean = { false },
     ): StabilizeOutcome {
         val start = SystemClock.elapsedRealtime()
         logSettle(
@@ -111,48 +109,46 @@ class AgentAccessibilityService : AccessibilityService() {
         )
         var prevFingerprint: String? = null
         var streak = 0
-        try {
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val elapsed = SystemClock.elapsedRealtime() - start
-                if (elapsed >= hardTimeoutMs) {
-                    logSettle("settle hardTimeout elapsed=${elapsed}ms")
-                    return StabilizeOutcome.HARD_TIMEOUT
-                }
-
-                val snapshot = captureSettleSnapshot()
-                val meaningfulCount = snapshot?.meaningfulCount ?: 0
-                val hasProgress = snapshot?.hasProgress == true
-                if (meaningfulCount == 0 || hasProgress) {
-                    val reason = when {
-                        meaningfulCount == 0 -> "count=0"
-                        else -> "progress=true count=$meaningfulCount"
-                    }
-                    logSettle("settle meaningful=false $reason")
-                    prevFingerprint = null
-                    streak = 0
-                } else {
-                    val fingerprint = snapshot!!.fingerprint
-                    logSettle("settle meaningful=true count=$meaningfulCount")
-                    if (fingerprint == prevFingerprint) {
-                        streak++
-                        logSettle("settle check $streak/$STABILIZE_MATCH_COUNT same")
-                    } else {
-                        streak = 1
-                        logSettle("settle check 1/$STABILIZE_MATCH_COUNT reset")
-                    }
-                    prevFingerprint = fingerprint
-                    if (streak >= STABILIZE_MATCH_COUNT) {
-                        logSettle("settle matched elapsed=${elapsed}ms count=$meaningfulCount")
-                        return StabilizeOutcome.QUIET
-                    }
-                }
-
-                delay(STABILIZE_POLL_MS)
+        while (true) {
+            if (aborted()) {
+                logSettle("settle aborted elapsed=${SystemClock.elapsedRealtime() - start}ms")
+                return StabilizeOutcome.ABORTED
             }
-        } catch (e: CancellationException) {
-            logSettle("settle aborted elapsed=${SystemClock.elapsedRealtime() - start}ms")
-            throw e
+            val elapsed = SystemClock.elapsedRealtime() - start
+            if (elapsed >= hardTimeoutMs) {
+                logSettle("settle hardTimeout elapsed=${elapsed}ms")
+                return StabilizeOutcome.HARD_TIMEOUT
+            }
+
+            val snapshot = captureSettleSnapshot()
+            val meaningfulCount = snapshot?.meaningfulCount ?: 0
+            val hasProgress = snapshot?.hasProgress == true
+            if (meaningfulCount == 0 || hasProgress) {
+                val reason = when {
+                    meaningfulCount == 0 -> "count=0"
+                    else -> "progress=true count=$meaningfulCount"
+                }
+                logSettle("settle meaningful=false $reason")
+                prevFingerprint = null
+                streak = 0
+            } else {
+                val fingerprint = snapshot!!.fingerprint
+                logSettle("settle meaningful=true count=$meaningfulCount")
+                if (fingerprint == prevFingerprint) {
+                    streak++
+                    logSettle("settle check $streak/$STABILIZE_MATCH_COUNT same")
+                } else {
+                    streak = 1
+                    logSettle("settle check 1/$STABILIZE_MATCH_COUNT reset")
+                }
+                prevFingerprint = fingerprint
+                if (streak >= STABILIZE_MATCH_COUNT) {
+                    logSettle("settle matched elapsed=${elapsed}ms count=$meaningfulCount")
+                    return StabilizeOutcome.QUIET
+                }
+            }
+
+            delay(STABILIZE_POLL_MS)
         }
     }
 
@@ -269,7 +265,6 @@ class AgentAccessibilityService : AccessibilityService() {
         clearScrollRefs()
         if (instance === this) {
             instance = null
-            connectionListener?.onServiceDisconnected()
             ServiceStatus.setConnected(false)
             ServiceStatus.appendLog("onDestroy: instance cleared")
             Log.i(TAG, "onDestroy: instance cleared")
@@ -285,7 +280,8 @@ class AgentAccessibilityService : AccessibilityService() {
     suspend fun askUser(
         prompt: AskUserPrompt,
         speakQuestion: suspend (String) -> Unit,
-    ): AskUserAnswer = hitlOverlayHost.askUser(prompt, speakQuestion)
+        aborted: () -> Boolean,
+    ): AskUserAnswer = hitlOverlayHost.askUser(prompt, speakQuestion, aborted)
 
     fun setDumpOverlayHidden(hidden: Boolean) {
         dumpOverlayHiddenForHitl = hidden
@@ -1004,25 +1000,7 @@ class AgentAccessibilityService : AccessibilityService() {
         var instance: AgentAccessibilityService? = null
             private set
 
-        @Volatile
-        private var connectionListener: ConnectionListener? = null
-
         fun isBound(): Boolean = instance != null
-
-        /** app-shell 등 외부 조립 계층이 접근성 서비스 연결/해제 수명주기를 구독할 때 사용한다. */
-        fun setConnectionListener(listener: ConnectionListener?) {
-            connectionListener = listener
-            val current = instance
-            if (listener != null && current != null) {
-                listener.onServiceConnected(current)
-            }
-        }
-    }
-
-    /** 접근성 서비스 연결/해제 이벤트를 외부 모듈에 전달하기 위한 수명주기 리스너. */
-    interface ConnectionListener {
-        fun onServiceConnected(service: AccessibilityService)
-        fun onServiceDisconnected()
     }
 }
 
