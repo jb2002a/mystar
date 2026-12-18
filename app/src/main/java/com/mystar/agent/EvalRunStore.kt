@@ -96,9 +96,9 @@ class EvalRunRecorder(
     private val toolRecords = mutableListOf<EvalToolEntry>()
 
     fun recordTokens(llmResult: LlmResult) {
-        llmResult.inputTokens?.let { tokensIn += it }
-        llmResult.outputTokens?.let { tokensOut += it }
-        llmResult.totalTokens?.let { tokensTotal += it }
+        llmResult.usage.inputTokens?.let { tokensIn += it }
+        llmResult.usage.outputTokens?.let { tokensOut += it }
+        llmResult.usage.totalTokens?.let { tokensTotal += it }
     }
 
     fun recordTool(
@@ -122,9 +122,9 @@ class EvalRunRecorder(
                 result = actionResult.message,
                 screen = screen,
                 settle = null,
-                tokensIn = llmResult.inputTokens,
-                tokensOut = llmResult.outputTokens,
-                tokensTotal = llmResult.totalTokens,
+                tokensIn = llmResult.usage.inputTokens,
+                tokensOut = llmResult.usage.outputTokens,
+                tokensTotal = llmResult.usage.totalTokens,
                 llmMs = llmMs,
                 toolMs = toolMs,
             ),

@@ -7,9 +7,11 @@ import com.mystar.agent.EvalRunRecorder
 import com.mystar.agent.EvalRunStore
 import com.mystar.agent.EvalTag
 import com.mystar.agent.StabilizeOutcome
+import com.mystar.agent.llm.LlmConfig
 import com.mystar.agent.llm.LlmPrompt
 import com.mystar.agent.llm.LlmResult
 import com.mystar.agent.llm.OpenAiChatClient
+import com.mystar.agent.llm.TokenUsage
 import com.mystar.agent.tool.AppCatalog
 import com.mystar.agent.tool.ToolCall
 import com.mystar.agent.tool.ToolRegistry
@@ -40,7 +42,14 @@ import kotlinx.serialization.json.put
  * 현재 화면 트리: latestScreen으로 매 LLM 요청 끝에 단발 주입.
  */
 class ReactAgent(
-    private val llmClient: OpenAiChatClient = OpenAiChatClient(),
+    private val llmClient: OpenAiChatClient = OpenAiChatClient(
+        config = LlmConfig(
+            apiKey = BuildConfig.LLM_API_KEY,
+            baseUrl = BuildConfig.LLM_BASE_URL,
+            model = BuildConfig.LLM_MODEL,
+            reasoningEffort = BuildConfig.LLM_REASONING_EFFORT,
+        ),
+    ),
     private val tracer: LangSmithClient = LangSmithClient.shared,
 ) {
     private val running = AtomicBoolean(false)
@@ -195,7 +204,7 @@ class ReactAgent(
 
                 // 시간기록
                 val llmStartedAt = SystemClock.elapsedRealtime()
-                val llmResult = llmClient.chooseNextTool(requestMessages, parentRunId = rootRunId)
+                val llmResult = chooseNextToolWithTrace(requestMessages, parentRunId = rootRunId)
                 val llmMs = SystemClock.elapsedRealtime() - llmStartedAt
                 evalRecorder.recordTokens(llmResult)
                 
@@ -479,6 +488,94 @@ class ReactAgent(
             prompt = prompt,
             speakQuestion = speakQuestion,
         )
+    }
+
+    private suspend fun chooseNextToolWithTrace(
+        messages: List<JsonObject>,
+        parentRunId: String?,
+    ): LlmResult {
+        val tools = ToolRegistry.definitions
+        val model = llmClient.config.model
+        val llmRunId = tracer.startRun(
+            name = "choose_next_tool",
+            runType = "llm",
+            inputs = buildJsonObject {
+                put("model", model)
+                put("messages", LangSmithClient.sanitizeMessages(messages))
+                put("message_count", messages.size)
+                put("tools", OpenAiChatClient.toolsToJson(tools))
+                put("tool_choice", "required")
+            },
+            parentRunId = parentRunId,
+            extra = buildJsonObject {
+                put(
+                    "metadata",
+                    buildJsonObject {
+                        put("ls_provider", "openai")
+                        put("ls_model_name", model)
+                        put("ls_model_type", "chat")
+                    },
+                )
+            },
+        )
+        val startedAt = SystemClock.elapsedRealtime()
+        return try {
+            val result = llmClient.chooseNextTool(messages, tools)
+            val usageJson = result.usage.toJsonOrNull()
+            when (result) {
+                is LlmResult.Success -> {
+                    tracer.endRun(
+                        llmRunId,
+                        outputs = buildJsonObject {
+                            put("model", model)
+                            put("latency_ms", result.latencyMs)
+                            put("tool_name", result.toolCall.name)
+                            put(
+                                "tool_args",
+                                LangSmithClient.sanitizeToolArgs(result.toolCall.name, result.toolCall.args),
+                            )
+                            put("tool_call_id", result.toolCall.id)
+                            if (usageJson != null) put("usage_metadata", usageJson)
+                        },
+                    )
+                }
+                is LlmResult.Failure -> {
+                    tracer.endRun(
+                        llmRunId,
+                        outputs = buildJsonObject {
+                            put("model", model)
+                            put("latency_ms", result.latencyMs)
+                            put("error", result.message)
+                            if (usageJson != null) put("usage_metadata", usageJson)
+                        },
+                        error = result.message,
+                    )
+                }
+            }
+            result
+        } catch (e: CancellationException) {
+            val latencyMs = SystemClock.elapsedRealtime() - startedAt
+            withContext(NonCancellable) {
+                tracer.endRun(
+                    llmRunId,
+                    outputs = buildJsonObject {
+                        put("error", "cancelled")
+                        put("latency_ms", latencyMs)
+                    },
+                    error = "cancelled",
+                )
+            }
+            throw e
+        }
+    }
+
+    private fun TokenUsage.toJsonOrNull(): JsonObject? {
+        if (inputTokens == null && outputTokens == null && totalTokens == null) return null
+        return buildJsonObject {
+            inputTokens?.let { put("input_tokens", it) }
+            outputTokens?.let { put("output_tokens", it) }
+            totalTokens?.let { put("total_tokens", it) }
+        }
     }
 
     private fun formatToolChoice(toolCall: ToolCall): String {
