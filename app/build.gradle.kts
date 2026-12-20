@@ -16,7 +16,6 @@ val localProperties = Properties().apply {
 val llmApiKey: String = localProperties.getProperty("LLM_API_KEY", "")
 val llmBaseUrl: String = localProperties.getProperty("LLM_BASE_URL", "")
 val llmModel: String = localProperties.getProperty("LLM_MODEL", "")
-val llmProvider: String = localProperties.getProperty("LLM_PROVIDER", "openai_compat")
 val llmReasoningEffort: String = localProperties.getProperty("LLM_REASONING_EFFORT", "")
 val langsmithApiKey: String = localProperties.getProperty("LANGSMITH_API_KEY", "")
 val langsmithProject: String = localProperties.getProperty("LANGSMITH_PROJECT", "")
@@ -24,7 +23,6 @@ val langsmithEndpoint: String = localProperties.getProperty(
     "LANGSMITH_ENDPOINT",
     "https://api.smith.langchain.com",
 )
-val webSearchApiKey: String = localProperties.getProperty("WEB_SEARCH_API_KEY", "")
 
 fun escapeBuildConfig(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
 
@@ -42,7 +40,6 @@ android {
         buildConfigField("String", "LLM_API_KEY", "\"${escapeBuildConfig(llmApiKey)}\"")
         buildConfigField("String", "LLM_BASE_URL", "\"${escapeBuildConfig(llmBaseUrl)}\"")
         buildConfigField("String", "LLM_MODEL", "\"${escapeBuildConfig(llmModel)}\"")
-        buildConfigField("String", "LLM_PROVIDER", "\"${escapeBuildConfig(llmProvider)}\"")
         buildConfigField(
             "String",
             "LLM_REASONING_EFFORT",
@@ -55,7 +52,6 @@ android {
             "LANGSMITH_ENDPOINT",
             "\"${escapeBuildConfig(langsmithEndpoint)}\"",
         )
-        buildConfigField("String", "WEB_SEARCH_API_KEY", "\"${escapeBuildConfig(webSearchApiKey)}\"")
     }
 
     buildTypes {
@@ -81,19 +77,6 @@ android {
         compose = true
         buildConfig = true
     }
-
-    // 시나리오 원본은 docs/evaluation/scenario_database.md 하나. copyEvalSet이 여기로 복사한다.
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/evalAssets"))
-}
-
-/** 시나리오 원본 문서를 assets/eval/로 복사한다. 셋은 문서에서만 고친다. */
-val copyEvalSet by tasks.registering(Sync::class) {
-    from(rootProject.file("docs/evaluation/scenario_database.md"))
-    into(layout.buildDirectory.dir("generated/evalAssets/eval"))
-}
-
-tasks.named("preBuild") {
-    dependsOn(copyEvalSet)
 }
 
 dependencies {
@@ -109,6 +92,9 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
