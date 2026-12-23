@@ -5,6 +5,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
+// llm response - argumentsJson을 파싱하여 tool에 전달하기 위한 파서.
+
 sealed interface ArgsParseResult {
     data class Ok(val args: JsonObject) : ArgsParseResult
     data class Error(val message: String) : ArgsParseResult
