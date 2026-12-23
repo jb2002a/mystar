@@ -1,14 +1,20 @@
 package com.mystar.agent.tool
 
 import com.mystar.agent.tree.ScreenSnapshot
-import kotlinx.serialization.json.JsonObject
 
 // 명세 DTO
+data class ToolParameter(
+    val name: String,
+    val description: String,
+    val required: Boolean = true,
+    val enumValues: List<String>? = null,
+)
+
 data class ToolDefinition(
     val name: String,
     val description: String,
     // 채워야하는 파라미터(package, node id...)
-    val parameters: JsonObject,
+    val parameters: List<ToolParameter>,
 )
 
 sealed interface ToolResult {

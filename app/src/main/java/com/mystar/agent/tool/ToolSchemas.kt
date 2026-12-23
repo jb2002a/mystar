@@ -1,60 +1,70 @@
 package com.mystar.agent.tool
 
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-
-
-// 툴 명세
+// 순수 Kotlin 툴 명세 (OpenAI JSON Schema 직렬화는 llm/OpenAiCodec에서 일괄 처리)
 object ToolSchemas {
+
+    val validDirections: List<String> = listOf("up", "down", "left", "right")
 
     val definitions: List<ToolDefinition> = listOf(
         ToolDefinition(
             name = "open_app",
             description = "앱을 실행한다. 다른 앱으로 전환할 때 back 대신 이 도구를 쓴다. package는 시작 시 주입된 앱 목록의 패키지명만 사용한다.",
-            parameters = objectSchema(
-                "package" to stringProp("실행할 앱의 패키지명 (앱 목록에서 선택)"),
-                "reason" to reasonProp(),
-                required = listOf("package", "reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "package",
+                    description = "실행할 앱의 패키지명 (앱 목록에서 선택)",
+                ),
+                reasonParam(),
             ),
         ),
         ToolDefinition(
             name = "tap_node",
             description = "최신 화면 트리에 있는 node id를 탭한다. 예: n3",
-            parameters = objectSchema(
-                "node_id" to stringProp("탭할 node id (예: n3)"),
-                "reason" to reasonProp(),
-                required = listOf("node_id", "reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "node_id",
+                    description = "탭할 node id (예: n3)",
+                ),
+                reasonParam(),
             ),
         ),
         ToolDefinition(
             name = "input_text",
             description = "node id로 입력 필드를 포커스한 뒤 텍스트를 넣는다. text는 사용자가 말한 문구 그대로. 의역·이모지·마침표 추가 금지.",
-            parameters = objectSchema(
-                "text" to stringProp("입력할 텍스트"),
-                "node_id" to stringProp("입력 필드의 node id"),
-                "reason" to reasonProp(),
-                required = listOf("text", "node_id", "reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "text",
+                    description = "입력할 텍스트",
+                ),
+                ToolParameter(
+                    name = "node_id",
+                    description = "입력 필드의 node id",
+                ),
+                reasonParam(),
             ),
         ),
         ToolDefinition(
             name = "back",
             description = "시스템 뒤로가기로 현재 앱 화면을 한 단계 되돌린다. 잘못된 하위 화면·다이얼로그에서만. 메인·탭·홈처럼 최상위면 back하지 않는다.",
-            parameters = objectSchema(
-                "reason" to reasonProp(),
-                required = listOf("reason"),
+            parameters = listOf(
+                reasonParam(),
             ),
         ),
         ToolDefinition(
             name = "scroll",
             description = "화면 또는 scroll 마크가 있는 node id 영역을 한 칸 스크롤한다. node_id를 생략하면 화면 중앙을 스와이프한다. scroll 후 node id는 새로 발급된다.",
-            parameters = objectSchema(
-                "direction" to enumProp("스크롤 방향", listOf("up", "down", "left", "right")),
-                "node_id" to stringProp("스크롤할 대상 node id (선택)"),
-                "reason" to reasonProp(),
-                required = listOf("direction", "reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "direction",
+                    description = "스크롤 방향",
+                    enumValues = validDirections,
+                ),
+                ToolParameter(
+                    name = "node_id",
+                    description = "스크롤할 대상 node id (선택)",
+                    required = false,
+                ),
+                reasonParam(),
             ),
         ),
         ToolDefinition(
@@ -63,60 +73,34 @@ object ToolSchemas {
                 "단순 정보 질문이나 목록 탭·스크롤·open_app·back에는 쓰지 않는다. " +
                 "거절 시 tap_node하지 말고 finish로 종료. " +
                 "확인 후 실제 탭은 tap_node가 한다. ask_user는 finish가 아니다.",
-            parameters = objectSchema(
-                "question" to stringProp("사용자에게 읽을 한두 문장 승인 질문. 트리 원문을 넣지 않는다"),
-                "reason" to reasonProp(),
-                required = listOf("question", "reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "question",
+                    description = "사용자에게 읽을 한두 문장 승인 질문. 트리 원문을 넣지 않는다",
+                ),
+                reasonParam(),
             ),
         ),
         ToolDefinition(
             name = "finish",
             description = "목표가 완료되었음을 선언하고 작업을 종료한다. summary는 사용자에게 읽을 1~2문장 한국어. 화면·검색 결과에 실제로 있는 내용만. 비우지 않는다.",
-            parameters = objectSchema(
-                "summary" to stringProp("완료 요약 (1~2문장 한국어)"),
-                "reason" to reasonProp(),
-                required = listOf("reason"),
+            parameters = listOf(
+                ToolParameter(
+                    name = "summary",
+                    description = "완료 요약 (1~2문장 한국어)",
+                    required = false,
+                ),
+                reasonParam(),
             ),
         ),
     )
-
-    // OpenAI 규격 맞추기위한 헬퍼 함수들
-
-    val validDirections: Set<String> = setOf("up", "down", "left", "right")
 
     private val byName: Map<String, ToolDefinition> = definitions.associateBy { it.name }
 
     fun findByName(name: String): ToolDefinition? = byName[name]
 
-    private fun objectSchema(
-        vararg properties: Pair<String, JsonObject>,
-        required: List<String>,
-    ): JsonObject = buildJsonObject {
-        put("type", "object")
-        put(
-            "properties",
-            buildJsonObject {
-                for ((name, schema) in properties) {
-                    put(name, schema)
-                }
-            },
-        )
-        if (required.isNotEmpty()) {
-            put("required", JsonArray(required.map { JsonPrimitive(it) }))
-        }
-        put("additionalProperties", false)
-    }
-
-    private fun stringProp(description: String): JsonObject = buildJsonObject {
-        put("type", "string")
-        put("description", description)
-    }
-
-    private fun enumProp(description: String, values: List<String>): JsonObject = buildJsonObject {
-        put("type", "string")
-        put("description", description)
-        put("enum", JsonArray(values.map { JsonPrimitive(it) }))
-    }
-
-    private fun reasonProp(): JsonObject = stringProp("이 도구를 지금 고른 이유. 한 문장.")
+    private fun reasonParam(): ToolParameter = ToolParameter(
+        name = "reason",
+        description = "이 도구를 지금 고른 이유. 한 문장.",
+    )
 }

@@ -1,8 +1,5 @@
 package com.mystar.agent.tool
 
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -25,22 +22,21 @@ class ToolSchemasAndParserTest {
     @Test
     fun openAppSchema_usesPackageParameter() {
         val openApp = ToolSchemas.findByName("open_app")!!
-        val props = openApp.parameters["properties"]!!.jsonObject
-        val required = openApp.parameters["required"]!!.jsonArray.map { it.jsonPrimitive.content }
+        val paramNames = openApp.parameters.map { it.name }
+        val required = openApp.parameters.filter { it.required }.map { it.name }
 
-        assertTrue("package" in props)
+        assertTrue("package" in paramNames)
         assertEquals(listOf("package", "reason"), required)
     }
 
     @Test
     fun scrollSchema_supportsFourDirectionsAndOptionalNodeId() {
         val scroll = ToolSchemas.findByName("scroll")!!
-        val props = scroll.parameters["properties"]!!.jsonObject
-        val directionEnum = props["direction"]!!.jsonObject["enum"]!!.jsonArray.map { it.jsonPrimitive.content }
-        val required = scroll.parameters["required"]!!.jsonArray.map { it.jsonPrimitive.content }
+        val byName = scroll.parameters.associateBy { it.name }
+        val required = scroll.parameters.filter { it.required }.map { it.name }
 
-        assertEquals(listOf("up", "down", "left", "right"), directionEnum)
-        assertTrue("node_id" in props)
+        assertEquals(listOf("up", "down", "left", "right"), byName["direction"]!!.enumValues)
+        assertTrue("node_id" in byName)
         assertEquals(listOf("direction", "reason"), required)
     }
 
