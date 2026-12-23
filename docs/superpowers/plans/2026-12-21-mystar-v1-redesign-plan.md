@@ -57,9 +57,9 @@
   - `app/src/main/java/com/mystar/agent/core/ReactAgent.kt`:
     - 생성자 주입: `LlmClient`, `ScreenTreeProvider`, `ToolRunner`, `AppCatalog`, `AgentRunLogger`, `isAccessibilityConnected: () -> Boolean`.
     - 1라운드에서 `appCatalog.buildCatalog()`를 1회 호출해 `ConversationHistory`에 전달.
-    - `reason → act → stabilize → observe` 루프, `AtomicBoolean` 동시 실행 가드, `requestStop()` 코루틴 취소, `NonCancellable` `finally`에서 `onRunFinished` 보장, 사전 조건 검사(`empty_goal`, `accessibility_disconnected`).
+    - `reason → act → stabilize → observe` 루프(`ToolResult.Success`/`Failed` 단일 분기 처리, `Success` 시에만 `waitForStable()` 실행 후 공통 재캡처·히스토리 갱신), `AtomicBoolean` 동시 실행 가드, `requestStop()` 코루틴 취소, `NonCancellable` `finally`에서 `onRunFinished` 보장, 사전 조건 검사(`empty_goal`, `accessibility_disconnected`).
 - **단위 테스트**:
-  - `app/src/test/java/com/mystar/agent/core/ReactAgentTest.kt`: Fake `LlmClient` / `ScreenTreeProvider` / `ToolRunner` / `AppCatalog` / `AgentRunLogger`로 정상 다중 라운드(`FINISH`), 1라운드 `AppCatalog` 1회 호출 확인, `COMPRESSED`/`RAW` + `EPHEMERAL`/`ACCUMULATE` 전파, `uiChanged = false` 시 `waitForStable` 생략, `ask_user` 중단(`ASK_USER_ABORT`), 최대 라운드(`MAX_ROUNDS`), `LlmException`(`LLM_FAILURE`), 접근성 끊김(`ERROR`), `requestStop()`(`CANCELLED`), 사전 조건 실패/중복 실행 거부, `AgentRunLogger` 예외 격리 검증.
+  - `app/src/test/java/com/mystar/agent/core/ReactAgentTest.kt`: Fake `LlmClient` / `ScreenTreeProvider` / `ToolRunner` / `AppCatalog` / `AgentRunLogger`로 정상 다중 라운드(`FINISH`), 1라운드 `AppCatalog` 1회 호출 확인, `COMPRESSED`/`RAW` + `EPHEMERAL`/`ACCUMULATE` 전파, `ask_user` 성공 시에도 `waitForStable` 및 재캡처 수행, `ask_user` 중단(`ASK_USER_ABORT`), 최대 라운드(`MAX_ROUNDS`), `LlmException`(`LLM_FAILURE`), 접근성 끊김(`ERROR`), `requestStop()`(`CANCELLED`), 사전 조건 실패/중복 실행 거부, `AgentRunLogger` 예외 격리 검증.
 
 ---
 
@@ -69,9 +69,9 @@
   - `app/src/main/java/com/mystar/agent/logging/CompositeAgentLogger.kt`: 등록된 로거들로 팬아웃 + 개별 예외 격리.
   - `app/src/main/java/com/mystar/agent/logging/UiLogStream.kt`: `StateFlow<List<String>>` 링 버퍼(최대 500줄) + 선택적 Logcat 출력.
   - `app/src/main/java/com/mystar/agent/logging/LocalJsonLogger.kt`: 실행별 JSON 트레이스를 `filesDir/runs/`에 기록.
-  - `app/src/main/java/com/mystar/agent/logging/LangSmithSanitizer.kt` & `LangSmithLogger.kt`: 목표/입력 마스킹 및 LangSmith Run API(`chain`/`llm`/`tool` 스팬) 전송.
+  - `app/src/main/java/com/mystar/agent/logging/LangSmithSanitizer.kt` & `LangSmithLogger.kt`: 페이로드 절단 및 LangSmith Run API(`chain`/`llm`/`tool` 스팬) 전송.
 - **단위 테스트**:
-  - `app/src/test/java/com/mystar/agent/logging/LoggingComponentsTest.kt`: 팬아웃/격리, 링 버퍼 최대 줄 수, 임시 디렉터리 JSON 파일 기록, 마스킹/절단 검증.
+  - `app/src/test/java/com/mystar/agent/logging/LoggingComponentsTest.kt`: 팬아웃/격리, 링 버퍼 최대 줄 수, 임시 디렉터리 JSON 파일 기록, 페이로드 절단 검증.
 
 ---
 

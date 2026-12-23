@@ -140,7 +140,7 @@ AppContainer (배선)
    ```kotlin
    sealed interface ToolResult {
        val output: String
-       data class Success(override val output: String, val uiChanged: Boolean = true) : ToolResult
+       data class Success(override val output: String) : ToolResult
        data class Failed(override val output: String) : ToolResult
        data class Stop(override val output: String, val reason: StopReason) : ToolResult
    }
@@ -251,7 +251,7 @@ AppContainer (배선)
   3. `input_text(node_id, text, reason)` — 노드에 포커스를 주고 텍스트를 입력합니다(`ACTION_SET_TEXT` / 폴백).
   4. `back(reason)` — `GLOBAL_ACTION_BACK`을 수행합니다.
   5. `scroll(direction, node_id?, reason)` — 대상 노드 또는 화면을 스크롤합니다(`up`/`down`/`left`/`right`).
-  6. `ask_user(question, reason)` — `HitlPrompter.ask(question)` 인터페이스(프로덕션에서는 `ui/`의 `OverlayHitlPrompter`가 내부 타임아웃 설정(기본 15초)과 함께 `HitlOverlayHost`, `TtsHelper`, `HitlSpeechRecognizer`를 사용해 구현)에 위임합니다. `"안 보내"`가 `"보내"`로 오인되지 않도록 **거절 우선 키워드 우선순위(rejection-first keyword priority)**로 음성을 파싱합니다. `AskUserAnswer.Success` / `Failed(REJECTED | TIMEOUT | CANCELLED)`를 받아 `CANCELLED`일 때는 `ToolResult.Stop(output, StopReason.Aborted(...))`로, 그 외에는 `ToolResult.Success(..., uiChanged = false)` / `Failed`로 변환합니다.
+  6. `ask_user(question, reason)` — `HitlPrompter.ask(question)` 인터페이스(프로덕션에서는 `ui/`의 `OverlayHitlPrompter`가 내부 타임아웃 설정(기본 15초)과 함께 `HitlOverlayHost`, `TtsHelper`, `HitlSpeechRecognizer`를 사용해 구현)에 위임합니다. `"안 보내"`가 `"보내"`로 오인되지 않도록 **거절 우선 키워드 우선순위(rejection-first keyword priority)**로 음성을 파싱합니다. `AskUserAnswer.Success` / `Failed(REJECTED | TIMEOUT | CANCELLED)`를 받아 `CANCELLED`일 때는 `ToolResult.Stop(output, StopReason.Aborted(...))`로, 그 외에는 `ToolResult.Success(...)` / `Failed`로 변환합니다(대기 중 UI가 변할 수 있으므로 성공 시에도 `core`가 안정화 후 재캡처합니다).
   7. `finish(summary, reason)` — 완료 요약(비어 있으면 `"작업을 마쳤습니다."` 기본값)을 담아 `ToolResult.Stop(output, StopReason.Finished(summary))`로 반환해 `core`에 루프 정상 종료를 알립니다.
 
 #### 4. `llm/` — 프롬프트·대화 히스토리 및 OpenAI HTTP 클라이언트
@@ -267,6 +267,7 @@ AppContainer (배선)
 
 #### 5. `core/` — ReAct 오케스트레이션 및 `AgentRunLogger` 계약
 - **책임**: 메인 ReAct 루프(`reason → act → stabilize → observe`), 실행 수명주기, 동시성 가드, 취소/중지 제어, `AgentRunLogger` 인터페이스 정의.
+  - 도구 결과 처리는 `ToolResult.Success` / `Failed` / `Stop` 타입을 유지하되, 메인 루프에서는 `Success`와 `Failed`를 단일 분기로 합쳐 `capture()` → `onScreenRefreshed()` → `appendTurn()`을 공통 수행합니다(`waitForStable()`은 `ask_user`를 포함한 `Success`에서만 실행).
 - **앱 카탈로그 연동**: `core`는 `AppCatalog` 인터페이스를 직접 주입받아 루프 1라운드에서만 `buildCatalog()`를 호출해 `ConversationHistory`에 1회성으로 전달합니다(`AppContainer`에서 `AndroidAppCatalog` 연결, JVM 테스트에서 Fake `AppCatalog` 주입). `ToolRunner`는 도구 실행(`execute`)만 담당합니다.
 - **관측 가능성 연동**:
   - `core.AgentRunLogger` 인터페이스를 통해 실행 수명주기 이벤트를 발행합니다(`core`는 `logging/`을 참조하지 않음).
@@ -281,7 +282,7 @@ AppContainer (배선)
 - **책임**: `core.AgentRunLogger` 인터페이스의 모든 로깅/트레이싱 구현체를 소유합니다(`logging → core`).
 - **구현체**:
   - `CompositeAgentLogger`: 등록된 모든 로거에 이벤트를 팬아웃(fan-out).
-  - `LangSmithLogger`: 실행/LLM/도구 스팬을 LangSmith API로 전송(`BuildConfig` 기반 활성화 체크 및 목표 마스킹 포함).
+  - `LangSmithLogger`: 실행/LLM/도구 스팬을 LangSmith API로 전송(`BuildConfig` 기반 활성화 체크 및 페이로드 절단 포함).
   - `LocalJsonLogger`: 실행별 JSON 트레이스 파일을 앱 전용 저장소(`filesDir/runs/`)에 기록. *(정식 평가 JSON 스키마는 2단계에서 확정.)*
   - `UiLogStream`: `MainActivity`가 렌더링할 관측 가능 로그 버퍼(`StateFlow<List<String>>`) 및 Android `Logcat` 출력 유지.
 
