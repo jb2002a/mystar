@@ -51,3 +51,6 @@ docs/evaluation/result/device/eval.tar
 # Python
 __pycache__/
 *.py[cod]
+
+# Obsidian
+.obsidian/
