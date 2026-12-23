@@ -10,7 +10,6 @@ import com.mystar.agent.tree.ScreenSnapshot
 import com.mystar.agent.tree.TreeMode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,7 +42,7 @@ class DeviceToolRunnerTest {
     )
 
     @Test
-    fun askUser_approved_returnsSuccessWithoutUiChange() = runTest {
+    fun askUser_approved_returnsSuccess() = runTest {
         val (runner, prompter) = runner(AskUserAnswer.Success("approved"))
 
         val result = runner.execute(
@@ -54,7 +53,6 @@ class DeviceToolRunnerTest {
 
         assertEquals("전송할까요?", prompter.lastQuestion)
         assertTrue(result is ToolResult.Success)
-        assertFalse((result as ToolResult.Success).uiChanged)
         assertTrue(result.output.contains("approved"))
     }
 

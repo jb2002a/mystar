@@ -139,7 +139,6 @@ class DeviceToolRunner(
         return when (val answer = hitlPrompter.ask(question)) {
             is AskUserAnswer.Success -> ToolResult.Success(
                 output = "ask_user answer=${answer.reason}",
-                uiChanged = false,
             )
             is AskUserAnswer.Failed -> when (answer.reason) {
                 HitlFailReason.REJECTED -> ToolResult.Failed(
