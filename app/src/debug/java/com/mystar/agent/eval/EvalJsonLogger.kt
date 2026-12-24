@@ -23,8 +23,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * Eval-only [AgentRunLogger] that writes untruncated screen trees, latest final_screen/final_package,
- * and task/attempt metadata into `files/eval/eval_t{task}_a{attempt}_{timestamp}.json`.
+ * 절단 없는 화면 트리, 최신 final_screen/final_package, task/attempt 메타데이터를
+ * `files/eval/eval_t{task}_a{attempt}_{timestamp}.json`에 저장하는 평가 전용 [AgentRunLogger].
  */
 class EvalJsonLogger(
     private val evalDir: File,

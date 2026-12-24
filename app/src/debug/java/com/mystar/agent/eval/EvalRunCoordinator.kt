@@ -36,9 +36,9 @@ interface EvalRunController {
 }
 
 /**
- * Debug-only DI boundary that assembles an isolated [ReactAgent] using [AutoRejectHitlPrompter]
- * and [EvalJsonLogger], coordinates mutual exclusion with [AppContainer.isRunning], and enforces
- * atomic publication of lastFile/lastStatus before running flips back to false.
+ * [AutoRejectHitlPrompter]와 [EvalJsonLogger]로 격리된 [ReactAgent]를 조립하고,
+ * [AppContainer.isRunning]과의 상호 배제 및 `running`이 `false`로 바뀌기 전
+ * `lastFile`/`lastStatus` 원자적 공개를 보장하는 debug 전용 DI 경계.
  */
 class EvalRunCoordinator(
     private val appScope: CoroutineScope,
