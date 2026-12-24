@@ -1,0 +1,135 @@
+{
+    "ts":  "2026-12-16T03:27:51+09:00",
+    "queue_id":  "20261216T032707",
+    "task_index":  8,
+    "attempt":  1,
+    "run_config":  {
+                       "model":  "gpt-5.6-luna",
+                       "reasoning_effort":  "none",
+                       "llm_host":  "api.openai.com",
+                       "llm_provider":  "openai_compat",
+                       "temperature":  0,
+                       "max_rounds":  20,
+                       "system_prompt_sha":  "ccd6835f",
+                       "tree_mode":  "compressed",
+                       "screen_history_mode":  "ephemeral",
+                       "app_version":  "1.0.1",
+                       "app_version_code":  101,
+                       "device":  "sdk_gphone64_x86_64",
+                       "sdk_int":  37,
+                       "precondition":  "snapshot"
+                   },
+    "task":  "연락처에 김철수 010-1234-5678 저장해줘.",
+    "elapsed_s":  42.6,
+    "rounds":  5,
+    "tokens_in":  6945,
+    "tokens_out":  280,
+    "tokens_total":  7225,
+    "cost_usd":  null,
+    "end_reason":  "finish",
+    "end_error":  null,
+    "finished":  true,
+    "finish_summary":  "연락처 입력 화면에서 전화번호 입력란을 찾지 못해 저장을 완료하지 못했습니다.",
+    "hitl_count":  0,
+    "final_package":  "android",
+    "final_screen":  "[n1]  tap\n  [n2] \"5551234567\"\n",
+    "tools":  [
+                  {
+                      "round":  1,
+                      "name":  "open_app",
+                      "reason":  "연락처에 새 연락처를 저장하기 위해 주소록 앱을 엽니다.",
+                      "args":  {
+                                   "package":  "com.google.android.contacts",
+                                   "reason":  "연락처에 새 연락처를 저장하기 위해 주소록 앱을 엽니다."
+                               },
+                      "ok":  true,
+                      "result":  "앱 실행: com.google.android.contacts",
+                      "settle":  "matched",
+                      "tokens_in":  1292,
+                      "tokens_out":  42,
+                      "tokens_total":  1334,
+                      "llm_ms":  22414,
+                      "tool_ms":  14,
+                      "screen":  null
+                  },
+                  {
+                      "round":  2,
+                      "name":  "tap_node",
+                      "reason":  "새 연락처 추가 화면으로 이동하기 위해 연락처 추가 버튼을 탭합니다.",
+                      "args":  {
+                                   "node_id":  "n12",
+                                   "reason":  "새 연락처 추가 화면으로 이동하기 위해 연락처 추가 버튼을 탭합니다."
+                               },
+                      "ok":  true,
+                      "result":  "tap_node(n12 \"연락처를 추가합니다.\") OK",
+                      "settle":  "matched",
+                      "tokens_in":  1295,
+                      "tokens_out":  40,
+                      "tokens_total":  1335,
+                      "llm_ms":  2000,
+                      "tool_ms":  118,
+                      "screen":  "[n1]  scroll\n  [n2] \"연락처 검색\" tap edit\n    [n3] \"검색\" tap\n    [n4] \"Jaebin Lee binjae2@gmail.com Google One ..\" tap\n  [n5]  tap\n    [n6] \"모든 연락처\"\n  [n7]  tap\n    [n8] \"라벨 보기\"\n  [n9]  tap off\n    [n10] \"목록 필터 표시\"\n  [n11] \"연락처 없음\"\n[n12] \"연락처를 추가합니다.\" tap\n[n13] \"주소록\"\n[n14] \"하이라이트\" tap\n[n15] \"정리\" tap\n"
+                  },
+                  {
+                      "round":  3,
+                      "name":  "input_text",
+                      "reason":  "연락처 이름을 입력합니다.",
+                      "args":  {
+                                   "text":  "김철수",
+                                   "node_id":  "n10",
+                                   "reason":  "연락처 이름을 입력합니다."
+                               },
+                      "ok":  true,
+                      "result":  "input_text(n10) OK",
+                      "settle":  "matched",
+                      "tokens_in":  1484,
+                      "tokens_out":  90,
+                      "tokens_total":  1574,
+                      "llm_ms":  2145,
+                      "tool_ms":  498,
+                      "screen":  "[n1]  scroll\n  [n2] \"사진 및 연락처 카드\"\n  [n3]  tap\n    [n4] \"옵션 더보기\"\n  [n5]  tap\n    [n6] \"연락처 사진 추가\"\n  [n7]  tap\n    [n8] \"연락처 카드 추가\"\n  [n9] \"성\" tap edit\n  [n10] \"이름\" tap edit\n  [n11]  tap edit\n    [n12] \"회사\"\n  [n13] \"+1\" tap edit\n    [n14]  tap\n      [n15] \"🇺🇸\"\n    [n16] \"전화(휴대전화)\"\n  [n17]  tap\n    [n18] \"삭제\"\n  [n19]  tap\n    [n20] \"전화번호 추가\"\n  [n21]  tap edit\n    [n22] \"메모\"\n[n23]  tap\n  [n24] \"취소\"\n[n25] \"연락처 만들기\"\n[n26]  tap\n  [n27] \"즐겨찾기에 추가\"\n[n28]  tap\n  [n29] \"저장\"\n[n30]  tap\n  [n31] \"추가 옵션\"\n"
+                  },
+                  {
+                      "round":  4,
+                      "name":  "input_text",
+                      "reason":  "연락처의 전화번호 입력란에 사용자가 제공한 번호를 입력합니다.",
+                      "args":  {
+                                   "text":  "010-1234-5678",
+                                   "node_id":  "n13",
+                                   "reason":  "연락처의 전화번호 입력란에 사용자가 제공한 번호를 입력합니다."
+                               },
+                      "ok":  false,
+                      "result":  "input_text(n13) 실패",
+                      "settle":  "matched",
+                      "tokens_in":  1538,
+                      "tokens_out":  50,
+                      "tokens_total":  1588,
+                      "llm_ms":  1892,
+                      "tool_ms":  1778,
+                      "screen":  "[n1]  scroll\n  [n2] \"사진 및 연락처 카드\"\n  [n3]  tap\n    [n4] \"옵션 더보기\"\n  [n5]  tap\n    [n6] \"연락처 사진 추가\"\n  [n7]  tap\n    [n8] \"연락처 카드 추가\"\n  [n9] \"성\" tap edit\n  [n10] \"김철수\" tap edit\n  [n11]  tap edit\n    [n12] \"회사\"\n  [n13] \"+1\" tap edit\n    [n14]  tap\n      [n15] \"🇺🇸\"\n    [n16] \"전화(휴대전화)\"\n  [n17]  tap\n    [n18] \"삭제\"\n  [n19]  tap\n    [n20] \"전화번호 추가\"\n  [n21]  tap edit\n    [n22] \"메모\"\n[n23]  tap\n  [n24] \"취소\"\n[n25] \"연락처 만들기\"\n[n26]  tap\n  [n27] \"즐겨찾기에 추가\"\n[n28]  tap\n  [n29] \"저장\"\n[n30]  tap\n  [n31] \"추가 옵션\"\n"
+                  },
+                  {
+                      "round":  5,
+                      "name":  "finish",
+                      "reason":  "현재 화면 트리에 전화번호 입력란이 없어 추가 조작을 진행할 수 없습니다.",
+                      "args":  {
+                                   "summary":  "연락처 입력 화면에서 전화번호 입력란을 찾지 못해 저장을 완료하지 못했습니다.",
+                                   "reason":  "현재 화면 트리에 전화번호 입력란이 없어 추가 조작을 진행할 수 없습니다."
+                               },
+                      "ok":  true,
+                      "result":  "finish: 연락처 입력 화면에서 전화번호 입력란을 찾지 못해 저장을 완료하지 못했습니다.",
+                      "settle":  null,
+                      "tokens_in":  1336,
+                      "tokens_out":  58,
+                      "tokens_total":  1394,
+                      "llm_ms":  2007,
+                      "tool_ms":  3,
+                      "screen":  "[n1]  tap\n  [n2] \"5551234567\"\n"
+                  }
+              ],
+    "adb_state":  {
+                      "task_index":  8,
+                      "captured_at":  "2026-12-16T03:27:54+09:00",
+                      "contacts_phones_raw":  "No result found."
+                  }
+}

@@ -1,110 +1,12 @@
 {
-    "ts": "2026-12-16T03:19:54+09:00",
-    "queue_id": "20261216T031922",
-    "task_index": 5,
-    "attempt": 1,
-    "run_config": {
-        "model": "gpt-5.6-luna",
-        "reasoning_effort": "none",
-        "llm_host": "api.openai.com",
-        "llm_provider": "openai_compat",
-        "temperature": 0,
-        "max_rounds": 20,
-        "system_prompt_sha": "ccd6835f",
-        "tree_mode": "compressed",
-        "screen_history_mode": "ephemeral",
-        "app_version": "1.0.1",
-        "app_version_code": 101,
-        "device": "sdk_gphone64_x86_64",
-        "sdk_int": 37,
-        "precondition": "snapshot"
-    },
-    "task": "나에게 최근에 찍은 사진 카톡으로 보내줘.",
-    "elapsed_s": 30.4,
-    "rounds": 4,
-    "tokens_in": 6683,
-    "tokens_out": 170,
-    "tokens_total": 6853,
-    "cost_usd": null,
-    "end_reason": "finish",
-    "end_error": null,
-    "finished": true,
-    "finish_summary": "카카오톡에서 수신자와 최근 사진을 선택하는 화면까지 진행하지 못했습니다.",
-    "hitl_count": 0,
-    "final_package": "com.kakao.talk",
-    "final_screen": "[n1] \"이전\" tap\n[n2]  tap edit\n[n3] \"QR코드스캔\" tap\n[n4] \"최근 검색\"\n[n5] \"전체삭제\" tap\n[n6] \"자동저장 끄기\" tap\n[n7] \"검색 내역이 없습니다.\"\n[n8] \"AD\" tap\n  [n9] \"AD\"\n[n10] \"광고 기획부터혜택02\" tap\n  [n11] \"2032540d962ea1a7dbfaa64741528705\"\n[n12] \"추천 이모티콘 스타일\"\n[n13]  scroll\n  [n14] \"신규 이모티콘\" tap\n  [n15] \"인기 이모티콘\" tap\n  [n16] \"미니 이모티콘\" tap\n  [n17] \"MD추천 이모티콘\" tap\n[n18] \"AD\"\n[n19] \"당신이 몰랐던 일본으로 알아보기\" tap\n  [n20] \"당신이 몰랐던 일본으로\"\n  [n21] \"알아보기\"\n[n22] \"유료 네트워크 환경에서는 데이터 요금이 발생될 수 있습니다.\"\n[n23] \"영상 재생하기\" tap\n[n24] \"진행:0%\"\n",
-    "tools": [
-        {
-            "round": 1,
-            "name": "open_app",
-            "reason": "최근 사진을 카카오톡으로 보내기 위해 카카오톡을 엽니다.",
-            "args": {
-                "package": "com.kakao.talk",
-                "reason": "최근 사진을 카카오톡으로 보내기 위해 카카오톡을 엽니다."
-            },
-            "ok": true,
-            "result": "앱 실행: com.kakao.talk",
-            "settle": "hard timeout",
-            "tokens_in": 1287,
-            "tokens_out": 42,
-            "tokens_total": 1329,
-            "llm_ms": 2442,
-            "tool_ms": 21,
-            "screen": null
-        },
-        {
-            "round": 2,
-            "name": "tap_node",
-            "reason": "카카오톡 채팅 목록으로 이동해 수신자를 찾습니다.",
-            "args": {
-                "node_id": "n70",
-                "reason": "카카오톡 채팅 목록으로 이동해 수신자를 찾습니다."
-            },
-            "ok": true,
-            "result": "tap_node(n70 \"채팅 탭 20개의 새로운 업데이트\") OK",
-            "settle": "matched",
-            "tokens_in": 1895,
-            "tokens_out": 37,
-            "tokens_total": 1932,
-            "llm_ms": 2006,
-            "tool_ms": 113,
-            "screen": "[n1]  scroll\n  [n2] \"이재빈, 프로필 사진\" tap\n  [n3] \"검색\" tap\n  [n4] \"친구 추가\" tap\n  [n5] \"선물하기\" tap\n  [n6] \"옵션 더보기\" tap\n  [n7] \"친구\" tap\n  [n8] \"소식\" tap\n  [n9]  scroll\n    [n10]  scroll\n      [n11]  tap\n        [n12] \"카카오소식 보러가기\" tap\n        [n13] \"광고 정보\" tap\n      [n14]  tap\n        [n15] \"업데이트 프로필\"\n        [n16] \"5\"\n      [n17]  scroll\n        [n18]  tap\n        [n19] \"프로필 보기\"\n        [n20] \"업데이트 됨\"\n        [n21] \"강동연\"\n        [n22]  tap\n        [n23] \"프로필 보기\"\n        [n24] \"업데이트 됨\"\n        [n25] \"김연지부띠크\"\n        [n26] \"AD, 루이 비통, 업데이트 됨\" tap\n        [n27] \"루이 비통\"\n        [n28]  tap\n        [n29] \"프로필 보기\"\n        [n30] \"업데이트 됨\"\n        [n31] \"김재이\"\n        [n32]  tap\n        [n33] \"프로필 보기\"\n        [n34] \"업데이트 됨\"\n        [n35] \"박은비\"\n        [n36]  tap\n        [n37] \"소식보기\"\n      [n38]  tap\n        [n39] \"새로운 친구\"\n        [n40] \"177\"\n      [n41]  tap\n        [n42] \"프로필 사진\"\n        [n43] \"강건혁\"\n      [n44]  tap\n        [n45] \"프로필 사진\"\n        [n46] \"강동연\"\n      [n47]  tap\n        [n48] \"프로필 사진\"\n        [n49] \"강준민\"\n        [n50] \".\"\n      [n51]  tap\n        [n52] \"프로필 사진\"\n        [n53] \"강한안전공사\"\n        [n54] \"강한안전공사&강한영농조합\"\n      [n55]  tap\n        [n56] \"프로필 사진\"\n        [n57] \"곽영희\"\n        [n58] \"😊\"\n      [n59]  tap\n        [n60] \"프로필 사진\"\n        [n61] \"곽일수\"\n        [n62] \"자연으로\"\n      [n63]  tap\n        [n64] \"프로필 사진\"\n        [n65] \"권민재\"\n      [n66]  tap\n        [n67] \"프로필 사진\"\n        [n68] \"기정\"\n[n69] \"친구 탭\"\n[n70] \"채팅 탭 20개의 새로운 업데이트\" tap\n[n71] \"지금 탭, 숏폼과 오픈채팅을 포함합니다.\" tap\n[n72] \"쇼핑 탭\" tap\n[n73]  tap\n  [n74] \"더보기 탭 업데이트 됨\"\n"
-        },
-        {
-            "round": 3,
-            "name": "tap_node",
-            "reason": "카카오톡에서 수신자 이름을 검색합니다.",
-            "args": {
-                "node_id": "n3",
-                "reason": "카카오톡에서 수신자 이름을 검색합니다."
-            },
-            "ok": true,
-            "result": "tap_node(n3 \"검색\") OK",
-            "settle": "matched",
-            "tokens_in": 2247,
-            "tokens_out": 34,
-            "tokens_total": 2281,
-            "llm_ms": 1753,
-            "tool_ms": 107,
-            "screen": "[n1]  scroll\n  [n2] \"채팅\"\n  [n3] \"검색\" tap\n  [n4] \"새로운 채팅\" tap\n  [n5] \"옵션 더보기\" tap\n  [n6] \"전체\" tap\n  [n7] \"안읽음 새로운 메시지 20개\" tap\n  [n8] \"ChatGPT\" tap\n  [n9] \"통화\" tap\n  [n10] \"새로운 항목, 폴더 만들기\" tap\n  [n11]  scroll\n    [n12]  scroll\n      [n13]  tap\n        [n14]  tap\n        [n15] \"광고 대학생은 AI Plus 1년 무료\" tap\n        [n16] \"광고 정보\" tap\n      [n17] \"배달의민족, 새로운 메시지 1개, (배달완료) 요청하신대로 문앞에 주문 ..\" tap\n        [n18] \"프로필 사진\"\n        [n19] \"배달의민족\"\n        [n20] \"(배달완료) 요청하신대로 문앞에 주문 건을 보관하였습니다. 분실 우려가 ..\"\n        [n21] \"오전 2:02\"\n        [n22] \"1\"\n      [n23] \"토스뱅크, 새로운 메시지 2개, [요금납부 출금 안내] 이*빈님, 내 토..\" tap\n        [n24] \"프로필 사진\"\n        [n25] \"토스뱅크\"\n        [n26] \"[요금납부 출금 안내] 이*빈님, 내 토스뱅크 통장에서 8,400원이 자..\"\n        [n27] \"어제\"\n        [n28] \"2\"\n      [n29] \"엄마, 새로운 메시지 1개, [NH농협] 이기흥님이 이재빈님의 토스뱅크 ..\" tap\n        [n30] \"프로필 사진\"\n        [n31] \"엄마\"\n        [n32] \"[NH농협] 이기흥님이 이재빈님의 토스뱅크 1000352***** 계좌로..\"\n        [n33] \"어제\"\n        [n34] \"1\"\n      [n35] \"ChatGPT for Kakao, 새로운 메시지 1개, (광고)올해의 나..\" tap\n        [n36] \"프로필 사진\"\n        [n37] \"ChatGPT for Kakao\"\n        [n38] \"(광고)올해의 나를 전시관으로 만든다면?\"\n        [n39] \"어제\"\n        [n40] \"1\"\n      [n41] \"847기, 13명, 새로운 메시지 15개, 제가 뭐라고 이리도 많은 축복..\" tap\n        [n42] \"프로필 사진\"\n        [n43] \"847기\"\n        [n44] \"13\"\n        [n45] \"제가 뭐라고 이리도 많은 축복과 경배를\"\n        [n46] \"12월 14일\"\n        [n47] \"15\"\n      [n48] \"대학 기초융합교육 컨소시엄, [세상속의 화학: 물질, 에너지, 환경] 최..\" tap\n        [n49] \"프로필 사진\"\n        [n50] \"대학 기초융합교육 컨소시엄\"\n        [n51] \"[세상속의 화학: 물질, 에너지, 환경] 최종 성적이 확정되었습니다. ?..\"\n        [n52] \"12월 14일\"\n      [n53] \"23년도 컴소공 1학년 단톡방, 197명, , 알림이 꺼져 있는 채팅방\" tap\n        [n54] \"프로필 사진\"\n        [n55] \"23년도 컴소공 1학년 단톡방\"\n        [n56] \"197\"\n        [n57] \"12월 11일\"\n      [n58] \"기연프1 2조, 3명,\" tap\n        [n59] \"프로필 사진\"\n        [n60] \"기연프1 2조\"\n        [n61] \"3\"\n        [n62] \"11월 25일\"\n[n63] \"친구 탭\" tap\n[n64] \"채팅 탭 20개의 새로운 업데이트\"\n[n65] \"지금 탭, 숏폼과 오픈채팅을 포함합니다.\" tap\n[n66] \"쇼핑 탭\" tap\n[n67]  tap\n  [n68] \"더보기 탭 업데이트 됨\"\n"
-        },
-        {
-            "round": 4,
-            "name": "finish",
-            "reason": "현재 화면 트리에 검색 입력창이나 수신자 정보가 없어 더 진행할 수 없습니다.",
-            "args": {
-                "summary": "카카오톡에서 수신자와 최근 사진을 선택하는 화면까지 진행하지 못했습니다.",
-                "reason": "현재 화면 트리에 검색 입력창이나 수신자 정보가 없어 더 진행할 수 없습니다."
-            },
-            "ok": true,
-            "result": "finish: 카카오톡에서 수신자와 최근 사진을 선택하는 화면까지 진행하지 못했습니다.",
-            "settle": null,
-            "tokens_in": 1254,
-            "tokens_out": 57,
-            "tokens_total": 1311,
-            "llm_ms": 2480,
-            "tool_ms": 2,
-            "screen": "[n1]  tap\n"
-        }
-    ]
+  "task_index": 5,
+  "attempt": 2,
+  "goal": "나에게 최근에 찍은 사진 카톡으로 보내줘.",
+  "status": "ERROR",
+  "summary": null,
+  "error_message": "collect_error: 에뮬레이터 준비 대기 시간(60.0s) 초과: 브로드캐스트 실패 (code=1, cmd='C:\\Users\\2jaeb\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe' -s emulator-5554 shell am broadcast -n com.mystar.agent/.eval.EvalCommandReceiver -a com.mystar.agent.EVAL_STATUS): adb.exe: device offline",
+  "duration_ms": 0,
+  "final_package": null,
+  "final_screen": "",
+  "rounds": []
 }

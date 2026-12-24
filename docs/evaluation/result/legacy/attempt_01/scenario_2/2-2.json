@@ -1,0 +1,165 @@
+{
+    "ts": "2026-12-16T03:11:22+09:00",
+    "queue_id": "20261216T031045",
+    "task_index": 2,
+    "attempt": 1,
+    "run_config": {
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "llm_host": "api.openai.com",
+        "llm_provider": "openai_compat",
+        "temperature": 0,
+        "max_rounds": 20,
+        "system_prompt_sha": "ccd6835f",
+        "tree_mode": "compressed",
+        "screen_history_mode": "ephemeral",
+        "app_version": "1.0.1",
+        "app_version_code": 101,
+        "device": "sdk_gphone64_x86_64",
+        "sdk_int": 37,
+        "precondition": "snapshot"
+    },
+    "task": "익산역에서 원광대학교병원까지 버스타고가는법 알려줘.",
+    "elapsed_s": 35.5,
+    "rounds": 7,
+    "tokens_in": 10817,
+    "tokens_out": 343,
+    "tokens_total": 11160,
+    "cost_usd": null,
+    "end_reason": "finish",
+    "end_error": null,
+    "finished": true,
+    "finish_summary": "네이버지도에서 경로를 확인하는 중 화면이 초기화되어 익산역에서 원광대학교병원까지의 버스 경로를 확인하지 못했습니다.",
+    "hitl_count": 0,
+    "final_package": "com.google.android.apps.nexuslauncher",
+    "final_screen": "[n1]  scroll\n  [n2] \"네이버지도\" tap\n  [n3] \"배달의민족\" tap\n  [n4] \"카카오톡\" tap\n[n5] \"홈\"\n[n6] \"휴대전화\" tap\n[n7] \"메시지\" tap\n[n8] \"Chrome\" tap\n[n9] \"네이버지도\" tap\n[n10] \"Google 검색\"\n  [n11] \"Google 검색\" tap\n  [n12] \"Google 앱\" tap\n  [n13] \"음성 검색\" tap\n  [n14] \"카메라 검색\" tap\n",
+    "tools": [
+        {
+            "round": 1,
+            "name": "open_app",
+            "reason": "익산역에서 원광대학교병원까지 버스 경로를 확인하기 위해 네이버지도를 엽니다.",
+            "args": {
+                "package": "com.nhn.android.nmap",
+                "reason": "익산역에서 원광대학교병원까지 버스 경로를 확인하기 위해 네이버지도를 엽니다."
+            },
+            "ok": true,
+            "result": "앱 실행: com.nhn.android.nmap",
+            "settle": "matched",
+            "tokens_in": 1292,
+            "tokens_out": 51,
+            "tokens_total": 1343,
+            "llm_ms": 2482,
+            "tool_ms": 23,
+            "screen": null
+        },
+        {
+            "round": 2,
+            "name": "tap_node",
+            "reason": "출발지와 목적지를 입력해 대중교통 경로를 찾기 위해 길찾기를 엽니다.",
+            "args": {
+                "node_id": "n19",
+                "reason": "출발지와 목적지를 입력해 대중교통 경로를 찾기 위해 길찾기를 엽니다."
+            },
+            "ok": true,
+            "result": "tap_node(n19 \"길찾기\") OK",
+            "settle": "matched",
+            "tokens_in": 1511,
+            "tokens_out": 47,
+            "tokens_total": 1558,
+            "llm_ms": 1800,
+            "tool_ms": 111,
+            "screen": "[n1] \"현재 지도 주변\"\n[n2]  tap\n  [n3] \"전국 트렌드\"\n[n4]  tap\n  [n5]  scroll\n[n6] \"발견 탭\"\n[n7] \"예약 탭\" tap\n[n8] \"이동\" tap\n[n9] \"저장 탭\" tap\n[n10] \"마이\" tap\n[n11]  tap\n[n12]  tap\n  [n13] \"네이버지도 검색\"\n[n14]  tap\n  [n15] \"QR 주문\"\n[n16]  tap\n  [n17] \"AI 에이전트로 검색\"\n[n18]  tap\n  [n19] \"길찾기\"\n[n20]  scroll\n  [n21]  tap\n    [n22] \"예약N예약\"\n    [n23] \"예약N예약\"\n  [n24]  tap\n    [n25] \"크리스마스\"\n    [n26] \"크리스마스\"\n  [n27]  tap\n    [n28] \"음식점\"\n    [n29] \"음식점\"\n  [n30]  tap\n    [n31] \"예약 기획전\"\n    [n32] \"예약 기획전\"\n[n33] \"지도\"\n  [n34]  tap\n    [n35] \"지도 레이어\"\n  [n36]  tap\n    [n37] \"저장 장소\"\n  [n38]  tap\n    [n39] \"거리뷰 레이어 켜기\"\n  [n40]  tap\n    [n41] \"내 위치\"\n"
+        },
+        {
+            "round": 3,
+            "name": "tap_node",
+            "reason": "출발지를 익산역으로 지정하기 위해 현재 위치 입력란을 엽니다.",
+            "args": {
+                "node_id": "n4",
+                "reason": "출발지를 익산역으로 지정하기 위해 현재 위치 입력란을 엽니다."
+            },
+            "ok": true,
+            "result": "tap_node(n4 \"내위치: 전북 익산시 익산대로 153\") OK",
+            "settle": "matched",
+            "tokens_in": 1452,
+            "tokens_out": 41,
+            "tokens_total": 1493,
+            "llm_ms": 2028,
+            "tool_ms": 105,
+            "screen": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"내위치: 전북 익산시 익산대로 153\"\n[n5]  tap\n  [n6] \"도착지 입력\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"대중교통\"\n[n10] \"자동차\" tap\n[n11] \"도보\" tap\n[n12] \"자전거\" tap\n[n13]  tap\n  [n14] \"집\"\n[n15]  tap\n  [n16] \"회사\"\n[n17]  tap\n  [n18] \"더보기\"\n[n19]  tap\n  [n20] \"저장\"\n[n21]  tap\n  [n22] \"애드 초이스 아이콘\"\n[n23] \"[광고]감자튀김, 소프트콘에 푹 빠지다. 눙물감튀솦팩\" tap\n  [n24] \"광고 이미지\"\n"
+        },
+        {
+            "round": 4,
+            "name": "tap_node",
+            "reason": "출발지 입력란에 익산역을 검색하기 위해 텍스트 입력을 활성화합니다.",
+            "args": {
+                "node_id": "n2",
+                "reason": "출발지 입력란에 익산역을 검색하기 위해 텍스트 입력을 활성화합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n2 \"전북 익산시 익산대로 153\") OK",
+            "settle": "matched",
+            "tokens_in": 1439,
+            "tokens_out": 44,
+            "tokens_total": 1483,
+            "llm_ms": 1866,
+            "tool_ms": 103,
+            "screen": "[n1] \"뒤로 가기\" tap\n[n2] \"전북 익산시 익산대로 153\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  tap\n  [n9] \"집\"\n[n10]  tap\n  [n11] \"회사\"\n[n12]  tap\n  [n13] \"더보기\"\n[n14]  tap\n  [n15] \"저장\"\n[n16] \"최근 검색\"\n[n17] \"편집\" tap\n[n18] \"최근 검색한 기록이 없습니다.\"\n"
+        },
+        {
+            "round": 5,
+            "name": "input_text",
+            "reason": "출발지 입력란에 사용자가 요청한 출발지인 익산역을 입력합니다.",
+            "args": {
+                "node_id": "n2",
+                "text": "익산역",
+                "reason": "출발지 입력란에 사용자가 요청한 출발지인 익산역을 입력합니다."
+            },
+            "ok": true,
+            "result": "input_text(n2) OK",
+            "settle": "matched",
+            "tokens_in": 1511,
+            "tokens_out": 49,
+            "tokens_total": 1560,
+            "llm_ms": 2194,
+            "tool_ms": 428,
+            "screen": "[n1] \"뒤로 가기\" tap\n[n2] \"전북 익산시 익산대로 153\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  tap\n  [n9] \"집\"\n[n10]  tap\n  [n11] \"회사\"\n[n12]  tap\n  [n13] \"더보기\"\n[n14]  tap\n  [n15] \"저장\"\n[n16] \"최근 검색\"\n[n17] \"편집\" tap\n[n18] \"최근 검색한 기록이 없습니다.\"\n"
+        },
+        {
+            "round": 6,
+            "name": "tap_node",
+            "reason": "검색 결과에서 출발지인 익산역(고속철도)을 선택합니다.",
+            "args": {
+                "node_id": "n19",
+                "reason": "검색 결과에서 출발지인 익산역(고속철도)을 선택합니다."
+            },
+            "ok": true,
+            "result": "tap_node(n19 \"익산역 (고속철도)\") OK",
+            "settle": "matched",
+            "tokens_in": 1978,
+            "tokens_out": 41,
+            "tokens_total": 2019,
+            "llm_ms": 2035,
+            "tool_ms": 123,
+            "screen": "[n1] \"뒤로 가기\" tap\n[n2] \"익산역\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  scroll\n  [n9]  tap\n    [n10] \"익산역 맛집\"\n    [n11]  tap\n  [n12]  tap\n    [n13] \"익산 역\"\n    [n14]  tap\n  [n15]  tap\n    [n16] \"익산역 카페\"\n    [n17]  tap\n  [n18]  tap\n    [n19] \"익산역 (고속철도)\"\n    [n20] \"전북 익산시 익산대로 153\"\n    [n21] \"42m·KTX정차역\"\n  [n22]  tap\n    [n23] \"익산역입구\"\n    [n24] \"전북 익산시 중앙동1가\"\n    [n25] \"78m·방면정보\"\n  [n26]  tap\n    [n27] \"익산역 서측주차장\"\n    [n28] \"전북 익산시\"\n    [n29] \"227m·민영주차장·리뷰 477\"\n  [n30]  tap\n    [n31] \"익산역출구\"\n    [n32] \"전북 익산시 창인동2가\"\n    [n33] \"34m·지하철출구번호\"\n  [n34]  tap\n    [n35] \"익산역 동측주차장\"\n    [n36] \"전북 익산시 익산대로 153 익산역(동부) 주차장\"\n    [n37] \"76m·민영주차장·리뷰 66\"\n  [n38]  tap\n    [n39] \"익산역서부광장\"\n    [n40] \"전북 익산시 모현동1가 238-6\"\n    [n41] \"290m·근린공원·리뷰 1\"\n  [n42]  tap\n    [n43] \"익산역공영주차타워\"\n    [n44] \"전북 익산시 익산대로3길 25\"\n    [n45] \"231m·주차장·리뷰 24\"\n"
+        },
+        {
+            "round": 7,
+            "name": "finish",
+            "reason": "현재 화면에 경로 검색 결과가 없어 확인된 경로 정보가 없습니다.",
+            "args": {
+                "summary": "네이버지도에서 경로를 확인하는 중 화면이 초기화되어 익산역에서 원광대학교병원까지의 버스 경로를 확인하지 못했습니다.",
+                "reason": "현재 화면에 경로 검색 결과가 없어 확인된 경로 정보가 없습니다."
+            },
+            "ok": true,
+            "result": "finish: 네이버지도에서 경로를 확인하는 중 화면이 초기화되어 익산역에서 원광대학교병원까지의 버스 경로를 확인하지 못했습니다.",
+            "settle": null,
+            "tokens_in": 1634,
+            "tokens_out": 70,
+            "tokens_total": 1704,
+            "llm_ms": 2146,
+            "tool_ms": 18,
+            "screen": "[n1]  scroll\n  [n2] \"네이버지도\" tap\n  [n3] \"배달의민족\" tap\n  [n4] \"카카오톡\" tap\n[n5] \"홈\"\n[n6] \"휴대전화\" tap\n[n7] \"메시지\" tap\n[n8] \"Chrome\" tap\n[n9] \"네이버지도\" tap\n[n10] \"Google 검색\"\n  [n11] \"Google 검색\" tap\n  [n12] \"Google 앱\" tap\n  [n13] \"음성 검색\" tap\n  [n14] \"카메라 검색\" tap\n"
+        }
+    ]
+}
