@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -162,6 +163,90 @@ class EvalRunCoordinatorTest {
             assertFalse(afterRun2.running)
             assertEquals("FINISH", afterRun2.lastStatus)
             assertTrue(afterRun2.lastFile.startsWith("eval_t1_a2_"))
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun stop_immediatelyAfterStartBeforeRunCurrent_cancelsWithoutRunningLlm() {
+        val tempDir = Files.createTempDirectory("mystar-coord-early-stop").toFile()
+        try {
+            val scope = TestScope(StandardTestDispatcher())
+            var llmCalled = false
+            val coord = buildCoordinator(scope, tempDir) {
+                llmCalled = true
+                LlmToolResponse(LlmToolCall("1", "finish", """{"summary":"ok"}"""), null, null)
+            }
+
+            assertEquals(EvalStartResult.Started, coord.start("목표", 3, 1, AgentRunConfig()))
+            assertTrue(coord.stop())
+            scope.advanceUntilIdle()
+
+            assertFalse(llmCalled)
+            val status = coord.status()
+            assertFalse(status.running)
+            assertEquals("CANCELLED", status.lastStatus)
+            assertFalse(coord.stop())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun start_whenAgentFactoryThrows_doesNotWedgeEvalRunning() {
+        val tempDir = Files.createTempDirectory("mystar-coord-factory-fail").toFile()
+        try {
+            val scope = TestScope(StandardTestDispatcher())
+            val screenProvider = object : ScreenTreeProvider {
+                override fun capture(mode: TreeMode) = ScreenSnapshot("screen", emptyMap(), "pkg", mode)
+                override suspend fun waitForStable() {}
+            }
+            val toolRunner = object : ToolRunner {
+                override suspend fun execute(name: String, argumentsJson: String, snapshot: ScreenSnapshot): ToolResult =
+                    ToolResult.Stop("finish: ok", StopReason.Finished("ok"))
+            }
+            var shouldThrow = true
+            val coord = EvalRunCoordinator(
+                appScope = scope,
+                evalDir = tempDir,
+                isAccessibilityConnected = { true },
+                isProductionRunning = { false },
+                agentFactory = { evalLogger ->
+                    if (shouldThrow) {
+                        throw IllegalStateException("factory boom")
+                    }
+                    ReactAgent(
+                        llmClient = object : LlmClient {
+                            override suspend fun send(messages: List<ChatMessage>) =
+                                LlmToolResponse(LlmToolCall("1", "finish", """{"summary":"ok"}"""), null, null)
+                        },
+                        screenTreeProvider = screenProvider,
+                        toolRunner = toolRunner,
+                        appCatalog = AppCatalog { "" },
+                        logger = evalLogger,
+                        isAccessibilityConnected = { true },
+                    )
+                },
+            )
+
+            try {
+                coord.start("실패 목표", 4, 1, AgentRunConfig())
+                fail("Expected IllegalStateException")
+            } catch (e: IllegalStateException) {
+                assertEquals("factory boom", e.message)
+            }
+
+            assertFalse(coord.status().running)
+
+            shouldThrow = false
+            assertEquals(EvalStartResult.Started, coord.start("복구 목표", 4, 2, AgentRunConfig()))
+            scope.advanceUntilIdle()
+
+            val status = coord.status()
+            assertFalse(status.running)
+            assertEquals("FINISH", status.lastStatus)
+            assertTrue(status.lastFile.startsWith("eval_t4_a2_"))
         } finally {
             tempDir.deleteRecursively()
         }

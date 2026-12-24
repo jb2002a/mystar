@@ -13,6 +13,8 @@ import java.io.File
 import java.util.WeakHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 data class EvalStatusSnapshot(
@@ -51,6 +53,8 @@ class EvalRunCoordinator(
     private val stateLock = Any()
     private var evalRunning = false
     private var activeAgent: ReactAgent? = null
+    private var activeJob: Job? = null
+    private var stopRequested = false
     private var lastFile: String = ""
     private var lastStatus: String = ""
 
@@ -77,59 +81,84 @@ class EvalRunCoordinator(
             return EvalStartResult.Rejected("accessibility_disconnected")
         }
 
-        val evalLogger: EvalJsonLogger
-        val agent: ReactAgent
         synchronized(stateLock) {
             if (isProductionRunning() || evalRunning) {
                 return EvalStartResult.Rejected("already_running")
             }
-            evalRunning = true
-            lastFile = ""
-            lastStatus = ""
-            evalLogger = EvalJsonLogger(
+            val evalLogger = EvalJsonLogger(
                 evalDir = evalDir,
                 taskIndex = taskIndex,
                 attempt = attempt,
                 clockMs = clockMs,
                 warningLogger = warningLogger,
             )
-            agent = agentFactory(evalLogger)
+            val agent = agentFactory(evalLogger)
+            evalRunning = true
+            lastFile = ""
+            lastStatus = ""
             activeAgent = agent
-        }
+            stopRequested = false
 
-        appScope.launch {
-            var resultStatusName = ""
-            try {
-                val result = agent.run(goal = trimmedGoal, config = config)
-                resultStatusName = result.status.name
-            } catch (e: CancellationException) {
-                resultStatusName = evalLogger.lastStatus?.name ?: RunStatus.CANCELLED.name
-                throw e
-            } catch (e: Exception) {
-                warningLogger("EvalRunCoordinator: 실행 중 오류: ${e.message ?: e::class.simpleName}")
-                resultStatusName = evalLogger.lastStatus?.name ?: RunStatus.ERROR.name
-            } finally {
-                synchronized(stateLock) {
-                    lastFile = evalLogger.lastWrittenFile?.name.orEmpty()
-                    lastStatus = if (resultStatusName.isNotEmpty()) {
-                        resultStatusName
+            val job = appScope.launch(start = CoroutineStart.LAZY) {
+                var resultStatusName = ""
+                try {
+                    val alreadyStopped = synchronized(stateLock) { stopRequested }
+                    if (alreadyStopped) {
+                        resultStatusName = RunStatus.CANCELLED.name
                     } else {
-                        evalLogger.lastStatus?.name.orEmpty()
+                        val result = agent.run(goal = trimmedGoal, config = config)
+                        resultStatusName = result.status.name
                     }
-                    activeAgent = null
-                    evalRunning = false
+                } catch (e: CancellationException) {
+                    resultStatusName = evalLogger.lastStatus?.name ?: RunStatus.CANCELLED.name
+                    throw e
+                } catch (e: Exception) {
+                    warningLogger("EvalRunCoordinator: 실행 중 오류: ${e.message ?: e::class.simpleName}")
+                    resultStatusName = evalLogger.lastStatus?.name ?: RunStatus.ERROR.name
+                } finally {
+                    synchronized(stateLock) {
+                        lastFile = evalLogger.lastWrittenFile?.name.orEmpty()
+                        lastStatus = if (resultStatusName.isNotEmpty()) {
+                            resultStatusName
+                        } else {
+                            evalLogger.lastStatus?.name.orEmpty()
+                        }
+                        activeAgent = null
+                        activeJob = null
+                        stopRequested = false
+                        evalRunning = false
+                    }
                 }
             }
+            activeJob = job
+            job.invokeOnCompletion {
+                synchronized(stateLock) {
+                    if (activeJob === job) {
+                        lastFile = evalLogger.lastWrittenFile?.name.orEmpty()
+                        lastStatus = evalLogger.lastStatus?.name ?: RunStatus.CANCELLED.name
+                        activeAgent = null
+                        activeJob = null
+                        stopRequested = false
+                        evalRunning = false
+                    }
+                }
+            }
+            job.start()
         }
         return EvalStartResult.Started
     }
 
     override fun stop(): Boolean {
-        val agent = synchronized(stateLock) {
+        val agent: ReactAgent?
+        val job: Job?
+        synchronized(stateLock) {
             if (!evalRunning) return false
-            activeAgent ?: return false
+            stopRequested = true
+            agent = activeAgent
+            job = activeJob
         }
-        agent.requestStop()
+        agent?.requestStop()
+        job?.cancel()
         return true
     }
 
