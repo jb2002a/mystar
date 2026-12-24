@@ -10,40 +10,55 @@ enum class StabilizeOutcome {
     HARD_TIMEOUT,
 }
 
+data class SettleSnapshot(
+    val fingerprint: String,
+    val meaningfulCount: Int,
+    val hasProgress: Boolean,
+)
+
 /**
- * UI 이벤트 타임스탬프가 quietWindowMs 동안 조용해지거나 hardTimeoutMs에 도달할 때까지 대기한다.
- * waitForStable() 시작 직후 최소 한 번의 quiet window를 확보하여 애니메이션 시작 전 조기 종료를 막는다.
+ * 행동 직후 UI 안정화를 트리 지문 폴링으로 대기한다.
+ * 유의미 노드가 있고 ProgressBar가 없으며, 라벨+종류 지문이 pollIntervalMs 간격으로
+ * matchCount회 연속 일치하면 QUIET, hardTimeoutMs에 도달하면 HARD_TIMEOUT을 반환한다.
  */
 class UiStabilizer(
-    private val quietWindowMs: Long = DEFAULT_QUIET_WINDOW_MS,
     private val pollIntervalMs: Long = DEFAULT_POLL_INTERVAL_MS,
+    private val matchCount: Int = DEFAULT_MATCH_COUNT,
     private val hardTimeoutMs: Long = DEFAULT_HARD_TIMEOUT_MS,
     private val clockMs: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
-    suspend fun waitForStable(lastEventElapsedMs: () -> Long): StabilizeOutcome {
+    suspend fun waitForStable(captureSnapshot: () -> SettleSnapshot?): StabilizeOutcome {
         val startedAt = clockMs()
+        var prevFingerprint: String? = null
+        var streak = 0
+
         while (true) {
             currentCoroutineContext().ensureActive()
-            val now = clockMs()
-            val elapsed = now - startedAt
+            val elapsed = clockMs() - startedAt
             if (elapsed >= hardTimeoutMs) return StabilizeOutcome.HARD_TIMEOUT
 
-            val lastActivityAt = maxOf(startedAt, lastEventElapsedMs())
-            val quietFor = now - lastActivityAt
-            if (quietFor >= quietWindowMs) return StabilizeOutcome.QUIET
+            val snapshot = captureSnapshot()
+            val meaningfulCount = snapshot?.meaningfulCount ?: 0
+            val hasProgress = snapshot?.hasProgress == true
 
-            val waitMs = minOf(
-                pollIntervalMs,
-                quietWindowMs - quietFor,
-                hardTimeoutMs - elapsed,
-            ).coerceAtLeast(1L)
+            if (meaningfulCount == 0 || hasProgress) {
+                prevFingerprint = null
+                streak = 0
+            } else {
+                val fingerprint = snapshot!!.fingerprint
+                streak = if (fingerprint == prevFingerprint) streak + 1 else 1
+                prevFingerprint = fingerprint
+                if (streak >= matchCount) return StabilizeOutcome.QUIET
+            }
+
+            val waitMs = minOf(pollIntervalMs, hardTimeoutMs - elapsed).coerceAtLeast(1L)
             delay(waitMs)
         }
     }
 
     companion object {
-        const val DEFAULT_QUIET_WINDOW_MS = 600L
-        const val DEFAULT_POLL_INTERVAL_MS = 100L
-        const val DEFAULT_HARD_TIMEOUT_MS = 5_000L
+        const val DEFAULT_POLL_INTERVAL_MS = 200L
+        const val DEFAULT_MATCH_COUNT = 4
+        const val DEFAULT_HARD_TIMEOUT_MS = 15_000L
     }
 }

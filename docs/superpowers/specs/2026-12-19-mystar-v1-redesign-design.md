@@ -231,7 +231,7 @@ AppContainer (배선)
 - **`tree/` 및 `tool/`에 직접 제공**:
   - 현재 루트 노드(`rootInActiveWindow`), 활성 패키지명, 디스플레이 메트릭, 윈도우 목록(오버레이/트리에 필요한 경우).
   - 저수준 액션: `dispatchGesture`(탭/스와이프), `performGlobalAction`(뒤로/홈), `startActivity`(앱 실행), 노드 포커스/텍스트 입력 헬퍼.
-  - `tree/`의 UI 안정화 대기기가 사용하는 윈도우/콘텐츠 변경 이벤트 신호(`onAccessibilityEvent` 타임스탬프/채널).
+  - `tree/`의 화면 트리 추출 및 UI 안정화 지문 폴링에 필요한 현재 루트(`rootInActiveWindow`)와 디스플레이 메트릭 조회. *(참고: UI 안정화는 `onAccessibilityEvent` 타임스탬프가 아닌 트리 지문 폴링으로 판정한다.)*
   - `TreeBoxOverlay`와 `HitlOverlayHost`(`TYPE_ACCESSIBILITY_OVERLAY`)를 위한 오버레이 `WindowManager` 컨텍스트.
 - **포함하지 않는 것**: 트리 압축 휴리스틱, 노드 ID 레지스트리, 도구 디스패치, ReAct 로직.
 
@@ -241,7 +241,7 @@ AppContainer (배선)
   - `service`에서 얻은 `AccessibilityNodeInfo`를 순회하고, 스냅샷별 안정적인 정수 노드 ID(`bounds`/노드 정보를 담은 `Map<Int, NodeTarget>`)를 부여하며 노드를 안전하게 `recycle`합니다.
   - 두 가지 표현을 렌더링합니다: `TreeMode.COMPRESSED`(LLM 토큰 효율을 위해 상호작용/정보 노드 중심으로 가지치기한 트리)와 `TreeMode.RAW`(전체 원본 트리). 두 모드 모두 ID가 부여된 노드를 `nodes: Map<Int, NodeTarget>`에 담습니다.
   - 렌더링된 트리 텍스트, 활성 패키지명, 디버그 오버레이(`ui/TreeBoxOverlay`) 및 `tap_node` / `input_text` / `scroll`용 노드 조회 테이블(`nodes`)을 담은 `ScreenSnapshot`을 반환합니다. 접근성 서비스가 끊겼으면 예외를 던지고, 루트 노드가 비어 있으면 빈 `ScreenSnapshot`을 반환합니다.
-  - **UI 안정화 (`waitForStable()`)**: UI를 변경한 액션 이후, `core`가 다음 화면을 캡처하기 전에 `service`의 UI 이벤트가 잠잠해질 때까지 대기합니다(quiet window + 하드 타임아웃).
+  - **UI 안정화 (`waitForStable()`)**: UI를 변경한 액션 이후, `core`가 다음 화면을 캡처하기 전에 `ScreenTreeBuilder.buildSettleSnapshot()`으로 가시성·화면 내·유의미 노드·`ProgressBar` 기반 지문(`SettleSnapshot`)을 생성하고 `AccessibilityScreenTreeProvider.waitForStable()`이 `UiStabilizer`를 통해 이를 폴링합니다(`pollIntervalMs = 200ms`, `matchCount = 4`, `hardTimeoutMs = 15,000ms`). 루트가 `null`이거나 `meaningfulCount == 0` 또는 `hasProgress == true`일 때는 `streak`을 리셋하고 계속 대기하며, 동일 지문이 `matchCount`회 연속 일치하면 `QUIET`, `hardTimeoutMs`에 도달하면 `HARD_TIMEOUT`을 반환합니다.
 
 #### 3. `tool/` — 도구 정의 및 실행
 - **책임**: LLM이 호출 가능한 7개 도구(스키마 + 실행)와 설치된 앱 카탈로그 조회(`AppCatalog` 인터페이스 + `AndroidAppCatalog` 구현체).
@@ -309,6 +309,7 @@ AppContainer (배선)
 - **JVM 단위 테스트 (순수 Kotlin + Fake 경계 구현체, 모킹 라이브러리 불필요)**:
   - `app/build.gradle.kts` (`testImplementation`)에 JUnit 4 + `kotlinx-coroutines-test` 추가.
   - 6개 경계 인터페이스에 대한 순수 Kotlin Fake를 활용해 핵심 단위 테스트 작성:
+    - `tree/`: `UiStabilizer` 지문 연속 일치, 중간 변경 리셋, 빈 화면/`null` 대기, `ProgressBar` 대기, 하드 타임아웃, 취소 전파 및 `ScreenTreeBuilder.buildSettleSnapshot` 단위 테스트(`UiStabilizerTest`).
     - `llm/`: `EPHEMERAL` 대 `ACCUMULATE` 히스토리 구성 및 1라운드 앱 카탈로그 주입(`ConversationHistoryTest`), OpenAI JSON 요청 직렬화·응답 파싱·오류 처리(`OpenAiCodecTest`).
     - `tool/`: `ask_user` 거절 우선 음성 파서, Fake `HitlPrompter`를 통한 타임아웃/취소 처리, 도구 스키마/인자 검증.
     - `core/`: Fake `LlmClient` / `ScreenTreeProvider` / `ToolRunner` / `AppCatalog`를 통한 ReAct 루프 흐름(1라운드 `AppCatalog.buildCatalog()` 1회성 주입 포함), `COMPRESSED`/`RAW` + `EPHEMERAL`/`ACCUMULATE` 설정 전파, 최대 라운드, 중지 취소, 사전 조건 검사, `AgentRunLogger` 예외 격리.

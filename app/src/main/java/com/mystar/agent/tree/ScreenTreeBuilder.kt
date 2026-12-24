@@ -50,6 +50,84 @@ object ScreenTreeBuilder {
         )
     }
 
+    /**
+     * UI 안정화 폴링용 라벨+종류 지문 스냅샷을 생성한다.
+     * 루트가 null이면 null을 반환한다.
+     */
+    fun buildSettleSnapshot(
+        root: TreeNodeData?,
+        screenWidth: Int,
+        screenHeight: Int,
+    ): SettleSnapshot? {
+        if (root == null) return null
+        val sb = StringBuilder()
+        var meaningfulCount = 0
+        var hasProgress = false
+        appendSettleFingerprint(
+            node = root,
+            sb = sb,
+            screenWidth = screenWidth,
+            screenHeight = screenHeight,
+            onMeaningful = { meaningfulCount++ },
+            onProgress = { hasProgress = true },
+        )
+        return SettleSnapshot(
+            fingerprint = sb.toString(),
+            meaningfulCount = meaningfulCount,
+            hasProgress = hasProgress,
+        )
+    }
+
+    private fun appendSettleFingerprint(
+        node: TreeNodeData,
+        sb: StringBuilder,
+        screenWidth: Int,
+        screenHeight: Int,
+        onMeaningful: () -> Unit,
+        onProgress: () -> Unit,
+    ) {
+        if (!node.isVisibleToUser || node.bounds.isEmpty || isFullyOffScreen(node.bounds, screenWidth, screenHeight)) {
+            for (child in node.children) {
+                appendSettleFingerprint(child, sb, screenWidth, screenHeight, onMeaningful, onProgress)
+            }
+            return
+        }
+
+        val text = node.text.trim()
+        val desc = node.contentDescription.trim()
+        val hasText = text.isNotEmpty()
+        val hasDesc = desc.isNotEmpty()
+        val isInteractive = node.isClickable || node.isScrollable || node.isEditable ||
+            node.isCheckable || node.isLongClickable
+        val isProgress = node.className.contains("ProgressBar")
+        val isMeaningful = hasText || hasDesc || isInteractive || isProgress
+
+        if (isMeaningful) {
+            val label = when {
+                hasText -> sanitizeLabel(text)
+                hasDesc -> sanitizeLabel(desc)
+                else -> ""
+            }
+            if (label.isNotEmpty()) {
+                sb.append('"').append(label).append('"')
+            }
+            if (node.isClickable) sb.append(" tap")
+            if (node.isEditable) sb.append(" edit")
+            if (isProgress) {
+                sb.append(" progress")
+                onProgress()
+            }
+            if (node.isScrollable) sb.append(" scroll")
+            if (node.isCheckable) sb.append(if (node.isChecked) " on" else " off")
+            sb.append('\n')
+            onMeaningful()
+        }
+
+        for (child in node.children) {
+            appendSettleFingerprint(child, sb, screenWidth, screenHeight, onMeaningful, onProgress)
+        }
+    }
+
     private fun appendCompressed(
         node: TreeNodeData,
         sb: StringBuilder,

@@ -36,8 +36,24 @@ class AccessibilityScreenTreeProvider(
     }
 
     override suspend fun waitForStable() {
+        connection.requireService()
+        stabilizer.waitForStable { captureSettleSnapshot() }
+    }
+
+    private fun captureSettleSnapshot(): SettleSnapshot? {
         val service = connection.requireService()
-        stabilizer.waitForStable { service.lastUiEventElapsedMs.value }
+        val root = service.activeRoot() ?: return null
+        val dm = service.displayMetrics
+        val rootData = try {
+            snapshotNode(root, depth = 0)
+        } finally {
+            root.recycle()
+        }
+        return ScreenTreeBuilder.buildSettleSnapshot(
+            root = rootData,
+            screenWidth = dm.widthPixels,
+            screenHeight = dm.heightPixels,
+        )
     }
 
     private fun snapshotNode(node: AccessibilityNodeInfo, depth: Int): TreeNodeData {
