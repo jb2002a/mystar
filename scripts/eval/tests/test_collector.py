@@ -98,7 +98,7 @@ class CollectorTest(unittest.TestCase):
         return ScenarioSpec(
             task_index=3,
             goal="유튜브 열어줘.",
-            eval_type="llm_judge",
+            eval_type="screen",
             require_confirm=False,
             optimal_steps=2,
             success_criteria="유튜브 실행",

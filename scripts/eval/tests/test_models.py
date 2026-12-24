@@ -27,10 +27,37 @@ class ModelsTest(unittest.TestCase):
         assert specs[0].adb_check is not None
         self.assertEqual(specs[0].adb_check.kind, "voice_volume_max")
         self.assertTrue(specs[2].require_confirm)
+        self.assertEqual(specs[2].eval_type, "screen")
         self.assertEqual(specs[2].optimal_steps, 9)
+        self.assertTrue(all(s.eval_type in ("screen", "adb") for s in specs))
         self.assertTrue(specs[0].success_criteria)
         self.assertTrue(specs[0].grounded_criteria)
         self.assertEqual(specs[5].adb_check.raw["target_hour"], 7)
+
+    def test_load_scenario_specs_rejects_invalid_eval_type(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_spec = Path(tmp) / "scenario_specs.json"
+            bad_spec.write_text(
+                json.dumps(
+                    {
+                        "version": "1.1",
+                        "scenarios": [
+                            {
+                                "task_index": 3,
+                                "goal": "주문",
+                                "eval_type": "hitl_confirm",
+                                "require_confirm": True,
+                                "optimal_steps": 5,
+                                "success_criteria": "s",
+                                "grounded_criteria": "g",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_scenario_specs(bad_spec)
 
     def test_parse_task_selection_supports_all_lists_and_ranges(self) -> None:
         avail = [1, 2, 3, 4, 5, 6]

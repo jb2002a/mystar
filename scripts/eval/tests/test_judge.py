@@ -50,7 +50,7 @@ class JudgeTest(unittest.TestCase):
         return ScenarioSpec(
             task_index=task_index,
             goal="목표",
-            eval_type="hitl_confirm" if require_confirm else "screen",
+            eval_type="screen",
             require_confirm=require_confirm,
             optimal_steps=5,
             success_criteria="성공 기준",

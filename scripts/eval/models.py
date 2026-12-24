@@ -184,6 +184,12 @@ def load_scenario_specs(path: Path) -> list[ScenarioSpec]:
             if field_name not in item:
                 raise ValueError(f"시나리오 항목({idx})에 필수 필드 '{field_name}'가 없습니다: {path}")
 
+        eval_type = str(item["eval_type"])
+        if eval_type not in ("screen", "adb"):
+            raise ValueError(
+                f"시나리오 항목({idx})의 eval_type은 'screen' 또는 'adb'만 허용됩니다: {eval_type!r} ({path})"
+            )
+
         adb_raw = item.get("adb_check")
         adb_check: AdbCheckSpec | None = None
         if adb_raw is not None:
@@ -195,7 +201,7 @@ def load_scenario_specs(path: Path) -> list[ScenarioSpec]:
             ScenarioSpec(
                 task_index=int(item["task_index"]),
                 goal=str(item["goal"]),
-                eval_type=str(item["eval_type"]),
+                eval_type=eval_type,
                 require_confirm=bool(item["require_confirm"]),
                 optimal_steps=int(item["optimal_steps"]),
                 success_criteria=str(item["success_criteria"]),
