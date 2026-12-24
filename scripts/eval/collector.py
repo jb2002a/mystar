@@ -39,14 +39,21 @@ def _wait_until_ready(
     """에뮬레이터 앱이 연결되고 유휴(`connected and not running`) 상태가 될 때까지 대기한다."""
     deadline = clock_fn() + options.ready_timeout_sec
     while True:
-        status = adb.get_status(serial)
-        if status.connected and not status.running:
-            return status
-        if clock_fn() >= deadline:
-            raise AdbError(
-                f"에뮬레이터 준비 대기 시간({options.ready_timeout_sec}s) 초과: "
-                f"connected={status.connected}, running={status.running}"
-            )
+        try:
+            status = adb.get_status(serial)
+        except AdbError as exc:
+            if clock_fn() >= deadline:
+                raise AdbError(
+                    f"에뮬레이터 준비 대기 시간({options.ready_timeout_sec}s) 초과: {exc}"
+                ) from exc
+        else:
+            if status.connected and not status.running:
+                return status
+            if clock_fn() >= deadline:
+                raise AdbError(
+                    f"에뮬레이터 준비 대기 시간({options.ready_timeout_sec}s) 초과: "
+                    f"connected={status.connected}, running={status.running}"
+                )
         sleep_fn(options.poll_interval_sec)
 
 

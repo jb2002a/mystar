@@ -101,4 +101,4 @@ python -m scripts.eval stop --serial emulator-5554
 - 결과 및 리포트 저장 위치:
   - 개별 실행 로그: `docs/evaluation/result/<attempt_name 또는 attempt_XX>/scenario_<N>/<N>-<attempt>.json`
   - 집계 리포트: `docs/evaluation/result/<attempt_name 또는 attempt_XX>/eval_report.json`, `eval_report.md`
-- 큐/디버그 로그 확인: `& $adb -s emulator-5554 logcat -d -s EvalCommandReceiver:I EvalRunCoordinator:I`
+- 큐/디버그 로그 확인: `& $adb -s emulator-5554 logcat -d -s MyStarEval:W`

@@ -321,9 +321,14 @@ class AdbClient:
     def get_status(self, serial: str) -> EvalStatus:
         """앱 내 `EvalCommandReceiver`의 현재 평가 실행 상태를 조회한다."""
         pairs = self._send_broadcast(serial, ACTION_EVAL_STATUS)
+        missing = [key for key in ("connected", "running") if key not in pairs]
+        if missing:
+            raise AdbError(
+                f"EVAL_STATUS 응답에 필수 필드가 없습니다({', '.join(missing)}): {pairs}"
+            )
         return EvalStatus(
-            connected=pairs.get("connected", "").lower() == "true",
-            running=pairs.get("running", "").lower() == "true",
+            connected=pairs["connected"].lower() == "true",
+            running=pairs["running"].lower() == "true",
             last_file=pairs.get("last_file", ""),
             last_status=pairs.get("last_status", ""),
         )

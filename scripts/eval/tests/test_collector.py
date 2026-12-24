@@ -17,7 +17,7 @@ class FakeAdbClient:
 
     def __init__(self) -> None:
         self.events: list[str] = []
-        self.status_queue: list[EvalStatus] = []
+        self.status_queue: list[EvalStatus | Exception] = []
         self.start_responses: list[EvalStartResponse] = []
         self.snapshot_errors: dict[int, Exception] = {}
         self.snapshot_count = 0
@@ -40,9 +40,12 @@ class FakeAdbClient:
             raise self.snapshot_errors[self.snapshot_count]
 
     def get_status(self, serial: str) -> EvalStatus:
-        """상태 폴링 이벤트를 기록하고 큐에서 상태를 꺼낸다."""
+        """상태 폴링 이벤트를 기록하고 큐에서 상태 또는 예외를 꺼낸다."""
         self.events.append("status")
-        return self.status_queue.pop(0)
+        item = self.status_queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
 
     def start_eval(
         self,
@@ -377,6 +380,83 @@ class CollectorTest(unittest.TestCase):
             self.assertEqual(doc["status"], "ERROR")
             self.assertIn("collect_error:", doc["error_message"])
             self.assertIn("준비 대기 시간", doc["error_message"])
+
+    def test_wait_until_ready_retries_transient_adb_errors_until_ready(self) -> None:
+        fake = FakeAdbClient()
+        fake.status_queue = [
+            AdbError("device offline after snapshot"),
+            AdbError("EVAL_STATUS 응답에서 data 필드를 찾을 수 없습니다"),
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = json.dumps(
+            {
+                "task_index": 3,
+                "attempt": 1,
+                "goal": "유튜브 열어줘.",
+                "status": "FINISH",
+                "summary": "열었습니다",
+                "error_message": None,
+                "duration_ms": 900,
+                "final_package": "com.google.android.youtube",
+                "final_screen": "tree",
+                "rounds": [],
+            }
+        ).encode("utf-8")
+        times = iter([0.0, 2.0, 4.0, 6.0])
+        sleep_calls: list[float] = []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(
+                    serial="emulator-5554",
+                    repeat=1,
+                    ready_timeout_sec=60.0,
+                    poll_interval_sec=2.0,
+                ),
+                sleep_fn=sleep_calls.append,
+                clock_fn=lambda: next(times, 10.0),
+            )
+            self.assertEqual(len(paths), 1)
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertEqual(sleep_calls, [2.0, 2.0])
+            self.assertEqual(fake.events.count("status"), 4)
+
+    def test_persistent_adb_error_during_ready_wait_writes_synthetic_error_json(self) -> None:
+        fake = FakeAdbClient()
+        fake.status_queue = [
+            AdbError("transient failure 1"),
+            AdbError("last persistent adb error"),
+        ]
+        times = iter([0.0, 10.0, 70.0])
+        sleep_calls: list[float] = []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(
+                    serial="emulator-5554",
+                    repeat=1,
+                    ready_timeout_sec=60.0,
+                    poll_interval_sec=2.0,
+                ),
+                sleep_fn=sleep_calls.append,
+                clock_fn=lambda: next(times, 999.0),
+            )
+            self.assertEqual(len(paths), 1)
+            self.assertEqual(sleep_calls, [2.0])
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "ERROR")
+            self.assertIn("collect_error:", doc["error_message"])
+            self.assertIn("준비 대기 시간", doc["error_message"])
+            self.assertIn("last persistent adb error", doc["error_message"])
 
 
 if __name__ == "__main__":

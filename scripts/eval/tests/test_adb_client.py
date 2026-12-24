@@ -175,6 +175,27 @@ class AdbClientTest(unittest.TestCase):
         self.assertFalse(rejected.started)
         self.assertEqual(rejected.reason, "already_running")
 
+    def test_get_status_raises_when_required_keys_missing(self) -> None:
+        responses = iter([
+            _cp('Broadcast completed: result=-1, data="running=false;last_file=a.json"\n'),
+            _cp('Broadcast completed: result=-1, data="connected=true;last_status=FINISH"\n'),
+            _cp('Broadcast completed: result=-1, data="last_file=a.json"\n'),
+        ])
+        client = AdbClient("adb", runner=lambda cmd, **kw: next(responses))
+
+        with self.assertRaises(AdbError) as missing_connected:
+            client.get_status("emulator-5554")
+        self.assertIn("connected", str(missing_connected.exception))
+
+        with self.assertRaises(AdbError) as missing_running:
+            client.get_status("emulator-5554")
+        self.assertIn("running", str(missing_running.exception))
+
+        with self.assertRaises(AdbError) as missing_both:
+            client.get_status("emulator-5554")
+        self.assertIn("connected", str(missing_both.exception))
+        self.assertIn("running", str(missing_both.exception))
+
     def test_pull_eval_json_uses_exec_out_and_rejects_path_traversal(self) -> None:
         recorded: list[list[str]] = []
         kwargs_list: list[dict] = []
