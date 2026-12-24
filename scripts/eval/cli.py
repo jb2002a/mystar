@@ -96,7 +96,7 @@ def _add_collect_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--snapshot",
         default=_DEFAULT_SNAPSHOT,
-        help=f"매 실행 전 복원할 AVD 스냅샷 이름 (기본값: {_DEFAULT_SNAPSHOT}).",
+        help=f"매 실행 전 복원할 AVD 스냅샷 이름 ('none' 지정 시 생략, 기본값: {_DEFAULT_SNAPSHOT}).",
     )
     parser.add_argument(
         "--tasks",

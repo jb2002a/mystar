@@ -424,7 +424,7 @@ class CollectorTest(unittest.TestCase):
             self.assertEqual(len(paths), 1)
             doc = json.loads(paths[0].read_text(encoding="utf-8"))
             self.assertEqual(doc["status"], "FINISH")
-            self.assertEqual(sleep_calls, [2.0, 2.0])
+            self.assertEqual(sleep_calls, [3.0, 2.0, 2.0])
             self.assertEqual(fake.events.count("status"), 4)
 
     def test_persistent_adb_error_during_ready_wait_writes_synthetic_error_json(self) -> None:
@@ -451,12 +451,113 @@ class CollectorTest(unittest.TestCase):
                 clock_fn=lambda: next(times, 999.0),
             )
             self.assertEqual(len(paths), 1)
-            self.assertEqual(sleep_calls, [2.0])
+            self.assertEqual(sleep_calls, [3.0, 2.0])
             doc = json.loads(paths[0].read_text(encoding="utf-8"))
             self.assertEqual(doc["status"], "ERROR")
             self.assertIn("collect_error:", doc["error_message"])
             self.assertIn("준비 대기 시간", doc["error_message"])
             self.assertIn("last persistent adb error", doc["error_message"])
+
+    def test_snapshot_none_skips_snapshot_load(self) -> None:
+        fake = FakeAdbClient()
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads = {
+            "eval_t3_a1.json": json.dumps(
+                {
+                    "task_index": 3,
+                    "attempt": 1,
+                    "goal": "유튜브 열어줘.",
+                    "status": "FINISH",
+                    "summary": "완료",
+                    "error_message": None,
+                    "duration_ms": 1000,
+                    "final_package": "com.google.android.youtube",
+                    "final_screen": "화면",
+                    "rounds": [],
+                }
+            ).encode("utf-8")
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", snapshot="none", repeat=1),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            self.assertEqual(len(paths), 1)
+            self.assertEqual(fake.snapshot_count, 0)
+            self.assertFalse(any(e.startswith("snapshot:") for e in fake.events))
+
+    def test_post_snapshot_settle_and_inter_run_cooldown_sleep_order(self) -> None:
+        fake = FakeAdbClient()
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a2.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, ""), EvalStartResponse(True, "")]
+        for attempt in (1, 2):
+            fake.pulled_payloads[f"eval_t3_a{attempt}.json"] = json.dumps(
+                {
+                    "task_index": 3,
+                    "attempt": attempt,
+                    "goal": "유튜브 열어줘.",
+                    "status": "FINISH",
+                    "summary": "완료",
+                    "error_message": None,
+                    "duration_ms": 1000,
+                    "final_package": "com.google.android.youtube",
+                    "final_screen": "화면",
+                    "rounds": [],
+                }
+            ).encode("utf-8")
+
+        def record_sleep(sec: float) -> None:
+            fake.events.append(f"sleep:{sec}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(
+                    serial="emulator-5554",
+                    snapshot="eval_base",
+                    repeat=2,
+                    post_snapshot_settle_sec=3.0,
+                    inter_run_cooldown_sec=2.0,
+                ),
+                sleep_fn=record_sleep,
+                clock_fn=lambda: 0.0,
+            )
+            self.assertEqual(len(paths), 2)
+            self.assertEqual(
+                fake.events,
+                [
+                    "resolve:emulator-5554",
+                    "snapshot:eval_base",
+                    "sleep:3.0",
+                    "status",
+                    "start:t3_a1",
+                    "status",
+                    "pull:eval_t3_a1.json",
+                    "sleep:2.0",
+                    "snapshot:eval_base",
+                    "sleep:3.0",
+                    "status",
+                    "start:t3_a2",
+                    "status",
+                    "pull:eval_t3_a2.json",
+                ],
+            )
 
 
 if __name__ == "__main__":

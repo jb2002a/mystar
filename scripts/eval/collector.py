@@ -18,7 +18,7 @@ class CollectOptions:
     """평가 수집 루프의 실행 및 타임아웃 옵션."""
 
     serial: str | None = None
-    snapshot: str = "eval_base"
+    snapshot: str | None = "eval_base"
     repeat: int = 1
     tree_mode: str = "COMPRESSED"
     history_mode: str = "EPHEMERAL"
@@ -27,6 +27,8 @@ class CollectOptions:
     ready_timeout_sec: float = 60.0
     poll_interval_sec: float = 2.0
     stop_grace_sec: float = 10.0
+    post_snapshot_settle_sec: float = 3.0
+    inter_run_cooldown_sec: float = 2.0
 
 
 def _wait_until_ready(
@@ -129,8 +131,13 @@ def _collect_single_run(
     clock_fn: Callable[[], float],
 ) -> dict[str, Any]:
     """단일 `(scenario, attempt)`에 대해 스냅샷 복원부터 결과 JSON 병합까지 수행한다."""
-    # 1. 매 런 시작 전 스냅샷 복원으로 기기 상태를 격리한다.
-    adb.load_snapshot(serial, options.snapshot, timeout_sec=options.ready_timeout_sec)
+    # 1. 매 런 시작 전 스냅샷 복원으로 기기 상태를 격리한다 (미지정 또는 none이면 건너뜀).
+    snapshot_name = (options.snapshot or "").strip()
+    if snapshot_name and snapshot_name.lower() != "none":
+        adb.load_snapshot(serial, snapshot_name, timeout_sec=options.ready_timeout_sec)
+        # 스냅샷 복원 직후 ADB transport 재연결(QEMU FdWatch 해체/재생성)이 안정화될 때까지 대기한다.
+        if options.post_snapshot_settle_sec > 0:
+            sleep_fn(options.post_snapshot_settle_sec)
 
     # 2. 앱 접근성 연결 및 유휴 상태 확인
     _wait_until_ready(adb, serial, options, sleep_fn, clock_fn)
@@ -204,6 +211,8 @@ def collect_runs(
 
     for scenario in scenarios:
         for attempt in range(1, options.repeat + 1):
+            if collected_paths and options.inter_run_cooldown_sec > 0:
+                sleep_fn(options.inter_run_cooldown_sec)
             target_path = (
                 attempt_dir
                 / f"scenario_{scenario.task_index}"
