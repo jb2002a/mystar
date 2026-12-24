@@ -3,6 +3,7 @@ package com.mystar.agent.logging
 import com.mystar.agent.core.AgentRunConfig
 import com.mystar.agent.core.AgentRunLogger
 import com.mystar.agent.core.RunStatus
+import com.mystar.agent.llm.ChatMessage
 import com.mystar.agent.llm.LlmToolCall
 import com.mystar.agent.llm.LlmToolResponse
 import com.mystar.agent.tool.ToolResult
@@ -50,7 +51,7 @@ class UiLogStream(
         append("--- Round $round ---")
     }
 
-    override fun onLlmStarted(round: Int) {
+    override fun onLlmStarted(round: Int, messages: List<ChatMessage>) {
         append("[R$round] LLM 호출 중...")
     }
 

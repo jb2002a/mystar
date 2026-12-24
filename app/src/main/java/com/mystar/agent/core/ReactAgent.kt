@@ -92,7 +92,7 @@ class ReactAgent(
 
                     // 4-1. [Reason] 현재 화면을 포함한 메시지로 LLM에 다음 도구 호출 요청
                     val requestMessages = history.buildRequestMessages(currentSnapshot.text)
-                    logger.safeNotify { onLlmStarted(round) }
+                    logger.safeNotify { onLlmStarted(round, requestMessages) }
                     val llmStart = clockMs()
                     val response = llmClient.send(requestMessages)
                     val llmDuration = (clockMs() - llmStart).coerceAtLeast(0L)

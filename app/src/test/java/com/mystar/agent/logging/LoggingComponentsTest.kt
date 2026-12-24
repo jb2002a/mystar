@@ -3,6 +3,7 @@ package com.mystar.agent.logging
 import com.mystar.agent.core.AgentRunConfig
 import com.mystar.agent.core.AgentRunLogger
 import com.mystar.agent.core.RunStatus
+import com.mystar.agent.llm.ChatMessage
 import com.mystar.agent.llm.LlmToolCall
 import com.mystar.agent.llm.LlmToolResponse
 import com.mystar.agent.llm.TokenUsage
@@ -75,7 +76,7 @@ class LoggingComponentsTest {
                 recorded += "round:$round"
             }
 
-            override fun onLlmStarted(round: Int) {
+            override fun onLlmStarted(round: Int, messages: List<ChatMessage>) {
                 recorded += "llmStart:$round"
             }
 
@@ -291,7 +292,13 @@ class LoggingComponentsTest {
             logger.onRunStarted("010-1234-5678로 문자 보내", sampleConfig)
             logger.onScreenRefreshed(0, sampleSnapshot)
             logger.onRoundStarted(1)
-            logger.onLlmStarted(1)
+            val requestMessages = listOf(
+                ChatMessage.System("system prompt"),
+                ChatMessage.User("010-1234-5678로 문자 보내"),
+                ChatMessage.Assistant(null, "call-0", "open_app", """{"package":"com.android.settings"}"""),
+                ChatMessage.ToolResult("call-0", "open_app", "앱 실행 완료"),
+            )
+            logger.onLlmStarted(1, requestMessages)
             logger.onLlmFinished(1, sampleResponse, 120L)
             logger.onToolStarted(1, sampleCall)
             logger.onToolFinished(1, sampleCall, ToolResult.Success("입력 완료"), 35L)
@@ -316,6 +323,12 @@ class LoggingComponentsTest {
 
             val llmPost = transport.events[1].body
             assertEquals("span-1", llmPost["parent_run_id"]?.jsonPrimitive?.content)
+            val loggedMessages = llmPost["inputs"]!!.jsonObject["messages"]!!.jsonArray
+            assertEquals(4, loggedMessages.size)
+            assertEquals("system", loggedMessages[0].jsonObject["role"]?.jsonPrimitive?.content)
+            assertEquals("user", loggedMessages[1].jsonObject["role"]?.jsonPrimitive?.content)
+            assertEquals("assistant", loggedMessages[2].jsonObject["role"]?.jsonPrimitive?.content)
+            assertEquals("tool", loggedMessages[3].jsonObject["role"]?.jsonPrimitive?.content)
 
             val toolPost = transport.events[3].body
             assertEquals("span-1", toolPost["parent_run_id"]?.jsonPrimitive?.content)

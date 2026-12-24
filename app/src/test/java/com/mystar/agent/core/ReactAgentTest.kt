@@ -97,7 +97,7 @@ class ReactAgentTest {
             events.add("roundStarted:$round")
         }
 
-        override fun onLlmStarted(round: Int) {
+        override fun onLlmStarted(round: Int, messages: List<ChatMessage>) {
             events.add("llmStarted:$round")
         }
 
@@ -498,7 +498,7 @@ class ReactAgentTest {
         val throwingLogger = object : AgentRunLogger {
             override fun onRunStarted(goal: String, config: AgentRunConfig) = throw RuntimeException("boom start")
             override fun onRoundStarted(round: Int) = throw RuntimeException("boom round")
-            override fun onLlmStarted(round: Int) = throw RuntimeException("boom llm start")
+            override fun onLlmStarted(round: Int, messages: List<ChatMessage>) = throw RuntimeException("boom llm start")
             override fun onLlmFinished(round: Int, response: LlmToolResponse, durationMs: Long) = throw RuntimeException("boom llm end")
             override fun onToolStarted(round: Int, call: LlmToolCall) = throw RuntimeException("boom tool start")
             override fun onToolFinished(round: Int, call: LlmToolCall, result: ToolResult, durationMs: Long) = throw RuntimeException("boom tool end")

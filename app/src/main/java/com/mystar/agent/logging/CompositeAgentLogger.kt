@@ -4,6 +4,7 @@ import com.mystar.agent.core.AgentRunConfig
 import com.mystar.agent.core.AgentRunLogger
 import com.mystar.agent.core.RunStatus
 import com.mystar.agent.core.safeNotify
+import com.mystar.agent.llm.ChatMessage
 import com.mystar.agent.llm.LlmToolCall
 import com.mystar.agent.llm.LlmToolResponse
 import com.mystar.agent.tool.ToolResult
@@ -33,8 +34,8 @@ class CompositeAgentLogger(
         dispatch { onRoundStarted(round) }
     }
 
-    override fun onLlmStarted(round: Int) {
-        dispatch { onLlmStarted(round) }
+    override fun onLlmStarted(round: Int, messages: List<ChatMessage>) {
+        dispatch { onLlmStarted(round, messages) }
     }
 
     override fun onLlmFinished(round: Int, response: LlmToolResponse, durationMs: Long) {

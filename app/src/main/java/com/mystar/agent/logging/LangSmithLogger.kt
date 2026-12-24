@@ -3,6 +3,7 @@ package com.mystar.agent.logging
 import com.mystar.agent.core.AgentRunConfig
 import com.mystar.agent.core.AgentRunLogger
 import com.mystar.agent.core.RunStatus
+import com.mystar.agent.llm.ChatMessage
 import com.mystar.agent.llm.LlmToolCall
 import com.mystar.agent.llm.LlmToolResponse
 import com.mystar.agent.tool.StopReason
@@ -21,7 +22,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
@@ -191,7 +195,7 @@ class LangSmithLogger(
         }
     }
 
-    override fun onLlmStarted(round: Int) {
+    override fun onLlmStarted(round: Int, messages: List<ChatMessage>) {
         if (!enabled) return
         val parentId: String
         val screenSnapshot: ScreenSnapshot?
@@ -204,6 +208,7 @@ class LangSmithLogger(
             openLlmSpans[round] = spanId
         }
 
+        val serializedMessages = serializeMessages(messages)
         val body = buildJsonObject {
             put("id", spanId)
             put("name", "round-$round-llm")
@@ -214,6 +219,7 @@ class LangSmithLogger(
             put(
                 "inputs",
                 buildJsonObject {
+                    put("messages", serializedMessages)
                     put("round", round)
                     put("package_name", screenSnapshot?.packageName ?: "")
                     put("node_count", screenSnapshot?.nodes?.size ?: 0)
@@ -225,6 +231,52 @@ class LangSmithLogger(
             )
         }
         enqueue { transport.postRun(body) }
+    }
+
+    private fun serializeMessages(messages: List<ChatMessage>): JsonArray = buildJsonArray {
+        for (message in messages) {
+            when (message) {
+                is ChatMessage.System -> addJsonObject {
+                    put("role", "system")
+                    put("content", LogPayloadTruncator.truncateTree(message.content, MAX_MESSAGE_CONTENT_CHARS))
+                }
+                is ChatMessage.User -> addJsonObject {
+                    put("role", "user")
+                    put("content", LogPayloadTruncator.truncateTree(message.content, MAX_MESSAGE_CONTENT_CHARS))
+                }
+                is ChatMessage.Assistant -> addJsonObject {
+                    put("role", "assistant")
+                    put(
+                        "content",
+                        message.content?.let {
+                            LogPayloadTruncator.truncateTree(it, MAX_MESSAGE_CONTENT_CHARS)
+                        }.orEmpty(),
+                    )
+                    put(
+                        "tool_calls",
+                        buildJsonArray {
+                            addJsonObject {
+                                put("id", message.toolCallId)
+                                put("type", "function")
+                                put(
+                                    "function",
+                                    buildJsonObject {
+                                        put("name", message.toolName)
+                                        put("arguments", message.argumentsJson)
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }
+                is ChatMessage.ToolResult -> addJsonObject {
+                    put("role", "tool")
+                    put("tool_call_id", message.toolCallId)
+                    put("name", message.name)
+                    put("content", LogPayloadTruncator.truncateTree(message.content, MAX_MESSAGE_CONTENT_CHARS))
+                }
+            }
+        }
     }
 
     override fun onLlmFinished(round: Int, response: LlmToolResponse, durationMs: Long) {
@@ -379,6 +431,8 @@ class LangSmithLogger(
     }
 
     companion object {
+        private const val MAX_MESSAGE_CONTENT_CHARS = 8000
+
         private fun formatIsoUtc(epochMs: Long): String {
             val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
             fmt.timeZone = TimeZone.getTimeZone("UTC")

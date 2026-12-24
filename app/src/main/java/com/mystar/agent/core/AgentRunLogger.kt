@@ -1,5 +1,6 @@
 package com.mystar.agent.core
 
+import com.mystar.agent.llm.ChatMessage
 import com.mystar.agent.llm.LlmToolCall
 import com.mystar.agent.llm.LlmToolResponse
 import com.mystar.agent.tool.ToolResult
@@ -13,7 +14,7 @@ import kotlinx.coroutines.CancellationException
 interface AgentRunLogger {
     fun onRunStarted(goal: String, config: AgentRunConfig) {}
     fun onRoundStarted(round: Int) {}
-    fun onLlmStarted(round: Int) {}
+    fun onLlmStarted(round: Int, messages: List<ChatMessage> = emptyList()) {}
     fun onLlmFinished(round: Int, response: LlmToolResponse, durationMs: Long) {}
     fun onToolStarted(round: Int, call: LlmToolCall) {}
     fun onToolFinished(round: Int, call: LlmToolCall, result: ToolResult, durationMs: Long) {}
