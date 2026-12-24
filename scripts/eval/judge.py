@@ -82,6 +82,7 @@ class OpenAiJudgeClient:
                 "model": self.config.model,
                 "messages": messages,
                 "temperature": 0,
+                "reasoning_effort": "none",
             },
             ensure_ascii=False,
         ).encode("utf-8")
