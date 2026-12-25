@@ -203,6 +203,12 @@ class CliTest(unittest.TestCase):
         self.assertEqual(args.history_mode, "accumulated")
         self.assertEqual(args.tree_mode, "raw")
 
+        # --repeat 기본값은 3회로 고정되어 있어야 한다.
+        default_run_args = parser.parse_args(["run"])
+        default_collect_args = parser.parse_args(["collect"])
+        self.assertEqual(default_run_args.repeat, 3)
+        self.assertEqual(default_collect_args.repeat, 3)
+
     def test_collect_and_run_forward_normalized_accumulated_history_mode(self) -> None:
         """`collect`와 `run` 모두 `--history-mode accumulated`/`accumulate`를 `ACCUMULATE`로 정규화해 전달해야 한다."""
 

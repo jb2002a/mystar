@@ -20,7 +20,7 @@ class CollectOptions:
 
     serial: str | None = None
     snapshot: str | None = "eval_base"
-    repeat: int = 1
+    repeat: int = 3
     tree_mode: str = "COMPRESSED"
     history_mode: str = "EPHEMERAL"
     max_rounds: int = 20

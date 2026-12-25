@@ -375,7 +375,6 @@ class AdbClientTest(unittest.TestCase):
                 "Medium_Phone_API_37.0",
                 "-port",
                 "5556",
-                "-no-snapshot-save",
                 "-no-window",
                 "-no-audio",
                 "-no-boot-anim",
@@ -383,6 +382,7 @@ class AdbClientTest(unittest.TestCase):
                 "eval_base",
             ],
         )
+        self.assertNotIn("-no-snapshot-save", spawned[0][0])
         self.assertEqual(spawned[0][1]["stdout"], subprocess.DEVNULL)
         self.assertEqual(spawned[0][1]["stderr"], subprocess.DEVNULL)
 
@@ -424,13 +424,35 @@ class AdbClientTest(unittest.TestCase):
                 "test",
                 "-port",
                 "5554",
-                "-no-snapshot-save",
                 "-gpu",
                 "angle_indirect",
                 "-snapshot",
                 "eval_base_angle",
             ],
         )
+
+    def test_start_emulator_disables_quickboot_save_on_exit_in_avd_ini(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            avd_home = Path(tmp)
+            avd_dir = avd_home / "Medium_Phone_2.avd"
+            avd_dir.mkdir()
+            (avd_home / "test.ini").write_text(
+                f"avd.ini.encoding=UTF-8\npath={avd_dir}\n",
+                encoding="utf-8",
+            )
+            choice_file = avd_dir / "quickbootChoice.ini"
+            choice_file.write_text("saveOnExit = true\n", encoding="utf-8")
+
+            spawned: list[list[str]] = []
+            client = AdbClient(
+                "adb",
+                emulator_path="C:\\Sdk\\emulator\\emulator.exe",
+                popen_fn=lambda cmd, **kw: spawned.append(cmd),
+                avd_home=avd_home,
+            )
+            client.start_emulator("test", "emulator-5554", snapshot_name="eval_base")
+            self.assertEqual(choice_file.read_text(encoding="utf-8").strip(), "saveOnExit = false")
+            self.assertNotIn("-no-snapshot-save", spawned[0])
 
     def test_list_avds_parses_output_and_handles_errors(self) -> None:
         client = AdbClient(

@@ -241,11 +241,13 @@ class AdbClient:
         *,
         emulator_path: str | None = None,
         popen_fn: Callable[..., subprocess.Popen] = subprocess.Popen,
+        avd_home: Path | None = None,
     ) -> None:
         self.adb_path = adb_path
         self._runner = runner
         self.emulator_path = emulator_path
         self._popen_fn = popen_fn
+        self._avd_home = avd_home
 
     def _run_text(
         self,
@@ -416,6 +418,65 @@ class AdbClient:
             avds.append(line)
         return avds
 
+    def _resolve_avd_home(self) -> Path:
+        """AVD 설정 디렉터리(`ANDROID_AVD_HOME` → `ANDROID_USER_HOME/avd` → `~/.android/avd`)를 반환한다."""
+        if self._avd_home is not None:
+            return self._avd_home
+        env_avd_home = os.environ.get("ANDROID_AVD_HOME", "").strip()
+        if env_avd_home:
+            return Path(env_avd_home)
+        env_user_home = os.environ.get("ANDROID_USER_HOME", "").strip()
+        if env_user_home:
+            return Path(env_user_home) / "avd"
+        return Path.home() / ".android" / "avd"
+
+    def _resolve_avd_dir(self, avd_name: str) -> Path | None:
+        """AVD 이름에 대응하는 `.avd` 디렉터리 경로를 찾는다."""
+        avd_home = self._resolve_avd_home()
+        ini_path = avd_home / f"{avd_name}.ini"
+        if ini_path.is_file():
+            try:
+                for raw_line in ini_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                    line = raw_line.strip()
+                    if line.startswith("path="):
+                        candidate = Path(line.split("=", 1)[1].strip())
+                        if candidate.is_dir():
+                            return candidate
+            except OSError:
+                pass
+        direct = avd_home / f"{avd_name}.avd"
+        return direct if direct.is_dir() else None
+
+    def disable_quickboot_save_on_exit(self, avd_name: str) -> Path | None:
+        """AVD의 `quickbootChoice.ini`에 `saveOnExit = false`를 기록해 종료 시 자동 스냅샷 저장을 끈다."""
+        avd_dir = self._resolve_avd_dir(avd_name)
+        if avd_dir is None:
+            return None
+        choice_path = avd_dir / "quickbootChoice.ini"
+        target_content = "saveOnExit = false\n"
+        try:
+            if choice_path.is_file():
+                existing = choice_path.read_text(encoding="utf-8", errors="replace")
+                lines = existing.splitlines()
+                replaced = False
+                new_lines: list[str] = []
+                for line in lines:
+                    if line.strip().lower().startswith("saveonexit"):
+                        new_lines.append("saveOnExit = false")
+                        replaced = True
+                    else:
+                        new_lines.append(line)
+                if not replaced:
+                    new_lines.append("saveOnExit = false")
+                updated = "\n".join(new_lines) + "\n"
+                if updated != existing:
+                    choice_path.write_text(updated, encoding="utf-8")
+            else:
+                choice_path.write_text(target_content, encoding="utf-8")
+        except OSError:
+            return None
+        return choice_path
+
     def start_emulator(
         self,
         avd_name: str,
@@ -435,13 +496,15 @@ class AdbClient:
             raise AdbError("avd_name이 비어 있습니다.")
         port = _parse_emulator_port(serial)
 
+        # CLI `-no-snapshot-save` 대신 AVD 설정(quickbootChoice.ini)으로 종료 시 자동 저장을 영구 비활성화한다.
+        self.disable_quickboot_save_on_exit(cleaned_avd)
+
         cmd = [
             self.emulator_path,
             "-avd",
             cleaned_avd,
             "-port",
             str(port),
-            "-no-snapshot-save",
         ]
         if headless:
             cmd.append("-no-window")

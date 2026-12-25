@@ -112,8 +112,8 @@ def _add_collect_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--repeat",
         type=int,
-        default=1,
-        help="시나리오별 반복 횟수 (기본값: 1).",
+        default=3,
+        help="시나리오별 반복 횟수 (기본값: 3).",
     )
     parser.add_argument(
         "--attempt-name",
