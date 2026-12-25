@@ -483,10 +483,8 @@ class AdbClient:
         serial: str,
         snapshot_name: str | None = None,
         *,
-        headless: bool = True,
         no_audio: bool = True,
         no_boot_anim: bool = True,
-        gpu_mode: str | None = None,
     ) -> None:
         """백그라운드에서 지정 AVD와 포트로 경량화 옵션을 적용해 에뮬레이터를 기동한다."""
         if not self.emulator_path:
@@ -506,15 +504,10 @@ class AdbClient:
             "-port",
             str(port),
         ]
-        if headless:
-            cmd.append("-no-window")
         if no_audio:
             cmd.append("-no-audio")
         if no_boot_anim:
             cmd.append("-no-boot-anim")
-        cleaned_gpu = (gpu_mode or "").strip()
-        if cleaned_gpu:
-            cmd.extend(["-gpu", cleaned_gpu])
         cleaned_snapshot = (snapshot_name or "").strip()
         if cleaned_snapshot and cleaned_snapshot.lower() != "none":
             cmd.extend(["-snapshot", cleaned_snapshot])

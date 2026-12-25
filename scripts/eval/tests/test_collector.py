@@ -112,10 +112,8 @@ class FakeAdbClient:
         serial: str,
         snapshot_name: str | None = None,
         *,
-        headless: bool = True,
         no_audio: bool = True,
         no_boot_anim: bool = True,
-        gpu_mode: str | None = None,
     ) -> None:
         self.events.append(f"start_emulator:{avd_name}:{snapshot_name}")
         self.start_emulator_calls.append(
@@ -123,10 +121,8 @@ class FakeAdbClient:
                 "avd_name": avd_name,
                 "serial": serial,
                 "snapshot_name": snapshot_name,
-                "headless": headless,
                 "no_audio": no_audio,
                 "no_boot_anim": no_boot_anim,
-                "gpu_mode": gpu_mode,
             }
         )
         if self.start_emulator_error is not None:
@@ -219,7 +215,7 @@ class CollectorTest(unittest.TestCase):
             expected_events = [
                 "resolve:emulator-5554",
                 "avd_name:emulator-5554",
-                "snapshot:eval_base",
+                "snapshot:test_host_snap",
                 "status",
                 "disable_animations",
                 "adb_capture:font_scale_gt",
@@ -228,7 +224,7 @@ class CollectorTest(unittest.TestCase):
                 "status",
                 "adb_capture:font_scale_gt",
                 "pull:eval_t7_a1.json",
-                "snapshot:eval_base",
+                "snapshot:test_host_snap",
                 "status",
                 "disable_animations",
                 "adb_capture:font_scale_gt",
@@ -735,7 +731,7 @@ class CollectorTest(unittest.TestCase):
             doc = json.loads(paths[0].read_text(encoding="utf-8"))
             self.assertEqual(doc["status"], "FINISH")
             self.assertIn("kill_emulator:emulator-5554", fake.events)
-            self.assertIn("start_emulator:Medium_Phone_API_37.0:eval_base", fake.events)
+            self.assertIn("start_emulator:Medium_Phone_API_37.0:test_host_snap", fake.events)
             self.assertEqual(fake.events.count("boot:False"), 1)
             self.assertEqual(fake.events.count("boot:True"), 1)
 
@@ -763,10 +759,8 @@ class CollectorTest(unittest.TestCase):
                     serial="emulator-5554",
                     repeat=1,
                     max_retries=2,
-                    emulator_headless=False,
                     emulator_no_audio=False,
                     emulator_no_boot_anim=True,
-                    emulator_gpu="angle_indirect",
                     disable_animations=False,
                 ),
                 sleep_fn=lambda _: None,
@@ -780,11 +774,9 @@ class CollectorTest(unittest.TestCase):
                 {
                     "avd_name": "test",
                     "serial": "emulator-5554",
-                    "snapshot_name": "eval_base",
-                    "headless": False,
+                    "snapshot_name": "test_host_snap",
                     "no_audio": False,
                     "no_boot_anim": True,
-                    "gpu_mode": "angle_indirect",
                 },
             )
             self.assertNotIn("disable_animations", fake.events)

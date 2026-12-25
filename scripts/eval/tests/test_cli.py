@@ -375,7 +375,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(r2.returncode, 0, r2.stderr)
 
     def test_recovery_flags_parsing_and_validation(self) -> None:
-        """복구·재시도 CLI 플래그 파싱 및 음수/0 검증을 확인한다."""
+        """복구·재시도 CLI 플래그 파싱 및 음수 검증을 확인한다."""
         parser = build_parser()
         args = parser.parse_args(
             [
@@ -384,42 +384,32 @@ class CliTest(unittest.TestCase):
                 "3",
                 "--avd",
                 "Medium_Phone_API_37.0",
-                "--no-emulator-restart",
-                "--emulator-boot-timeout",
-                "90",
             ]
         )
         self.assertEqual(args.max_retries, 3)
         self.assertEqual(args.avd, "Medium_Phone_API_37.0")
-        self.assertTrue(args.no_emulator_restart)
-        self.assertEqual(args.emulator_boot_timeout, 90.0)
 
         self.assertNotEqual(main(["collect", "--max-retries", "-1"]), 0)
-        self.assertNotEqual(main(["collect", "--emulator-boot-timeout", "0"]), 0)
 
     def test_lightweight_flags_parsing(self) -> None:
         """경량화 관련 CLI 플래그 기본값과 오버라이드 파싱을 검증한다."""
         parser = build_parser()
         default_args = parser.parse_args(["collect"])
-        self.assertFalse(default_args.emulator_window)
-        self.assertFalse(default_args.emulator_audio)
-        self.assertIsNone(default_args.emulator_gpu)
         self.assertFalse(default_args.keep_animations)
 
         override_args = parser.parse_args(
             [
                 "run",
-                "--emulator-window",
-                "--emulator-audio",
-                "--emulator-gpu",
-                "angle_indirect",
                 "--keep-animations",
             ]
         )
-        self.assertTrue(override_args.emulator_window)
-        self.assertTrue(override_args.emulator_audio)
-        self.assertEqual(override_args.emulator_gpu, "angle_indirect")
         self.assertTrue(override_args.keep_animations)
+
+        # 제거된 윈도우/헤드리스 토글 플래그는 허용하지 않아야 한다.
+        with self.assertRaises(SystemExit):
+            parser.parse_args(["run", "--emulator-window"])
+        with self.assertRaises(SystemExit):
+            parser.parse_args(["start-emulator", "--window"])
 
     def test_start_emulator_subcommand_defaults_overrides_and_avd_resolution(self) -> None:
         """`start-emulator` 기본 경량화 실행, 오버라이드, 단일/다중 AVD 자동 선택을 검증한다."""
@@ -440,20 +430,16 @@ class CliTest(unittest.TestCase):
                 serial: str,
                 snapshot_name: str | None = None,
                 *,
-                headless: bool = True,
                 no_audio: bool = True,
                 no_boot_anim: bool = True,
-                gpu_mode: str | None = None,
             ) -> None:
                 self.started.append(
                     {
                         "avd_name": avd_name,
                         "serial": serial,
                         "snapshot_name": snapshot_name,
-                        "headless": headless,
                         "no_audio": no_audio,
                         "no_boot_anim": no_boot_anim,
-                        "gpu_mode": gpu_mode,
                     }
                 )
 
@@ -475,16 +461,14 @@ class CliTest(unittest.TestCase):
             {
                 "avd_name": "test",
                 "serial": "emulator-5554",
-                "snapshot_name": "eval_base",
-                "headless": True,
+                "snapshot_name": "test_host_snap",
                 "no_audio": True,
                 "no_boot_anim": True,
-                "gpu_mode": None,
             },
         )
         self.assertEqual(single.disabled_animations, ["emulator-5554"])
 
-        # --window / --emulator-gpu / --no-wait 오버라이드
+        # --keep-animations 오버라이드
         override = _StubStartAdb(["test"])
         rc2 = main(
             [
@@ -495,11 +479,7 @@ class CliTest(unittest.TestCase):
                 "emulator-5556",
                 "--snapshot",
                 "eval_base_angle",
-                "--window",
-                "--audio",
-                "--emulator-gpu",
-                "angle_indirect",
-                "--no-wait",
+                "--keep-animations",
             ],
             adb_factory=lambda _root: override,
         )
@@ -510,10 +490,8 @@ class CliTest(unittest.TestCase):
                 "avd_name": "test",
                 "serial": "emulator-5556",
                 "snapshot_name": "eval_base_angle",
-                "headless": False,
-                "no_audio": False,
+                "no_audio": True,
                 "no_boot_anim": True,
-                "gpu_mode": "angle_indirect",
             },
         )
         self.assertEqual(override.disabled_animations, [])
@@ -522,9 +500,3 @@ class CliTest(unittest.TestCase):
         multi = _StubStartAdb(["test", "Medium_Phone_API_37.0"])
         self.assertNotEqual(main(["start-emulator"], adb_factory=lambda _root: multi), 0)
         self.assertEqual(multi.started, [])
-
-        # --boot-timeout 검증
-        self.assertNotEqual(
-            main(["start-emulator", "--avd", "test", "--boot-timeout", "0"], adb_factory=lambda _root: single),
-            0,
-        )

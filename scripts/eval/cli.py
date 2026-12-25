@@ -28,9 +28,10 @@ from scripts.eval.models import (
 from scripts.eval.report import write_reports
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_SNAPSHOT = "eval_base"
+_DEFAULT_SNAPSHOT = "test_host_snap"
 _DEFAULT_RESULT_ROOT = "docs/evaluation/result"
 _DEFAULT_SPECS_PATH = "docs/evaluation/scenario_specs.json"
+_DEFAULT_EMULATOR_BOOT_TIMEOUT_SEC = 120.0
 
 
 def _default_adb_factory(repo_root: Path) -> AdbClient:
@@ -163,32 +164,6 @@ def _add_collect_arguments(parser: argparse.ArgumentParser) -> None:
         help="에뮬레이터 재기동 시 사용할 AVD 이름 (미지정 시 실행 중인 에뮬레이터에서 자동 감지).",
     )
     parser.add_argument(
-        "--no-emulator-restart",
-        action="store_true",
-        help="ADB 재연결 실패 시 에뮬레이터 자동 재기동을 비활성화합니다.",
-    )
-    parser.add_argument(
-        "--emulator-boot-timeout",
-        type=float,
-        default=120.0,
-        help="에뮬레이터 재기동 후 부팅 완료 대기 제한 시간(초) (기본값: 120).",
-    )
-    parser.add_argument(
-        "--emulator-window",
-        action="store_true",
-        help="에뮬레이터 재기동 시 기본 헤드리스(-no-window) 대신 GUI 창을 표시합니다.",
-    )
-    parser.add_argument(
-        "--emulator-audio",
-        action="store_true",
-        help="에뮬레이터 재기동 시 기본 무음(-no-audio) 대신 오디오를 활성화합니다.",
-    )
-    parser.add_argument(
-        "--emulator-gpu",
-        default=None,
-        help="에뮬레이터 GPU 모드 (예: angle_indirect, host, auto). 미지정 시 AVD 기본값 사용.",
-    )
-    parser.add_argument(
         "--keep-animations",
         action="store_true",
         help="실행 전 Android 시스템 애니메이션 비활성화(scale=0)를 생략합니다.",
@@ -299,7 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     start_emu_parser = subparsers.add_parser(
         "start-emulator",
-        help="경량화 옵션(-no-window, -no-audio, -no-boot-anim, 애니메이션 off)으로 에뮬레이터를 기동합니다.",
+        help="경량화 옵션(-no-audio, -no-boot-anim, 애니메이션 off)으로 에뮬레이터를 기동합니다.",
     )
     start_emu_parser.add_argument(
         "--avd",
@@ -317,39 +292,9 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"기동 시 복원할 스냅샷 이름 ('none' 지정 시 생략, 기본값: {_DEFAULT_SNAPSHOT}).",
     )
     start_emu_parser.add_argument(
-        "--emulator-gpu",
-        default=None,
-        help="에뮬레이터 GPU 모드 (예: angle_indirect, host, auto). 미지정 시 AVD 기본값 사용.",
-    )
-    start_emu_parser.add_argument(
-        "--window",
-        "--emulator-window",
-        dest="emulator_window",
-        action="store_true",
-        help="기본 헤드리스(-no-window) 대신 GUI 창을 표시합니다.",
-    )
-    start_emu_parser.add_argument(
-        "--audio",
-        "--emulator-audio",
-        dest="emulator_audio",
-        action="store_true",
-        help="기본 무음(-no-audio) 대신 오디오를 활성화합니다.",
-    )
-    start_emu_parser.add_argument(
         "--keep-animations",
         action="store_true",
         help="부팅 후 Android 시스템 애니메이션 비활성화(scale=0)를 생략합니다.",
-    )
-    start_emu_parser.add_argument(
-        "--no-wait",
-        action="store_true",
-        help="에뮬레이터 실행 후 부팅 완료 대기를 생략하고 즉시 반환합니다.",
-    )
-    start_emu_parser.add_argument(
-        "--boot-timeout",
-        type=float,
-        default=120.0,
-        help="부팅 완료 대기 제한 시간(초) (기본값: 120).",
     )
 
     return parser
@@ -365,10 +310,6 @@ def _validate_collect_args(args: argparse.Namespace) -> None:
         raise ValueError(f"--run-timeout은 0보다 커야 합니다: {args.run_timeout}")
     if args.max_retries < 0:
         raise ValueError(f"--max-retries는 0 이상이어야 합니다: {args.max_retries}")
-    if args.emulator_boot_timeout <= 0:
-        raise ValueError(
-            f"--emulator-boot-timeout은 0보다 커야 합니다: {args.emulator_boot_timeout}"
-        )
 
 
 def _select_scenarios(
@@ -401,12 +342,6 @@ def _execute_collect(
         run_timeout_sec=args.run_timeout,
         max_retries=args.max_retries,
         avd_name=args.avd,
-        restart_emulator_on_failure=not args.no_emulator_restart,
-        emulator_boot_timeout_sec=args.emulator_boot_timeout,
-        emulator_headless=not args.emulator_window,
-        emulator_no_audio=not args.emulator_audio,
-        emulator_no_boot_anim=True,
-        emulator_gpu=args.emulator_gpu,
         disable_animations=not args.keep_animations,
     )
     adb = adb_factory(repo_root)
@@ -489,10 +424,7 @@ def _execute_start_emulator(
     *,
     poll_interval_sec: float = 2.0,
 ) -> None:
-    """경량화 기본 옵션으로 에뮬레이터를 기동하고 필요 시 부팅 대기 및 애니메이션 비활성화를 수행한다."""
-    if args.boot_timeout <= 0:
-        raise ValueError(f"--boot-timeout은 0보다 커야 합니다: {args.boot_timeout}")
-
+    """경량화 기본 옵션으로 에뮬레이터를 기동하고 부팅 대기 및 애니메이션 비활성화를 수행한다."""
     avd_name = (args.avd or "").strip()
     if not avd_name:
         avds = adb.list_avds()
@@ -504,44 +436,36 @@ def _execute_start_emulator(
             )
         avd_name = avds[0]
 
-    headless = not args.emulator_window
-    no_audio = not args.emulator_audio
     adb.start_emulator(
         avd_name=avd_name,
         serial=args.serial,
         snapshot_name=args.snapshot,
-        headless=headless,
-        no_audio=no_audio,
+        no_audio=True,
         no_boot_anim=True,
-        gpu_mode=args.emulator_gpu,
     )
 
-    anim_status = "skipped (--no-wait)"
-    if not args.no_wait:
-        deadline = time.monotonic() + args.boot_timeout
-        booted = False
-        while True:
-            if adb.is_device_online(args.serial) and adb.is_boot_completed(args.serial):
-                booted = True
-                break
-            if time.monotonic() >= deadline:
-                break
-            time.sleep(poll_interval_sec)
-        if not booted:
-            raise AdbError(
-                f"에뮬레이터 부팅 대기 시간({args.boot_timeout}s) 초과: {args.serial}"
-            )
-        if args.keep_animations:
-            anim_status = "kept"
-        else:
-            adb.disable_animations(args.serial)
-            anim_status = "disabled"
+    deadline = time.monotonic() + _DEFAULT_EMULATOR_BOOT_TIMEOUT_SEC
+    booted = False
+    while True:
+        if adb.is_device_online(args.serial) and adb.is_boot_completed(args.serial):
+            booted = True
+            break
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(poll_interval_sec)
+    if not booted:
+        raise AdbError(
+            f"에뮬레이터 부팅 대기 시간({_DEFAULT_EMULATOR_BOOT_TIMEOUT_SEC}s) 초과: {args.serial}"
+        )
+    if args.keep_animations:
+        anim_status = "kept"
+    else:
+        adb.disable_animations(args.serial)
+        anim_status = "disabled"
 
-    gpu_label = (args.emulator_gpu or "").strip() or "avd-default"
     snap_label = (args.snapshot or "").strip() or "none"
     print(
         f"[{args.serial}] 에뮬레이터 기동 완료: avd={avd_name}, "
-        f"headless={headless}, no_audio={no_audio}, gpu={gpu_label}, "
         f"snapshot={snap_label}, animations={anim_status}"
     )
 

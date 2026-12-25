@@ -19,7 +19,7 @@ class CollectOptions:
     """평가 수집 루프의 실행 및 타임아웃 옵션."""
 
     serial: str | None = None
-    snapshot: str | None = "eval_base"
+    snapshot: str | None = "test_host_snap"
     repeat: int = 3
     tree_mode: str = "COMPRESSED"
     history_mode: str = "EPHEMERAL"
@@ -34,10 +34,8 @@ class CollectOptions:
     avd_name: str | None = None
     restart_emulator_on_failure: bool = True
     emulator_boot_timeout_sec: float = 120.0
-    emulator_headless: bool = True
     emulator_no_audio: bool = True
     emulator_no_boot_anim: bool = True
-    emulator_gpu: str | None = None
     disable_animations: bool = True
 
 
@@ -136,10 +134,8 @@ def _recover_emulator(
             avd_name=avd_name,
             serial=serial,
             snapshot_name=snapshot_arg,
-            headless=options.emulator_headless,
             no_audio=options.emulator_no_audio,
             no_boot_anim=options.emulator_no_boot_anim,
-            gpu_mode=options.emulator_gpu,
         )
     except AdbError as exc:
         print(f"[복구 3단계] 에뮬레이터 실행 실패: {exc}", file=sys.stderr)

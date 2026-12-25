@@ -375,13 +375,13 @@ class AdbClientTest(unittest.TestCase):
                 "Medium_Phone_API_37.0",
                 "-port",
                 "5556",
-                "-no-window",
                 "-no-audio",
                 "-no-boot-anim",
                 "-snapshot",
                 "eval_base",
             ],
         )
+        self.assertNotIn("-no-window", spawned[0][0])
         self.assertNotIn("-no-snapshot-save", spawned[0][0])
         self.assertEqual(spawned[0][1]["stdout"], subprocess.DEVNULL)
         self.assertEqual(spawned[0][1]["stderr"], subprocess.DEVNULL)
@@ -399,7 +399,7 @@ class AdbClientTest(unittest.TestCase):
         with self.assertRaises(AdbError):
             client.start_emulator("avd", "emulator-invalid")
 
-    def test_start_emulator_respects_lightweight_overrides_and_gpu_mode(self) -> None:
+    def test_start_emulator_respects_lightweight_overrides(self) -> None:
         spawned: list[list[str]] = []
 
         client = AdbClient(
@@ -411,10 +411,8 @@ class AdbClientTest(unittest.TestCase):
             "test",
             "emulator-5554",
             snapshot_name="eval_base_angle",
-            headless=False,
             no_audio=False,
             no_boot_anim=False,
-            gpu_mode="angle_indirect",
         )
         self.assertEqual(
             spawned[0],
@@ -424,8 +422,6 @@ class AdbClientTest(unittest.TestCase):
                 "test",
                 "-port",
                 "5554",
-                "-gpu",
-                "angle_indirect",
                 "-snapshot",
                 "eval_base_angle",
             ],
