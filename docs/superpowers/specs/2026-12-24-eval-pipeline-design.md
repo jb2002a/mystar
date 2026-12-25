@@ -162,15 +162,21 @@ Python 3 표준 라이브러리만 사용해 외부 `pip` 의존성 없이 실�
 - `collect`: 기기에서 시나리오를 실행하고 로컬 JSON을 `docs/evaluation/result/<attempt_name>/scenario_<N>/<N>-<attempt>.json`으로 수집.
 - `evaluate`: 이미 수집된 `docs/evaluation/result/<attempt_name>` 디렉터리를 읽어 LLM Judge 채점 및 `eval_report.json` / `eval_report.md` 생성.
 - `status` / `stop`: 연결된 기기의 `EVAL_STATUS` 조회 및 실행 중단.
+- `start-emulator`: 경량화 기본 옵션(`-no-window`, `-no-audio`, `-no-boot-anim`, AVD 기본 GPU, 애니메이션 off)으로 에뮬레이터를 기동하고 부팅 완료까지 대기 (`--avd`, `--serial`, `--snapshot`, `--window`/`--emulator-window`, `--keep-animations`).
 
-주요 공통 옵션:
+주요 공통 옵션 (`run` / `collect`):
 - `--serial <serial>`: 대상 에뮬레이터 ADB 시리얼 (예: `emulator-5554`; 미지정 시 연결된 `emulator-*`가 1대뿐이면 자동 선택, 실기기 시리얼은 거부)
-- `--snapshot <name>`: 에뮬레이터 스냅샷 이름 (기본값 `eval_base`, 매 `(task_index, attempt)` 실행 전 필수 복원)
+- `--snapshot <name>`: 에뮬레이터 스냅샷 이름 (기본값 `test_host_snap`, `'none'` 지정 시 생략, 매 `(task_index, attempt)` 실행 전 복원)
 - `--tasks <spec>`: `all` 또는 쉼표/범위 목록(예: `1,3,5` 또는 `1-5`)
-- `--repeat <n>`: 시나리오당 반복 횟수 (기본 `1`)
+- `--repeat <n>`: 시나리오당 반복 횟수 (기본 `3`)
 - `--attempt-name <name>`: 결과 폴더명 (미지정 시 `attempt_XX` 자동 채번)
+- `--result-root <path>`: 평가 결과 루트 디렉터리 (기본 `docs/evaluation/result`)
 - `--tree-mode <compressed|raw>`, `--history-mode <ephemeral|accumulated>`, `--max-rounds <int>`
 - `--run-timeout <sec>`: 단일 런 폴링 타임아웃 (기본 `180`초; 초과 시 `EVAL_STOP` 전송 후 부분 결과 확인)
+- `--max-retries <int>`: 인프라/ADB 오류 시 런당 최대 재시도 횟수 (기본 `2`, 3단계 복구로 에뮬레이터 자동 재기동 포함)
+- `--avd <name>`: 에뮬레이터 재기동 시 사용할 AVD 이름 (미지정 시 자동 감지)
+- `--emulator-window`: 에뮬레이터 재기동 시 기본 헤드리스(`-no-window`) 대신 GUI 창 표시
+- `--keep-animations`: 실행 전 Android 시스템 애니메이션 비활성화(`scale=0`) 생략
 - `--specs <path>`: 시나리오 명세 경로 (기본 `docs/evaluation/scenario_specs.json`)
 - `--pass-k <int>`: `pass^k`의 `k` 값 (기본 `3`)
 - `--judge-model`, `--judge-base-url`, `--judge-api-key`: LLM Judge 설정 (미지정 시 환경변수 `EVAL_JUDGE_*` → `LLM_*` → `local.properties`의 `LLM_*` 순으로 fallback)
