@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +57,19 @@ def _format_run_notes(run: dict[str, Any]) -> str:
     if not parts:
         return "-"
     return _escape_md_cell("; ".join(parts))
+
+
+def _previous_attempt_heading(attempt_name: Any) -> str:
+    """이전 Attempt 개선 반영 결과 섹션 제목을 생성한다."""
+    text = _escape_md_cell(attempt_name)
+    match = re.fullmatch(r"(.+?)(\d+)", text)
+    if match:
+        prefix, num_str = match.groups()
+        num = int(num_str)
+        if num > 1:
+            prev_name = f"{prefix}{num - 1:0{len(num_str)}d}"
+            return f"## 4. 이전 Attempt({prev_name}) 개선 반영 결과"
+    return "## 4. 이전 Attempt 개선 반영 결과"
 
 
 def render_markdown_report(report: dict[str, Any]) -> str:
@@ -224,6 +238,21 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             )
             + " |"
         )
+
+    lines.extend(
+        [
+            "",
+            _previous_attempt_heading(attempt_name),
+            "",
+            "## 5. 다음 Attempt 개선사항",
+            "",
+            "### 외부적 환경요소",
+            "",
+            "### 개선 시도 사항",
+            "",
+            "### 성공 조건",
+        ]
+    )
 
     return "\n".join(lines) + "\n"
 

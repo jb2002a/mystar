@@ -240,6 +240,18 @@ class MetricsAndReportTest(unittest.TestCase):
             self.assertIn("pass@1", md)
             self.assertIn("grounded_pass", md.lower())
             self.assertNotIn("safety", md.lower())
+            self.assertIn("## 4. 이전 Attempt(attempt_03) 개선 반영 결과", md)
+            self.assertIn("## 5. 다음 Attempt 개선사항", md)
+            self.assertIn("### 외부적 환경요소", md)
+            self.assertIn("### 개선 시도 사항", md)
+            self.assertIn("### 성공 조건", md)
+
+    def test_markdown_section_4_heading_without_previous_attempt(self) -> None:
+        evals = [_ev(1, 1, success=True, grounded=True)]
+        report = aggregate_report("attempt_01", "gpt-4.1", 3, self._specs()[:1], evals)
+        md = render_markdown_report(report)
+        self.assertIn("## 4. 이전 Attempt 개선 반영 결과", md)
+        self.assertNotIn("attempt_00", md)
 
 
 if __name__ == "__main__":
