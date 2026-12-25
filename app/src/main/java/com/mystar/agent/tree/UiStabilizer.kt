@@ -25,8 +25,31 @@ class UiStabilizer(
     private val pollIntervalMs: Long = DEFAULT_POLL_INTERVAL_MS,
     private val matchCount: Int = DEFAULT_MATCH_COUNT,
     private val hardTimeoutMs: Long = DEFAULT_HARD_TIMEOUT_MS,
+    private val packageTimeoutMs: Long = DEFAULT_PACKAGE_TIMEOUT_MS,
     private val clockMs: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
+    /**
+     * 앱 실행 직후 활성 윈도우 패키지가 targetPackage로 전환될 때까지 폴링 대기한다.
+     * 전환되면 QUIET, packageTimeoutMs에 도달하면 HARD_TIMEOUT을 반환한다.
+     */
+    suspend fun waitForPackage(
+        targetPackage: String,
+        capturePackageName: () -> String?,
+    ): StabilizeOutcome {
+        val startedAt = clockMs()
+
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            if (capturePackageName() == targetPackage) return StabilizeOutcome.QUIET
+
+            val elapsed = clockMs() - startedAt
+            if (elapsed >= packageTimeoutMs) return StabilizeOutcome.HARD_TIMEOUT
+
+            val waitMs = minOf(pollIntervalMs, packageTimeoutMs - elapsed).coerceAtLeast(1L)
+            delay(waitMs)
+        }
+    }
+
     suspend fun waitForStable(captureSnapshot: () -> SettleSnapshot?): StabilizeOutcome {
         val startedAt = clockMs()
         var prevFingerprint: String? = null
@@ -60,5 +83,6 @@ class UiStabilizer(
         const val DEFAULT_POLL_INTERVAL_MS = 200L
         const val DEFAULT_MATCH_COUNT = 4
         const val DEFAULT_HARD_TIMEOUT_MS = 15_000L
+        const val DEFAULT_PACKAGE_TIMEOUT_MS = 10_000L
     }
 }

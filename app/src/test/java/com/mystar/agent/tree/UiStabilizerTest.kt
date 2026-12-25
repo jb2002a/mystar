@@ -201,4 +201,84 @@ class UiStabilizerTest {
 
         provider.waitForStable()
     }
+
+    @Test(expected = AccessibilityDisconnectedException::class)
+    fun providerWaitForPackage_whenDisconnected_throws() = runTest {
+        val connection = AccessibilityConnection<AgentAccessibilityService>()
+        val provider = AccessibilityScreenTreeProvider(connection)
+
+        provider.waitForPackage("com.sampleapp")
+    }
+
+    @Test
+    fun waitForPackage_alreadyActive_returnsQuietImmediately() = runTest {
+        val stabilizer = UiStabilizer(
+            pollIntervalMs = 200L,
+            packageTimeoutMs = 5_000L,
+            clockMs = { testScheduler.currentTime },
+        )
+
+        val result = stabilizer.waitForPackage("com.sampleapp") { "com.sampleapp" }
+
+        assertEquals(StabilizeOutcome.QUIET, result)
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun waitForPackage_pollsUntilTargetPackageBecomesActive() = runTest {
+        var polls = 0
+        val stabilizer = UiStabilizer(
+            pollIntervalMs = 200L,
+            packageTimeoutMs = 5_000L,
+            clockMs = { testScheduler.currentTime },
+        )
+
+        val result = stabilizer.waitForPackage("com.sampleapp") {
+            polls++
+            when (polls) {
+                1, 2 -> "com.google.android.apps.nexuslauncher"
+                3 -> null
+                else -> "com.sampleapp"
+            }
+        }
+
+        assertEquals(StabilizeOutcome.QUIET, result)
+        assertEquals(4, polls)
+        assertEquals(600L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun waitForPackage_neverMatches_returnsHardTimeout() = runTest {
+        val stabilizer = UiStabilizer(
+            pollIntervalMs = 200L,
+            packageTimeoutMs = 1_000L,
+            clockMs = { testScheduler.currentTime },
+        )
+
+        val result = stabilizer.waitForPackage("com.sampleapp") {
+            "com.google.android.apps.nexuslauncher"
+        }
+
+        assertEquals(StabilizeOutcome.HARD_TIMEOUT, result)
+        assertEquals(1_000L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun waitForPackage_whenCancelled_propagatesCancellation() = runTest {
+        val stabilizer = UiStabilizer(
+            pollIntervalMs = 200L,
+            packageTimeoutMs = 10_000L,
+            clockMs = { testScheduler.currentTime },
+        )
+
+        val job = launch {
+            stabilizer.waitForPackage("com.sampleapp") { "com.google.android.apps.nexuslauncher" }
+        }
+        advanceTimeBy(300L)
+        runCurrent()
+        job.cancel()
+        job.join()
+
+        assertTrue(job.isCancelled)
+    }
 }

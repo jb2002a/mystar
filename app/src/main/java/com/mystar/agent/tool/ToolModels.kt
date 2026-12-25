@@ -19,7 +19,10 @@ data class ToolDefinition(
 
 sealed interface ToolResult {
     val output: String
-    data class Success(override val output: String) : ToolResult
+    data class Success(
+        override val output: String,
+        val expectedPackage: String? = null,
+    ) : ToolResult
     data class Failed(override val output: String) : ToolResult
     data class Stop(override val output: String, val reason: StopReason) : ToolResult
 }

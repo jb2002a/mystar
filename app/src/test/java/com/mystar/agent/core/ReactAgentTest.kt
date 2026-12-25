@@ -46,6 +46,7 @@ class ReactAgentTest {
         private val onCapture: ((TreeMode) -> ScreenSnapshot?)? = null,
     ) : ScreenTreeProvider {
         val capturedModes = mutableListOf<TreeMode>()
+        val waitEvents = mutableListOf<String>()
         var waitForStableCount = 0
 
         override fun capture(mode: TreeMode): ScreenSnapshot {
@@ -55,7 +56,12 @@ class ReactAgentTest {
             return snapshots[index].copy(mode = mode)
         }
 
+        override suspend fun waitForPackage(packageName: String) {
+            waitEvents.add("waitForPackage:$packageName")
+        }
+
         override suspend fun waitForStable() {
+            waitEvents.add("waitForStable")
             waitForStableCount++
         }
     }
@@ -332,6 +338,45 @@ class ReactAgentTest {
         assertEquals(RunStatus.FINISH, result.status)
         assertEquals(0, tree.waitForStableCount)
         assertEquals(2, tree.capturedModes.size)
+    }
+
+    @Test
+    fun openAppSuccess_waitsForTargetPackageBeforeWaitForStable() = runTest {
+        val tree = FakeScreenTreeProvider(
+            listOf(defaultSnapshot("launcher"), defaultSnapshot("baemin"), defaultSnapshot("done")),
+        )
+        val llm = FakeLlmClient { index, _ ->
+            when (index) {
+                0 -> toolResponse("c1", "open_app", """{"package":"com.sampleapp","reason":"앱 실행"}""")
+                1 -> toolResponse("c2", "tap_node", """{"node_id":"n1","reason":"탭"}""")
+                else -> toolResponse("c3", "finish", """{"summary":"완료","reason":"done"}""")
+            }
+        }
+        val tool = FakeToolRunner { name, _, _ ->
+            when (name) {
+                "open_app" -> ToolResult.Success("앱 실행: com.sampleapp", expectedPackage = "com.sampleapp")
+                "tap_node" -> ToolResult.Success("tap OK")
+                else -> ToolResult.Stop("완료", StopReason.Finished("완료"))
+            }
+        }
+        val agent = ReactAgent(
+            llmClient = llm,
+            screenTreeProvider = tree,
+            toolRunner = tool,
+            appCatalog = FakeAppCatalog(),
+            isAccessibilityConnected = { true },
+        )
+
+        val result = agent.run("배민 실행")
+        assertEquals(RunStatus.FINISH, result.status)
+        assertEquals(
+            listOf(
+                "waitForPackage:com.sampleapp",
+                "waitForStable",
+                "waitForStable",
+            ),
+            tree.waitEvents,
+        )
     }
 
     @Test

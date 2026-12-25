@@ -50,5 +50,6 @@ data class ScreenSnapshot(
 interface ScreenTreeProvider {
     /** 접근성 서비스 끊김 시 예외 throw, 루트 노드가 비어 있으면 빈 ScreenSnapshot 반환. */
     fun capture(mode: TreeMode): ScreenSnapshot
+    suspend fun waitForPackage(packageName: String) {}
     suspend fun waitForStable()
 }

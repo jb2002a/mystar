@@ -35,6 +35,13 @@ class AccessibilityScreenTreeProvider(
         )
     }
 
+    override suspend fun waitForPackage(packageName: String) {
+        connection.requireService()
+        stabilizer.waitForPackage(packageName) {
+            connection.requireService().activePackageName()
+        }
+    }
+
     override suspend fun waitForStable() {
         connection.requireService()
         stabilizer.waitForStable { captureSettleSnapshot() }

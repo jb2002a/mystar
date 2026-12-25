@@ -123,8 +123,12 @@ class ReactAgent(
                             return@withContext
                         }
                         is ToolResult.Success, is ToolResult.Failed -> {
-                            // 성공 시에만 안정화 대기 (ask_user 포함). 실패 시에도 실제 화면이 달라졌을 수 있으므로 최신 스냅샷 재캡처
+                            // 성공 시에만 안정화 대기 (ask_user 포함). open_app은 타깃 패키지 전환 후 안정화 대기.
+                            // 실패 시에도 실제 화면이 달라졌을 수 있으므로 최신 스냅샷 재캡처
                             if (toolResult is ToolResult.Success) {
+                                toolResult.expectedPackage?.let {
+                                    screenTreeProvider.waitForPackage(it)
+                                }
                                 screenTreeProvider.waitForStable()
                             }
                             currentSnapshot = screenTreeProvider.capture(config.treeMode)

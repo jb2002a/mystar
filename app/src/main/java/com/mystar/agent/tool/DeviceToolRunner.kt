@@ -53,7 +53,7 @@ class DeviceToolRunner(
             ?: return ToolResult.Failed("package 인자 필요")
         val service = connection.requireService()
         return if (service.launchApp(packageName)) {
-            ToolResult.Success("앱 실행: $packageName")
+            ToolResult.Success("앱 실행: $packageName", expectedPackage = packageName)
         } else {
             ToolResult.Failed("앱 실행 실패: $packageName")
         }
