@@ -1,0 +1,219 @@
+{
+  "run_id": "89d4b766-0ebd-44b7-a4c9-d195136dc362",
+  "task_index": 9,
+  "attempt": 1,
+  "goal": "가까운 동사무소 전화번호 찾아줘.",
+  "started_at": "2026-12-25T01:44:07.299Z",
+  "finished_at": "2026-12-25T01:44:45.406Z",
+  "duration_ms": 38107,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "FINISH",
+  "summary": "가까운 동사무소로 검색된 구래동행정복지센터의 전화번호를 확인하지 못했습니다.",
+  "error_message": null,
+  "final_package": null,
+  "final_screen": "",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"주소록\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1700,
+        "tool_call_id": "call_origFCRMwYgWilT8Hd9UALJt",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"가까운 동사무소의 전화번호를 찾기 위해 네이버지도를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1574,
+          "completion_tokens": 47,
+          "total_tokens": 1621
+        }
+      },
+      "tool": {
+        "duration_ms": 127,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"가까운 동사무소의 전화번호를 찾기 위해 네이버지도를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.nhn.android.nmap"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 39,
+        "text": "[n1] \"현재 지도 주변\"\n[n2]  tap\n  [n3] \"전국 트렌드\"\n[n4]  tap\n  [n5]  scroll\n[n6] \"발견 탭\"\n[n7] \"예약 탭\" tap\n[n8] \"이동\" tap\n[n9] \"저장 탭\" tap\n[n10] \"마이\" tap\n[n11] \"포인트 받기 어렵지 않아요\"\n[n12]  tap\n[n13]  tap\n  [n14] \"네이버지도 검색\"\n[n15]  tap\n  [n16] \"QR 주문\"\n[n17]  tap\n  [n18] \"AI 에이전트로 검색\"\n[n19]  tap\n  [n20] \"길찾기\"\n[n21]  scroll\n  [n22]  tap\n    [n23] \"페이포인트 응모\"\n    [n24] \"페이포인트 응모\"\n  [n25]  tap\n    [n26] \"크리스마스\"\n    [n27] \"크리스마스\"\n  [n28]  tap\n    [n29] \"예약 기획전\"\n    [n30] \"예약 기획전\"\n[n31] \"지도\"\n  [n32]  tap\n    [n33] \"지도 레이어\"\n  [n34]  tap\n    [n35] \"저장 장소\"\n  [n36]  tap\n    [n37] \"거리뷰 레이어 켜기\"\n  [n38]  tap\n    [n39] \"내 위치\"\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1703,
+        "tool_call_id": "call_mfG8FikXJYWHjeB4qlwREqzn",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n14\",\"reason\":\"동사무소를 검색할 수 있는 네이버지도 검색창을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1503,
+          "completion_tokens": 41,
+          "total_tokens": 1544
+        }
+      },
+      "tool": {
+        "duration_ms": 108,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n14\",\"reason\":\"동사무소를 검색할 수 있는 네이버지도 검색창을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n14 \"네이버지도 검색\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 52,
+        "text": "[n1]  tap\n[n2]  tap edit\n  [n3] \"장소, 버스, 지하철, 주소 검색\"\n[n4]  tap\n  [n5] \"AI 에이전트로 검색\"\n[n6]  tap\n  [n7] \"집\"\n[n8]  tap\n  [n9] \"회사\"\n[n10]  tap\n[n11]  tap\n  [n12] \"저장\"\n[n13]  tap\n  [n14] \"애드 초이스 아이콘\"\n[n15] \"유니클로 광고입니다\" tap\n  [n16] \"광고 이미지\"\n[n17] \"예약 추천 카테고리\"\n[n18]  scroll\n  [n19]  tap\n    [n20] \"혜택모음\"\n    [n21] \"혜택모음\"\n  [n22]  tap\n    [n23] \"음식점\"\n    [n24] \"음식점\"\n  [n25]  tap\n    [n26] \"헤어샵\"\n    [n27] \"헤어샵\"\n  [n28]  tap\n    [n29] \"병원\"\n    [n30] \"병원\"\n  [n31]  tap\n    [n32] \"원데이클래스\"\n    [n33] \"원데이클래스\"\n  [n34]  tap\n    [n35] \"사진스튜디오\"\n    [n36] \"사진스튜디오\"\n[n37]  tap\n  [n38] \"최근검색\"\n[n39]  tap\n  [n40] \"예약\"\n[n41]  tap\n  [n42] \"장소\"\n[n43]  tap\n  [n44] \"버스\"\n[n45]  tap\n  [n46] \"경로\"\n[n47]  tap\n  [n48] \"취소\"\n[n49]  tap\n  [n50] \"QR 주문 버튼\"\n[n51]  tap\n  [n52] \"음성 검색 버튼\"\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1386,
+        "tool_call_id": "call_dgp9Kup0MEZdRc9eMiWqVQGS",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n3\",\"text\":\"가까운 동사무소\",\"reason\":\"네이버지도에서 가까운 동사무소를 검색합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1668,
+          "completion_tokens": 46,
+          "total_tokens": 1714
+        }
+      },
+      "tool": {
+        "duration_ms": 419,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n3\",\"text\":\"가까운 동사무소\",\"reason\":\"네이버지도에서 가까운 동사무소를 검색합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n3) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 12,
+        "text": "[n1]  tap\n[n2] \"가까운 동사무소\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"가까운동사무소\"\n  [n6]  tap\n[n7]  tap\n  [n8] \"취소\"\n[n9]  tap\n  [n10] \"QR 주문 버튼\"\n[n11]  tap\n  [n12] \"음성 검색 버튼\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 5911,
+        "tool_call_id": "call_qAInz8kS007Dd6cf9y5Hk4OJ",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n5\",\"reason\":\"입력한 동사무소 검색어를 실행합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1376,
+          "completion_tokens": 35,
+          "total_tokens": 1411
+        }
+      },
+      "tool": {
+        "duration_ms": 105,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n5\",\"reason\":\"입력한 동사무소 검색어를 실행합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n5 \"가까운동사무소\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 18,
+        "text": "[n1]  tap\n  [n2] \"뒤로\"\n[n3]  tap\n  [n4] \"가까운동사무소\"\n[n5]  tap\n  [n6] \"AI 에이전트로 검색\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"로딩중\"\n[n10] \"지도\"\n  [n11]  tap\n    [n12] \"지도 레이어\"\n  [n13]  tap\n    [n14] \"저장 장소\"\n  [n15]  tap\n    [n16] \"거리뷰 레이어 켜기\"\n  [n17]  tap\n    [n18] \"내 위치\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1560,
+        "tool_call_id": "call_ugKGBUyS0yDrPZTZ6KCOdQbM",
+        "tool_name": "scroll",
+        "arguments_json": "{\"direction\":\"down\",\"node_id\":\"n10\",\"reason\":\"검색 결과가 로딩 중이므로 지도 화면을 내려 결과 목록을 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1492,
+          "completion_tokens": 43,
+          "total_tokens": 1535
+        }
+      },
+      "tool": {
+        "duration_ms": 257,
+        "tool_name": "scroll",
+        "arguments_json": "{\"direction\":\"down\",\"node_id\":\"n10\",\"reason\":\"검색 결과가 로딩 중이므로 지도 화면을 내려 결과 목록을 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "scroll(n10, down) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 51,
+        "text": "[n1]  tap\n  [n2] \"뒤로\"\n[n3]  tap\n  [n4] \"가까운동사무소\"\n[n5]  tap\n  [n6] \"AI 에이전트로 검색\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"지도보기\" tap\n[n10]  scroll\n  [n11] \"양촌읍주민자치회행정복지센터\" tap\n  [n12] \"현재 위치에서\"\n  [n13] \"8898km\"\n  [n14] \"경기 김포시 양촌읍 상세주소 열기\" tap\n  [n15] \"전화\" tap\n  [n16] \"길찾기\" tap\n  [n17] \"탄현면행정복지센터행정복지센터\" tap\n  [n18] \"현재 위치에서\"\n  [n19] \"8881km\"\n  [n20] \"경기 파주시 탄현면 상세주소 열기\" tap\n  [n21] \"전화\" tap\n  [n22] \"길찾기\" tap\n  [n23] \"구래동행정복지센터행정복지센터\" tap\n  [n24] \"운영 중18:00에 운영 종료\" tap\n  [n25] \"현재 위치에서\"\n  [n26] \"8899km\"\n  [n27] \"경기 김포시 구래동 상세주소 열기\" tap\n  [n28] \"전화\" tap\n  [n29] \"길찾기\" tap\n  [n30] \"영종동 행정복지센터\" tap\n  [n31] \"영종동 행정복지센터행정복지센터\" tap\n  [n32] \"운영 중18:00에 운영 종료\" tap\n  [n33] \"현재 위치에서\"\n  [n34] \"8916km\"\n  [n35] \"인천 영종구 운남동 상세주소 열기\" tap\n  [n36] \"전화\" tap\n  [n37] \"길찾기\" tap\n  [n38] \"마산동행정복지센터행정복지센터\" tap\n  [n39] \"운영 중18:00에 운영 종료\" tap\n  [n40] \"현재 위치에서\"\n  [n41] \"8898km\"\n  [n42] \"경기 김포시 마산동 상세주소 열기\" tap\n  [n43] \"전화\" tap\n  [n44] \"길찾기\" tap\n  [n45] \"N마이플레저, 겨울은 길고 놀 곳은 더 많으니까\" tap\n[n46]  scroll\n[n47] \"지도\"\n  [n48]  tap\n    [n49] \"더보기\"\n  [n50]  tap\n    [n51] \"내 위치\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1771,
+        "tool_call_id": "call_pJDTKtROGURtDOleCLze3dqz",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n28\",\"reason\":\"검색 결과에서 가까운 동사무소로 표시된 구래동행정복지센터의 전화번호를 확인하기 위해 전화 항목을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2049,
+          "completion_tokens": 57,
+          "total_tokens": 2106
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n28\",\"reason\":\"검색 결과에서 가까운 동사무소로 표시된 구래동행정복지센터의 전화번호를 확인하기 위해 전화 항목을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n28 \"전화\") OK"
+      },
+      "screen_after": {
+        "package_name": null,
+        "mode": "COMPRESSED",
+        "node_count": 0,
+        "text": ""
+      }
+    },
+    {
+      "round": 7,
+      "llm": {
+        "duration_ms": 2090,
+        "tool_call_id": "call_xjMMw9eediFAntRDgqN7pIKf",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 검색된 구래동행정복지센터의 전화번호를 확인하지 못했습니다.\",\"reason\":\"전화 항목을 선택했지만 현재 화면 트리가 없어 번호를 확인할 수 없습니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1476,
+          "completion_tokens": 63,
+          "total_tokens": 1539
+        }
+      },
+      "tool": {
+        "duration_ms": 1,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 검색된 구래동행정복지센터의 전화번호를 확인하지 못했습니다.\",\"reason\":\"전화 항목을 선택했지만 현재 화면 트리가 없어 번호를 확인할 수 없습니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 가까운 동사무소로 검색된 구래동행정복지센터의 전화번호를 확인하지 못했습니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}

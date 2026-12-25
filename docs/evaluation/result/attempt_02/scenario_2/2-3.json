@@ -1,0 +1,275 @@
+{
+  "run_id": "410e3784-c60f-4052-8d80-e5068142ca0b",
+  "task_index": 2,
+  "attempt": 3,
+  "goal": "익산역에서 원광대학교병원까지 버스타고가는법 알려줘.",
+  "started_at": "2026-12-25T01:29:39.251Z",
+  "finished_at": "2026-12-25T01:30:17.520Z",
+  "duration_ms": 38269,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "FINISH",
+  "summary": "익산역에서 원광대학교병원까지 버스로 약 19분 걸립니다. 익산역동부 정류장까지 도보 2분 이동 후 39번 버스를 타고 3정거장(약 13분) 이동해 원광대학교병원에서 하차한 뒤 도보 3분 이동하면 됩니다. 네이버지도 기준 오전 10:43 도착 예정입니다.",
+  "error_message": null,
+  "final_package": "com.nhn.android.nmap",
+  "final_screen": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"익산역 (고속철도)\"\n[n5]  tap\n  [n6] \"원광대학교병원\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9]  tap\n  [n10] \"더보기\"\n[n11] \"추천출입구\"\n[n12]  tap\n  [n13] \"출입구 변경\"\n[n14] \"대중교통 19분\"\n[n15] \"자동차\" tap\n[n16] \"도보\" tap\n[n17] \"자전거\" tap\n[n18]  tap\n  [n19]  tap\n    [n20] \"전체\"\n  [n21]  tap\n    [n22] \"버스 13\"\n  [n23]  tap\n    [n24] \"지하철 0\"\n  [n25]  tap\n    [n26] \"버스+지하철 0\"\n  [n27]  tap\n    [n28] \"오늘 10:30 출발\"\n  [n29]  tap\n    [n30] \"최적 경로순, 계단 포함\"\n  [n31]  scroll\n    [n32]  tap\n      [n33] \"광고 이미지\"\n    [n34]  tap\n      [n35] \"최적\"\n      [n36] \"19분\"\n      [n37] \"오전 10:40 - 오전 10:59\"\n      [n38]  tap\n        [n39] \"의견 남기기\"\n      [n40] \"경로 고정\" tap\n      [n41] \"도보 2분 이동, 39 버스 13분 이동, 도보 3분 이동\"\n        [n42] \"2분\"\n        [n43] \"13분\"\n        [n44] \"3분\"\n      [n45] \"일반\"\n      [n46] \"익산역동부\"\n      [n47] \"39\"\n      [n48] \"34\"\n      [n49] \"36\"\n      [n50] \"41\"\n      [n51] \"포함 16대\"\n      [n52] \"36\"\n      [n53] \"1분\"\n      [n54] \"3정류장\"\n      [n55] \"39\"\n      [n56] \"시간표\"\n      [n57] \"10:43 도착 예정\"\n      [n58]  tap\n        [n59] \"도착정보\"\n      [n60] \"하차\"\n      [n61] \"원광대학교병원\"\n      [n62]  tap\n        [n63] \"바로 안내시작\"\n    [n64]  tap\n      [n65] \"최소시간 · 최소환승\"\n      [n66] \"18분\"\n      [n67] \"오전 10:41 - 오전 10:59\"\n      [n68] \"경로 고정\" tap\n      [n69] \"도보 3분 이동, 101 버스 10분 이동, 도보 4분 이동\"\n        [n70] \"3분\"\n        [n71] \"10분\"\n        [n72] \"4분\"\n      [n73] \"일반\"\n      [n74] \"중앙시장입구\"\n      [n75]  tap\n        [n76] \"도착정보\"\n  [n77]  tap\n    [n78] \"새로고침\"\n    [n79] \"14\"\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"주소록\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1840,
+        "tool_call_id": "call_ESJ9d9IrVWhigbPvbZZl9HiN",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"익산역에서 원광대학교병원까지의 버스 경로를 확인하기 위해 네이버지도를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1581,
+          "completion_tokens": 52,
+          "total_tokens": 1633
+        }
+      },
+      "tool": {
+        "duration_ms": 33,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"익산역에서 원광대학교병원까지의 버스 경로를 확인하기 위해 네이버지도를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.nhn.android.nmap"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 39,
+        "text": "[n1] \"현재 지도 주변\"\n[n2]  tap\n  [n3] \"전국 트렌드\"\n[n4]  tap\n  [n5]  scroll\n[n6] \"발견 탭\"\n[n7] \"예약 탭\" tap\n[n8] \"이동\" tap\n[n9] \"저장 탭\" tap\n[n10] \"마이\" tap\n[n11] \"포인트 받기 어렵지 않아요\"\n[n12]  tap\n[n13]  tap\n  [n14] \"네이버지도 검색\"\n[n15]  tap\n  [n16] \"QR 주문\"\n[n17]  tap\n  [n18] \"AI 에이전트로 검색\"\n[n19]  tap\n  [n20] \"길찾기\"\n[n21]  scroll\n  [n22]  tap\n    [n23] \"페이포인트 응모\"\n    [n24] \"페이포인트 응모\"\n  [n25]  tap\n    [n26] \"크리스마스\"\n    [n27] \"크리스마스\"\n  [n28]  tap\n    [n29] \"예약 기획전\"\n    [n30] \"예약 기획전\"\n[n31] \"지도\"\n  [n32]  tap\n    [n33] \"지도 레이어\"\n  [n34]  tap\n    [n35] \"저장 장소\"\n  [n36]  tap\n    [n37] \"거리뷰 레이어 켜기\"\n  [n38]  tap\n    [n39] \"내 위치\"\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1503,
+        "tool_call_id": "call_ry3OO8Np7LKcd1wDjUny4IfR",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n20\",\"reason\":\"대중교통 경로를 찾기 위해 네이버지도의 길찾기를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1515,
+          "completion_tokens": 43,
+          "total_tokens": 1558
+        }
+      },
+      "tool": {
+        "duration_ms": 118,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n20\",\"reason\":\"대중교통 경로를 찾기 위해 네이버지도의 길찾기를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n20 \"길찾기\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 29,
+        "text": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"내위치: 내위치\"\n[n5]  tap\n  [n6] \"도착지 입력\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"대중교통\"\n[n10] \"자동차\" tap\n[n11] \"도보\" tap\n[n12] \"자전거\" tap\n[n13]  tap\n  [n14] \"집\"\n[n15]  tap\n  [n16] \"회사\"\n[n17]  tap\n  [n18] \"더보기\"\n[n19]  tap\n  [n20] \"저장\"\n[n21]  tap\n  [n22] \"애드 초이스 아이콘\"\n[n23] \"[광고]레고 크리스마스 기획전 최대 40% 할인 진행중!\" tap\n  [n24] \"광고 이미지\"\n[n25] \"서비스 지역으로 이동하여 사용할까요?\"\n[n26] \"현재 위치에서는 지도만 확인할 수 있습니다.\"\n[n27]  tap\n  [n28] \"한국 지역으로 지도 이동하기\"\n[n29]  tap\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1324,
+        "tool_call_id": "call_FJhTxHpodUZonjZlNmYya5MQ",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"출발지를 입력하기 위해 현재 위치 입력란을 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1497,
+          "completion_tokens": 36,
+          "total_tokens": 1533
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"출발지를 입력하기 위해 현재 위치 입력란을 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n4 \"내위치: 내위치\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 18,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2] \"내위치\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  tap\n  [n9] \"집\"\n[n10]  tap\n  [n11] \"회사\"\n[n12]  tap\n  [n13] \"더보기\"\n[n14]  tap\n  [n15] \"저장\"\n[n16] \"최근 검색\"\n[n17] \"편집\" tap\n[n18] \"최근 검색한 기록이 없습니다.\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 1221,
+        "tool_call_id": "call_8Cat6ARpsEk7Qxx8YQnVtd0E",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"익산역\",\"reason\":\"출발지 입력란에 사용자가 지정한 출발지인 익산역을 입력합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1429,
+          "completion_tokens": 49,
+          "total_tokens": 1478
+        }
+      },
+      "tool": {
+        "duration_ms": 425,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"익산역\",\"reason\":\"출발지 입력란에 사용자가 지정한 출발지인 익산역을 입력합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n2) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 31,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2] \"익산역\" tap edit\n[n3]  tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  scroll\n  [n9]  tap\n    [n10] \"익산역 맛집\"\n    [n11]  tap\n  [n12]  tap\n    [n13] \"익산 역\"\n    [n14]  tap\n  [n15]  tap\n    [n16] \"익산역 카페\"\n    [n17]  tap\n  [n18]  tap\n    [n19] \"익산역 (고속철도)\"\n    [n20] \"전북 익산시 익산대로 153\"\n    [n21] \"9008km·KTX정차역\"\n  [n22]  tap\n    [n23] \"익산역입구\"\n    [n24] \"전북 익산시 중앙동1가\"\n    [n25] \"9008km·방면정보\"\n  [n26]  tap\n    [n27] \"익산역 서측주차장\"\n    [n28] \"전북 익산시\"\n    [n29] \"9008km·민영주차장·리뷰 477\"\n  [n30]  tap\n    [n31] \"익산여객\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1335,
+        "tool_call_id": "call_gi7uC0vh3Py8KNBNFFBqtMSb",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n19\",\"reason\":\"검색 결과에서 익산역(고속철도)을 출발지로 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1679,
+          "completion_tokens": 41,
+          "total_tokens": 1720
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n19\",\"reason\":\"검색 결과에서 익산역(고속철도)을 출발지로 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n19 \"익산역 (고속철도)\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 24,
+        "text": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"익산역 (고속철도)\"\n[n5]  tap\n  [n6] \"도착지 입력\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"대중교통\"\n[n10] \"자동차\" tap\n[n11] \"도보\" tap\n[n12] \"자전거\" tap\n[n13]  tap\n  [n14] \"집\"\n[n15]  tap\n  [n16] \"회사\"\n[n17]  tap\n  [n18] \"더보기\"\n[n19]  tap\n  [n20] \"저장\"\n[n21]  tap\n  [n22] \"애드 초이스 아이콘\"\n[n23] \"[광고]레고 크리스마스 기획전 최대 40% 할인 진행중!\" tap\n  [n24] \"광고 이미지\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1309,
+        "tool_call_id": "call_wSDpCDeR1ovm3cKrHhkdD8Y9",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n6\",\"reason\":\"도착지를 입력하기 위해 도착지 입력란을 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1641,
+          "completion_tokens": 37,
+          "total_tokens": 1678
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n6\",\"reason\":\"도착지를 입력하기 위해 도착지 입력란을 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n6 \"도착지 입력\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 18,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2] \"도착지 입력\" tap edit\n[n3] \"음성 검색\" tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  tap\n  [n9] \"집\"\n[n10]  tap\n  [n11] \"회사\"\n[n12]  tap\n  [n13] \"더보기\"\n[n14]  tap\n  [n15] \"저장\"\n[n16] \"최근 검색\"\n[n17] \"편집\" tap\n[n18] \"최근 검색한 기록이 없습니다.\"\n"
+      }
+    },
+    {
+      "round": 7,
+      "llm": {
+        "duration_ms": 1582,
+        "tool_call_id": "call_BASMHQGWIYUbQMrcZzOmtfww",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"원광대학교병원\",\"reason\":\"도착지 입력란에 사용자가 지정한 목적지인 원광대학교병원을 입력합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1626,
+          "completion_tokens": 51,
+          "total_tokens": 1677
+        }
+      },
+      "tool": {
+        "duration_ms": 419,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"원광대학교병원\",\"reason\":\"도착지 입력란에 사용자가 지정한 목적지인 원광대학교병원을 입력합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n2) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 30,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2]  tap\n  [n3] \"내위치\"\n[n4] \"원광대학교병원\" tap edit\n[n5]  tap\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  scroll\n  [n9]  tap\n    [n10] \"원광대학교병원\"\n    [n11] \"전북 익산시 무왕로 895 원광대학병원\"\n    [n12] \"9006km·종합병원·리뷰 999+\"\n  [n13]  tap\n    [n14] \"원광대학교병원 장례문화원\"\n    [n15] \"전북 익산시 익산대로 460 원광대학교\"\n    [n16] \"9005km·장례식장\"\n  [n17]  tap\n    [n18] \"원광대학교 산본병원\"\n    [n19] \"경기 군포시 산본로 321\"\n    [n20] \"8903km·종합병원·리뷰 204\"\n  [n21]  tap\n    [n22] \"원광대학교 전주한방병원\"\n    [n23] \"전북 전주시 덕진구 가련산로 99\"\n    [n24] \"9004km·한방병원·리뷰 85\"\n  [n25]  tap\n    [n26] \"원광대학교의과대학산본병원신관\"\n    [n27] \"경기 군포시 산본로 321\"\n    [n28] \"8903km·병의원부속시설·리뷰 348\"\n  [n29]  tap\n    [n30] \"원광대학교 광주한방병원\"\n"
+      }
+    },
+    {
+      "round": 8,
+      "llm": {
+        "duration_ms": 6152,
+        "tool_call_id": "call_u9VRSRTH9ZKXNlIegoQqyFDG",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n9\",\"reason\":\"검색 결과에서 전북 익산시 무왕로 895의 원광대학교병원을 목적지로 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1950,
+          "completion_tokens": 47,
+          "total_tokens": 1997
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n9\",\"reason\":\"검색 결과에서 전북 익산시 무왕로 895의 원광대학교병원을 목적지로 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n9) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 79,
+        "text": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"익산역 (고속철도)\"\n[n5]  tap\n  [n6] \"원광대학교병원\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9]  tap\n  [n10] \"더보기\"\n[n11] \"추천출입구\"\n[n12]  tap\n  [n13] \"출입구 변경\"\n[n14] \"대중교통 19분\"\n[n15] \"자동차\" tap\n[n16] \"도보\" tap\n[n17] \"자전거\" tap\n[n18]  tap\n  [n19]  tap\n    [n20] \"전체\"\n  [n21]  tap\n    [n22] \"버스 13\"\n  [n23]  tap\n    [n24] \"지하철 0\"\n  [n25]  tap\n    [n26] \"버스+지하철 0\"\n  [n27]  tap\n    [n28] \"오늘 10:30 출발\"\n  [n29]  tap\n    [n30] \"최적 경로순, 계단 포함\"\n  [n31]  scroll\n    [n32]  tap\n      [n33] \"광고 이미지\"\n    [n34]  tap\n      [n35] \"최적\"\n      [n36] \"19분\"\n      [n37] \"오전 10:40 - 오전 10:59\"\n      [n38]  tap\n        [n39] \"의견 남기기\"\n      [n40] \"경로 고정\" tap\n      [n41] \"도보 2분 이동, 39 버스 13분 이동, 도보 3분 이동\"\n        [n42] \"2분\"\n        [n43] \"13분\"\n        [n44] \"3분\"\n      [n45] \"일반\"\n      [n46] \"익산역동부\"\n      [n47] \"39\"\n      [n48] \"34\"\n      [n49] \"36\"\n      [n50] \"41\"\n      [n51] \"포함 16대\"\n      [n52] \"36\"\n      [n53] \"1분\"\n      [n54] \"3정류장\"\n      [n55] \"39\"\n      [n56] \"시간표\"\n      [n57] \"10:43 도착 예정\"\n      [n58]  tap\n        [n59] \"도착정보\"\n      [n60] \"하차\"\n      [n61] \"원광대학교병원\"\n      [n62]  tap\n        [n63] \"바로 안내시작\"\n    [n64]  tap\n      [n65] \"최소시간 · 최소환승\"\n      [n66] \"18분\"\n      [n67] \"오전 10:41 - 오전 10:59\"\n      [n68] \"경로 고정\" tap\n      [n69] \"도보 3분 이동, 101 버스 10분 이동, 도보 4분 이동\"\n        [n70] \"3분\"\n        [n71] \"10분\"\n        [n72] \"4분\"\n      [n73] \"일반\"\n      [n74] \"중앙시장입구\"\n      [n75]  tap\n        [n76] \"도착정보\"\n  [n77]  tap\n    [n78] \"새로고침\"\n    [n79] \"14\"\n"
+      }
+    },
+    {
+      "round": 9,
+      "llm": {
+        "duration_ms": 3769,
+        "tool_call_id": "call_QzMxPQjyj8CV8NtPNuHgu9nQ",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"익산역에서 원광대학교병원까지 버스로 약 19분 걸립니다. 익산역동부 정류장까지 도보 2분 이동 후 39번 버스를 타고 3정거장(약 13분) 이동해 원광대학교병원에서 하차한 뒤 도보 3분 이동하면 됩니다. 네이버지도 기준 오전 10:43 도착 예정입니다.\",\"reason\":\"화면에 확인된 버스 경로와 소요 시간을 사용자에게 안내합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2421,
+          "completion_tokens": 123,
+          "total_tokens": 2544
+        }
+      },
+      "tool": {
+        "duration_ms": 2,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"익산역에서 원광대학교병원까지 버스로 약 19분 걸립니다. 익산역동부 정류장까지 도보 2분 이동 후 39번 버스를 타고 3정거장(약 13분) 이동해 원광대학교병원에서 하차한 뒤 도보 3분 이동하면 됩니다. 네이버지도 기준 오전 10:43 도착 예정입니다.\",\"reason\":\"화면에 확인된 버스 경로와 소요 시간을 사용자에게 안내합니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 익산역에서 원광대학교병원까지 버스로 약 19분 걸립니다. 익산역동부 정류장까지 도보 2분 이동 후 39번 버스를 타고 3정거장(약 13분) 이동해 원광대학교병원에서 하차한 뒤 도보 3분 이동하면 됩니다. 네이버지도 기준 오전 10:43 도착 예정입니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}

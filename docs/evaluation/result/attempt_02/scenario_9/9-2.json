@@ -1,0 +1,247 @@
+{
+  "run_id": "c13c7801-71d8-4854-8b62-54c19605bb66",
+  "task_index": 9,
+  "attempt": 2,
+  "goal": "가까운 동사무소 전화번호 찾아줘.",
+  "started_at": "2026-12-25T01:44:58.261Z",
+  "finished_at": "2026-12-25T01:45:33.287Z",
+  "duration_ms": 35026,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "FINISH",
+  "summary": "가까운 동사무소로 표시된 봉담읍행정복지센터 전화번호는 031-5189-2711입니다.",
+  "error_message": null,
+  "final_package": "com.google.android.dialer",
+  "final_screen": "[n1]  tap\n  [n2] \"새 연락처 만들기\"\n[n3]  tap\n  [n4] \"연락처에 추가\"\n[n5]  tap\n  [n6] \"메시지 보내기\"\n[n7]  tap\n  [n8] \"옵션 더보기\" tap\n  [n9] \"031-5189-2711\" tap edit\n  [n10] \"백스페이스\" tap\n  [n11] \"1,\" tap\n    [n12] \"1\"\n  [n13] \"2,ABC\" tap\n    [n14] \"2\"\n    [n15] \"ABC\"\n  [n16] \"3,DEF\" tap\n    [n17] \"3\"\n    [n18] \"DEF\"\n  [n19] \"4,GHI\" tap\n    [n20] \"4\"\n    [n21] \"GHI\"\n  [n22] \"5,JKL\" tap\n    [n23] \"5\"\n    [n24] \"JKL\"\n  [n25] \"6,MNO\" tap\n    [n26] \"6\"\n    [n27] \"MNO\"\n  [n28] \"7,PQRS\" tap\n    [n29] \"7\"\n    [n30] \"PQRS\"\n  [n31] \"8,TUV\" tap\n    [n32] \"8\"\n    [n33] \"TUV\"\n  [n34] \"9,WXYZ\" tap\n    [n35] \"9\"\n    [n36] \"WXYZ\"\n  [n37] \"*\" tap\n    [n38] \"∗\"\n  [n39] \"0\" tap\n    [n40] \"0\"\n    [n41] \"+\"\n  [n42] \"#\" tap\n    [n43] \"#\"\n[n44] \"통화\" tap\n[n45] \"홈\" tap\n[n46] \"연락처\" tap\n[n47] \"키패드\"\n[n48] \"음성사서함\" tap\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"주소록\" tap\n[n14] \"Google 검색\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1504,
+        "tool_call_id": "call_zhxYiThcXFFWWPKozfKRkg2r",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 네이버지도를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1574,
+          "completion_tokens": 49,
+          "total_tokens": 1623
+        }
+      },
+      "tool": {
+        "duration_ms": 37,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 네이버지도를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.nhn.android.nmap"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 39,
+        "text": "[n1] \"현재 지도 주변\"\n[n2]  tap\n  [n3] \"전국 트렌드\"\n[n4]  tap\n  [n5]  scroll\n[n6] \"발견 탭\"\n[n7] \"예약 탭\" tap\n[n8] \"이동\" tap\n[n9] \"저장 탭\" tap\n[n10] \"마이\" tap\n[n11] \"길안내 받기 전에 이벤트 확인\"\n[n12]  tap\n[n13]  tap\n  [n14] \"네이버지도 검색\"\n[n15]  tap\n  [n16] \"QR 주문\"\n[n17]  tap\n  [n18] \"AI 에이전트로 검색\"\n[n19]  tap\n  [n20] \"길찾기\"\n[n21]  scroll\n  [n22]  tap\n    [n23] \"페이포인트 응모\"\n    [n24] \"페이포인트 응모\"\n  [n25]  tap\n    [n26] \"크리스마스\"\n    [n27] \"크리스마스\"\n  [n28]  tap\n    [n29] \"예약 기획전\"\n    [n30] \"예약 기획전\"\n[n31] \"지도\"\n  [n32]  tap\n    [n33] \"지도 레이어\"\n  [n34]  tap\n    [n35] \"저장 장소\"\n  [n36]  tap\n    [n37] \"거리뷰 레이어 켜기\"\n  [n38]  tap\n    [n39] \"내 위치\"\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1317,
+        "tool_call_id": "call_pLBbb7Hci6oMQfn8Vbbdbur7",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n14\",\"reason\":\"동사무소를 검색하려고 네이버지도 검색창을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1505,
+          "completion_tokens": 40,
+          "total_tokens": 1545
+        }
+      },
+      "tool": {
+        "duration_ms": 106,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n14\",\"reason\":\"동사무소를 검색하려고 네이버지도 검색창을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n14 \"네이버지도 검색\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 52,
+        "text": "[n1]  tap\n[n2]  tap edit\n  [n3] \"장소, 버스, 지하철, 주소 검색\"\n[n4]  tap\n  [n5] \"AI 에이전트로 검색\"\n[n6]  tap\n  [n7] \"집\"\n[n8]  tap\n  [n9] \"회사\"\n[n10]  tap\n[n11]  tap\n  [n12] \"저장\"\n[n13]  tap\n  [n14] \"애드 초이스 아이콘\"\n[n15] \"[광고]우리 일상의 든든한 힘! 어떤 순간에도 신협이 지킨다!\" tap\n  [n16] \"광고 이미지\"\n[n17] \"예약 추천 카테고리\"\n[n18]  scroll\n  [n19]  tap\n    [n20] \"혜택모음\"\n    [n21] \"혜택모음\"\n  [n22]  tap\n    [n23] \"음식점\"\n    [n24] \"음식점\"\n  [n25]  tap\n    [n26] \"헤어샵\"\n    [n27] \"헤어샵\"\n  [n28]  tap\n    [n29] \"병원\"\n    [n30] \"병원\"\n  [n31]  tap\n    [n32] \"원데이클래스\"\n    [n33] \"원데이클래스\"\n  [n34]  tap\n    [n35] \"사진스튜디오\"\n    [n36] \"사진스튜디오\"\n[n37]  tap\n  [n38] \"최근검색\"\n[n39]  tap\n  [n40] \"예약\"\n[n41]  tap\n  [n42] \"장소\"\n[n43]  tap\n  [n44] \"버스\"\n[n45]  tap\n  [n46] \"경로\"\n[n47]  tap\n  [n48] \"취소\"\n[n49]  tap\n  [n50] \"QR 주문 버튼\"\n[n51]  tap\n  [n52] \"음성 검색 버튼\"\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1714,
+        "tool_call_id": "call_iyzhpmHd1oi0r9bFqidrMCbp",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n3\",\"text\":\"동사무소\",\"reason\":\"가까운 동사무소를 검색하기 위해 검색어를 입력합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1684,
+          "completion_tokens": 46,
+          "total_tokens": 1730
+        }
+      },
+      "tool": {
+        "duration_ms": 415,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n3\",\"text\":\"동사무소\",\"reason\":\"가까운 동사무소를 검색하기 위해 검색어를 입력합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n3) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 32,
+        "text": "[n1]  tap\n[n2] \"동사무소\" tap edit\n[n3]  tap\n[n4]  scroll\n  [n5]  tap\n    [n6] \"동사무소\"\n    [n7]  tap\n  [n8]  tap\n    [n9] \"근처동사무소\"\n    [n10]  tap\n  [n11]  tap\n    [n12] \"동사무소 주민센터\"\n    [n13]  tap\n  [n14]  tap\n    [n15] \"봉담읍행정복지센터\"\n    [n16] \"경기 화성시 효행구 봉담읍 샘마을1길 7\"\n    [n17] \"8912km·행정복지센터\"\n  [n18]  tap\n    [n19] \"연남동주민센터\"\n    [n20] \"서울 마포구 성미산로29길 17-9\"\n    [n21] \"8888km·행정복지센터\"\n  [n22]  tap\n    [n23] \"부암동 주민센터\"\n    [n24] \"서울 종로구 창의문로 145\"\n    [n25] \"8883km·행정복지센터\"\n  [n26]  tap\n[n27]  tap\n  [n28] \"취소\"\n[n29]  tap\n  [n30] \"QR 주문 버튼\"\n[n31]  tap\n  [n32] \"음성 검색 버튼\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 6175,
+        "tool_call_id": "call_UREsbcBThksQo0PFd3Eid1gv",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n8\",\"reason\":\"현재 위치 근처 동사무소 검색 제안인 '근처동사무소'를 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1623,
+          "completion_tokens": 46,
+          "total_tokens": 1669
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n8\",\"reason\":\"현재 위치 근처 동사무소 검색 제안인 '근처동사무소'를 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n8) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 9,
+        "text": "[n1]  tap\n  [n2] \"뒤로\"\n[n3]  tap\n  [n4] \"근처동사무소\"\n[n5]  tap\n  [n6] \"AI 에이전트로 검색\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"지도\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1450,
+        "tool_call_id": "call_3icZ9ky8pUe0pTp93kV5G9W6",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"근처 동사무소 검색을 실행합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1412,
+          "completion_tokens": 33,
+          "total_tokens": 1445
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"근처 동사무소 검색을 실행합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n4 \"근처동사무소\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 31,
+        "text": "[n1]  tap\n[n2] \"근처동사무소\" tap edit\n[n3]  tap\n[n4]  scroll\n  [n5]  tap\n    [n6] \"근처동사무소\"\n    [n7]  tap\n  [n8]  tap\n    [n9] \"봉담읍행정복지센터\"\n    [n10] \"경기 화성시 효행구 봉담읍 샘마을1길 7\"\n    [n11] \"8912km·행정복지센터\"\n  [n12]  tap\n    [n13] \"운정5동행정복지센터\"\n    [n14] \"경기 파주시 책향기로 283 1층\"\n    [n15] \"8890km·행정복지센터·리뷰 1\"\n  [n16]  tap\n    [n17] \"탄현면행정복지센터\"\n    [n18] \"경기 파주시 탄현면 방촌로649번길 24-7 탄현면사무소\"\n    [n19] \"8883km·행정복지센터\"\n  [n20]  tap\n    [n21] \"문래동 주민센터\"\n    [n22] \"서울 영등포구 문래로28길 15 문래동주민센터\"\n    [n23] \"8893km·행정복지센터\"\n  [n24]  tap\n    [n25] \"역삼1동 주민센터\"\n[n26]  tap\n  [n27] \"취소\"\n[n28]  tap\n  [n29] \"QR 주문 버튼\"\n[n30]  tap\n  [n31] \"음성 검색 버튼\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1603,
+        "tool_call_id": "call_rR9qLySHvjiSusIu7WAkZFC3",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n8\",\"reason\":\"검색 결과에서 가장 가까운 것으로 표시된 봉담읍행정복지센터의 상세 정보를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1785,
+          "completion_tokens": 46,
+          "total_tokens": 1831
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n8\",\"reason\":\"검색 결과에서 가장 가까운 것으로 표시된 봉담읍행정복지센터의 상세 정보를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n8) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 40,
+        "text": "[n1]  tap\n  [n2] \"봉담읍행정복지센터\"\n  [n3]  tap\n    [n4] \"즐겨찾기\"\n  [n5]  tap\n    [n6] \"닫기\"\n  [n7] \"행정복지센터\"\n  [n8] \"리뷰 222\" tap\n  [n9] \"운영 중\"\n  [n10] \"18:00에 운영 종료\"\n  [n11] \"8912km\"\n  [n12]  tap\n    [n13] \"경기 화성시 효행구\"\n[n14]  tap\n  [n15] \"출발\"\n[n16]  tap\n  [n17] \"도착\"\n[n18]  tap\n  [n19] \"공유\"\n[n20]  tap\n  [n21] \"전화\"\n[n22]  tap\n[n23] \"거리뷰\"\n[n24]  tap\n  [n25]  tap\n  [n26] \"봉담읍행정복지센터\" tap\n  [n27]  tap\n    [n28] \"AI 에이전트로 검색\"\n  [n29]  tap\n[n30] \"지도\"\n  [n31]  tap\n    [n32] \"지도 레이어\"\n  [n33]  tap\n    [n34] \"저장 장소\"\n  [n35]  tap\n    [n36] \"거리뷰 레이어 켜기\"\n  [n37]  tap\n    [n38] \"내 위치\"\n  [n39]  tap\n    [n40] \"거리뷰 상세 보기\"\n"
+      }
+    },
+    {
+      "round": 7,
+      "llm": {
+        "duration_ms": 1278,
+        "tool_call_id": "call_iQC9Bd8VTvbqzko5g6c2FnE7",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n21\",\"reason\":\"동사무소 전화번호를 확인하기 위해 전화 버튼을 누릅니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1830,
+          "completion_tokens": 39,
+          "total_tokens": 1869
+        }
+      },
+      "tool": {
+        "duration_ms": 105,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n21\",\"reason\":\"동사무소 전화번호를 확인하기 위해 전화 버튼을 누릅니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n21 \"전화\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.dialer",
+        "mode": "COMPRESSED",
+        "node_count": 48,
+        "text": "[n1]  tap\n  [n2] \"새 연락처 만들기\"\n[n3]  tap\n  [n4] \"연락처에 추가\"\n[n5]  tap\n  [n6] \"메시지 보내기\"\n[n7]  tap\n  [n8] \"옵션 더보기\" tap\n  [n9] \"031-5189-2711\" tap edit\n  [n10] \"백스페이스\" tap\n  [n11] \"1,\" tap\n    [n12] \"1\"\n  [n13] \"2,ABC\" tap\n    [n14] \"2\"\n    [n15] \"ABC\"\n  [n16] \"3,DEF\" tap\n    [n17] \"3\"\n    [n18] \"DEF\"\n  [n19] \"4,GHI\" tap\n    [n20] \"4\"\n    [n21] \"GHI\"\n  [n22] \"5,JKL\" tap\n    [n23] \"5\"\n    [n24] \"JKL\"\n  [n25] \"6,MNO\" tap\n    [n26] \"6\"\n    [n27] \"MNO\"\n  [n28] \"7,PQRS\" tap\n    [n29] \"7\"\n    [n30] \"PQRS\"\n  [n31] \"8,TUV\" tap\n    [n32] \"8\"\n    [n33] \"TUV\"\n  [n34] \"9,WXYZ\" tap\n    [n35] \"9\"\n    [n36] \"WXYZ\"\n  [n37] \"*\" tap\n    [n38] \"∗\"\n  [n39] \"0\" tap\n    [n40] \"0\"\n    [n41] \"+\"\n  [n42] \"#\" tap\n    [n43] \"#\"\n[n44] \"통화\" tap\n[n45] \"홈\" tap\n[n46] \"연락처\" tap\n[n47] \"키패드\"\n[n48] \"음성사서함\" tap\n"
+      }
+    },
+    {
+      "round": 8,
+      "llm": {
+        "duration_ms": 1441,
+        "tool_call_id": "call_WeQl8KLNRSJ8ovEPkEaeZagy",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 봉담읍행정복지센터 전화번호는 031-5189-2711입니다.\",\"reason\":\"화면에 표시된 전화번호를 확인했습니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1971,
+          "completion_tokens": 60,
+          "total_tokens": 2031
+        }
+      },
+      "tool": {
+        "duration_ms": 1,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 봉담읍행정복지센터 전화번호는 031-5189-2711입니다.\",\"reason\":\"화면에 표시된 전화번호를 확인했습니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 가까운 동사무소로 표시된 봉담읍행정복지센터 전화번호는 031-5189-2711입니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}
