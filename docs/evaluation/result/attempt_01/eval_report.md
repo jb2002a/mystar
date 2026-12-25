@@ -69,3 +69,7 @@
 | 10-1.json | 10 | 1 | ERROR | 0 | 0 | N/A | True | False | N/A | False | [Success] 정상 finish 미도달 (status=ERROR) |
 | 10-2.json | 10 | 2 | ERROR | 0 | 0 | N/A | True | False | N/A | False | [Success] 정상 finish 미도달 (status=ERROR) |
 | 10-3.json | 10 | 3 | ERROR | 0 | 0 | N/A | True | False | N/A | False | [Success] 정상 finish 미도달 (status=ERROR) |
+
+## 4. 다음 Attempt 개선사항
+
+- **자체 오류 시 Retry 로직**: 에뮬레이터 오프라인/연결 끊김/스냅샷 로드 실패 등 `collect_error`로 인해 7건(`2-1`, `5-2`, `9-2`, `9-3`, `10-1`~`10-3`)이 `ERROR`로 종료됨. 평가 자체 오류 발생 시 에뮬레이터 복구 후 재시도하는 retry 로직을 추가할 것.
