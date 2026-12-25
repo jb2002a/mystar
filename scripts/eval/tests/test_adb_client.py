@@ -11,6 +11,7 @@ from scripts.eval.adb_client import (
     AdbClient,
     AdbError,
     find_adb_path,
+    find_emulator_path,
 )
 from scripts.eval.models import AdbCheckSpec
 
@@ -270,3 +271,207 @@ class AdbClientTest(unittest.TestCase):
 
         with self.assertRaises(AdbError):
             client.capture_adb_state("emulator-5554", AdbCheckSpec("unknown_kind", {}))
+
+    def test_find_emulator_path_falls_back_and_raises_when_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            sdk = Path(tmp) / "sdk_prop"
+            emu_exe = sdk / "emulator" / "emulator.exe"
+            emu_exe.parent.mkdir(parents=True)
+            emu_exe.write_text("", encoding="utf-8")
+            escaped = str(sdk).replace("\\", "\\\\").replace(":", "\\:")
+            (repo / "local.properties").write_text(f"sdk.dir={escaped}\n", encoding="utf-8")
+
+            resolved = find_emulator_path(repo_root=repo, env={}, which_fn=lambda _: None)
+            self.assertEqual(Path(resolved), emu_exe)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo_env"
+            repo.mkdir()
+            local_app = Path(tmp) / "LocalAppData"
+            emu_exe = local_app / "Android" / "Sdk" / "emulator" / "emulator.exe"
+            emu_exe.parent.mkdir(parents=True)
+            emu_exe.write_text("", encoding="utf-8")
+
+            resolved = find_emulator_path(
+                repo_root=repo,
+                env={"LOCALAPPDATA": str(local_app)},
+                which_fn=lambda _: None,
+            )
+            self.assertEqual(Path(resolved), emu_exe)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(AdbError):
+                find_emulator_path(repo_root=Path(tmp), env={}, which_fn=lambda _: None)
+
+    def test_recovery_helpers_get_avd_name_reconnect_restart_kill_and_boot(self) -> None:
+        recorded: list[list[str]] = []
+
+        def runner(cmd, **kwargs):
+            recorded.append(cmd)
+            if "emu" in cmd and "name" in cmd:
+                return _cp("Medium_Phone_API_37.0\r\nOK\r\n")
+            if cmd[-2:] == ["reconnect", "offline"]:
+                return _cp(returncode=1, stderr="no offline devices")
+            if cmd[-1] == "kill-server":
+                return _cp()
+            if cmd[-1] == "start-server":
+                return _cp()
+            if "emu" in cmd and "kill" in cmd:
+                return _cp("OK: killing emulator, bye bye\n")
+            if "sys.boot_completed" in cmd:
+                return _cp("1\n")
+            if cmd[-1] == "devices":
+                return _cp("List of devices attached\nemulator-5554\tdevice\n")
+            raise AssertionError(f"예상치 못한 명령입니다: {cmd}")
+
+        client = AdbClient("adb", runner=runner)
+        self.assertEqual(client.get_avd_name("emulator-5554"), "Medium_Phone_API_37.0")
+        self.assertTrue(client.is_device_online("emulator-5554"))
+        self.assertFalse(client.is_device_online("emulator-5556"))
+        client.reconnect_offline()  # non-zero여도 예외를 던지지 않는다.
+        client.restart_adb_server()
+        client.kill_emulator("emulator-5554")
+        self.assertTrue(client.is_boot_completed("emulator-5554"))
+
+        self.assertIn(["adb", "reconnect", "offline"], recorded)
+        self.assertIn(["adb", "kill-server"], recorded)
+        self.assertIn(["adb", "start-server"], recorded)
+        self.assertIn(["adb", "-s", "emulator-5554", "emu", "kill"], recorded)
+
+        # AVD 조회 실패/KO 응답은 None으로 반환한다.
+        ko_client = AdbClient("adb", runner=lambda cmd, **kw: _cp("KO: failed\n"))
+        self.assertIsNone(ko_client.get_avd_name("emulator-5554"))
+
+        # start-server 실패 시에는 AdbError를 발생시킨다.
+        fail_server = AdbClient(
+            "adb",
+            runner=lambda cmd, **kw: _cp(returncode=1, stderr="bind failed")
+            if cmd[-1] == "start-server"
+            else _cp(),
+        )
+        with self.assertRaises(AdbError):
+            fail_server.restart_adb_server()
+
+    def test_start_emulator_parses_port_and_passes_snapshot_flag(self) -> None:
+        spawned: list[tuple[list[str], dict]] = []
+
+        def fake_popen(cmd, **kwargs):
+            spawned.append((cmd, kwargs))
+            return None
+
+        client = AdbClient(
+            "adb",
+            emulator_path="C:\\Sdk\\emulator\\emulator.exe",
+            popen_fn=fake_popen,
+        )
+        client.start_emulator("Medium_Phone_API_37.0", "emulator-5556", snapshot_name="eval_base")
+        self.assertEqual(
+            spawned[0][0],
+            [
+                "C:\\Sdk\\emulator\\emulator.exe",
+                "-avd",
+                "Medium_Phone_API_37.0",
+                "-port",
+                "5556",
+                "-no-snapshot-save",
+                "-no-window",
+                "-no-audio",
+                "-no-boot-anim",
+                "-snapshot",
+                "eval_base",
+            ],
+        )
+        self.assertEqual(spawned[0][1]["stdout"], subprocess.DEVNULL)
+        self.assertEqual(spawned[0][1]["stderr"], subprocess.DEVNULL)
+
+        # snapshot이 none이면 -snapshot 인자를 생략한다.
+        client.start_emulator("Medium_Phone_API_37.0", "emulator-5554", snapshot_name="none")
+        self.assertNotIn("-snapshot", spawned[1][0])
+
+        # emulator_path 미설정 시 AdbError
+        no_emu = AdbClient("adb", popen_fn=fake_popen)
+        with self.assertRaises(AdbError):
+            no_emu.start_emulator("avd", "emulator-5554")
+
+        # 잘못된 포트 형식 시 AdbError
+        with self.assertRaises(AdbError):
+            client.start_emulator("avd", "emulator-invalid")
+
+    def test_start_emulator_respects_lightweight_overrides_and_gpu_mode(self) -> None:
+        spawned: list[list[str]] = []
+
+        client = AdbClient(
+            "adb",
+            emulator_path="C:\\Sdk\\emulator\\emulator.exe",
+            popen_fn=lambda cmd, **kw: spawned.append(cmd),
+        )
+        client.start_emulator(
+            "test",
+            "emulator-5554",
+            snapshot_name="eval_base_angle",
+            headless=False,
+            no_audio=False,
+            no_boot_anim=False,
+            gpu_mode="angle_indirect",
+        )
+        self.assertEqual(
+            spawned[0],
+            [
+                "C:\\Sdk\\emulator\\emulator.exe",
+                "-avd",
+                "test",
+                "-port",
+                "5554",
+                "-no-snapshot-save",
+                "-gpu",
+                "angle_indirect",
+                "-snapshot",
+                "eval_base_angle",
+            ],
+        )
+
+    def test_list_avds_parses_output_and_handles_errors(self) -> None:
+        client = AdbClient(
+            "adb",
+            emulator_path="C:\\Sdk\\emulator\\emulator.exe",
+            runner=lambda cmd, **kw: _cp(
+                "INFO | ignore me\nWARNING: ignore too\ntest\nMedium_Phone_API_37.0\n\n"
+            ),
+        )
+        self.assertEqual(client.list_avds(), ["test", "Medium_Phone_API_37.0"])
+
+        no_emu = AdbClient("adb")
+        with self.assertRaises(AdbError):
+            no_emu.list_avds()
+
+        fail_client = AdbClient(
+            "adb",
+            emulator_path="C:\\Sdk\\emulator\\emulator.exe",
+            runner=lambda cmd, **kw: _cp(returncode=1, stderr="broken"),
+        )
+        with self.assertRaises(AdbError):
+            fail_client.list_avds()
+
+    def test_disable_animations_runs_settings_command_and_checks_exit_code(self) -> None:
+        recorded: list[list[str]] = []
+
+        def ok_runner(cmd, **kw):
+            recorded.append(cmd)
+            return _cp("")
+
+        client = AdbClient("adb", runner=ok_runner)
+        client.disable_animations("emulator-5554")
+        self.assertEqual(len(recorded), 1)
+        self.assertEqual(recorded[0][:4], ["adb", "-s", "emulator-5554", "shell"])
+        self.assertIn("window_animation_scale 0", recorded[0][4])
+        self.assertIn("transition_animation_scale 0", recorded[0][4])
+        self.assertIn("animator_duration_scale 0", recorded[0][4])
+
+        fail_client = AdbClient(
+            "adb",
+            runner=lambda cmd, **kw: _cp(returncode=1, stderr="permission denied"),
+        )
+        with self.assertRaises(AdbError):
+            fail_client.disable_animations("emulator-5554")

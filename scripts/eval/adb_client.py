@@ -47,26 +47,31 @@ class EvalStartResponse:
     reason: str = ""
 
 
-def _resolve_sdk_adb(sdk_dir: str | Path) -> str | None:
-    """SDK 루트 경로에서 `platform-tools/adb(.exe)` 실행 파일 경로를 찾는다."""
-    platform_tools = Path(sdk_dir) / "platform-tools"
-    for candidate_name in ("adb.exe", "adb"):
-        candidate = platform_tools / candidate_name
+def _resolve_sdk_binary(sdk_dir: str | Path, subdir: str, names: tuple[str, ...]) -> str | None:
+    """SDK 하위 디렉터리에서 실행 파일 경로를 찾는다."""
+    target_dir = Path(sdk_dir) / subdir
+    for candidate_name in names:
+        candidate = target_dir / candidate_name
         if candidate.is_file():
             return str(candidate)
     return None
 
 
-def find_adb_path(
-    repo_root: Path | None = None,
-    env: Mapping[str, str] | None = None,
-    which_fn: Callable[[str], str | None] = shutil.which,
-) -> str:
-    """PATH, `local.properties`, Windows SDK 환경변수 순으로 `adb` 경로를 탐색한다."""
-    which_adb = which_fn("adb")
-    if which_adb:
-        return which_adb
+def _resolve_sdk_adb(sdk_dir: str | Path) -> str | None:
+    """SDK 루트 경로에서 `platform-tools/adb(.exe)` 실행 파일 경로를 찾는다."""
+    return _resolve_sdk_binary(sdk_dir, "platform-tools", ("adb.exe", "adb"))
 
+
+def _resolve_sdk_emulator(sdk_dir: str | Path) -> str | None:
+    """SDK 루트 경로에서 `emulator/emulator(.exe)` 실행 파일 경로를 찾는다."""
+    return _resolve_sdk_binary(sdk_dir, "emulator", ("emulator.exe", "emulator"))
+
+
+def _candidate_sdk_dirs(
+    repo_root: Path | None,
+    env: Mapping[str, str] | None,
+) -> list[Path]:
+    """`local.properties` 및 환경변수에서 Android SDK 루트 후보 목록을 수집한다."""
     resolved_env = os.environ if env is None else env
     resolved_root = Path(__file__).resolve().parents[2] if repo_root is None else repo_root
 
@@ -85,7 +90,20 @@ def find_adb_path(
         if env_sdk:
             sdk_candidates.append(Path(env_sdk))
 
-    for sdk_path in sdk_candidates:
+    return sdk_candidates
+
+
+def find_adb_path(
+    repo_root: Path | None = None,
+    env: Mapping[str, str] | None = None,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> str:
+    """PATH, `local.properties`, Windows SDK 환경변수 순으로 `adb` 경로를 탐색한다."""
+    which_adb = which_fn("adb")
+    if which_adb:
+        return which_adb
+
+    for sdk_path in _candidate_sdk_dirs(repo_root, env):
         found = _resolve_sdk_adb(sdk_path)
         if found:
             return found
@@ -96,12 +114,42 @@ def find_adb_path(
     )
 
 
+def find_emulator_path(
+    repo_root: Path | None = None,
+    env: Mapping[str, str] | None = None,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> str:
+    """PATH, `local.properties`, Windows SDK 환경변수 순으로 `emulator` 경로를 탐색한다."""
+    which_emu = which_fn("emulator")
+    if which_emu:
+        return which_emu
+
+    for sdk_path in _candidate_sdk_dirs(repo_root, env):
+        found = _resolve_sdk_emulator(sdk_path)
+        if found:
+            return found
+
+    raise AdbError(
+        "emulator 실행 파일을 찾을 수 없습니다. PATH, local.properties(sdk.dir), "
+        "%LOCALAPPDATA%\\Android\\Sdk 또는 ANDROID_HOME을 확인하세요."
+    )
+
+
 def _require_emulator_serial(serial: str) -> str:
     """실기기 오조작을 막기 위해 `emulator-*` 시리얼만 허용한다."""
     cleaned = serial.strip()
     if not cleaned or not cleaned.startswith("emulator-"):
         raise AdbError(f"에뮬레이터 시리얼(emulator-*)만 허용됩니다: {serial!r}")
     return cleaned
+
+
+def _parse_emulator_port(serial: str) -> int:
+    """`emulator-<port>` 시리얼에서 콘솔 TCP 포트 번호를 추출한다."""
+    valid_serial = _require_emulator_serial(serial)
+    port_str = valid_serial.split("-", 1)[1]
+    if not port_str.isdigit():
+        raise AdbError(f"에뮬레이터 포트를 파싱할 수 없습니다: {serial!r}")
+    return int(port_str)
 
 
 def _parse_broadcast_data(output: str) -> dict[str, str]:
@@ -190,9 +238,14 @@ class AdbClient:
         self,
         adb_path: str,
         runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
+        *,
+        emulator_path: str | None = None,
+        popen_fn: Callable[..., subprocess.Popen] = subprocess.Popen,
     ) -> None:
         self.adb_path = adb_path
         self._runner = runner
+        self.emulator_path = emulator_path
+        self._popen_fn = popen_fn
 
     def _run_text(
         self,
@@ -280,6 +333,162 @@ class AdbClient:
             if len(parts) >= 2 and parts[1] == "device":
                 devices.append(parts[0])
         return devices
+
+    def is_device_online(self, serial: str) -> bool:
+        """지정한 에뮬레이터 시리얼이 `device` 온라인 상태인지 확인한다."""
+        try:
+            return _require_emulator_serial(serial) in self.list_online_devices()
+        except AdbError:
+            return False
+
+    def get_avd_name(self, serial: str) -> str | None:
+        """실행 중인 에뮬레이터의 AVD 이름을 조회한다. 실패 시 `None`을 반환한다."""
+        try:
+            _, proc = self._run_text(["emu", "avd", "name"], serial=serial, timeout=10.0)
+        except AdbError:
+            return None
+        if proc.returncode != 0:
+            return None
+        for raw_line in (proc.stdout or "").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("KO:"):
+                return None
+            if line == "OK":
+                break
+            return line
+        return None
+
+    def reconnect_offline(self) -> None:
+        """오프라인 상태의 ADB transport에 대해 best-effort 재연결을 시도한다."""
+        try:
+            self._run_text(["reconnect", "offline"], timeout=15.0)
+        except AdbError:
+            pass
+
+    def restart_adb_server(self) -> None:
+        """ADB 서버를 재시작(`kill-server` 후 `start-server`)한다."""
+        try:
+            self._run_text(["kill-server"], timeout=15.0)
+        except AdbError:
+            pass
+        cmd, proc = self._run_text(["start-server"], timeout=30.0)
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip()
+            raise AdbError(
+                f"adb start-server 실패 (code={proc.returncode}, cmd={_format_cmd(cmd)}): {detail}"
+            )
+
+    def kill_emulator(self, serial: str) -> None:
+        """에뮬레이터 프로세스에 best-effort 종료 요청(`emu kill`)을 보낸다."""
+        try:
+            self._run_text(["emu", "kill"], serial=serial, timeout=10.0)
+        except AdbError:
+            pass
+
+    def list_avds(self) -> list[str]:
+        """`emulator -list-avds`로 사용 가능한 AVD 이름 목록을 반환한다."""
+        if not self.emulator_path:
+            raise AdbError("emulator 실행 경로가 설정되지 않았습니다.")
+        cmd = [self.emulator_path, "-list-avds"]
+        try:
+            proc = self._runner(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=15.0,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise AdbError(
+                f"AVD 목록 조회 중 오류가 발생했습니다 ({_format_cmd(cmd)}): {exc}"
+            ) from exc
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip()
+            raise AdbError(
+                f"emulator -list-avds 실패 (code={proc.returncode}, cmd={_format_cmd(cmd)}): {detail}"
+            )
+        avds: list[str] = []
+        for raw_line in (proc.stdout or "").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith(("INFO", "WARNING")):
+                continue
+            avds.append(line)
+        return avds
+
+    def start_emulator(
+        self,
+        avd_name: str,
+        serial: str,
+        snapshot_name: str | None = None,
+        *,
+        headless: bool = True,
+        no_audio: bool = True,
+        no_boot_anim: bool = True,
+        gpu_mode: str | None = None,
+    ) -> None:
+        """백그라운드에서 지정 AVD와 포트로 경량화 옵션을 적용해 에뮬레이터를 기동한다."""
+        if not self.emulator_path:
+            raise AdbError("emulator 실행 경로가 설정되지 않았습니다.")
+        cleaned_avd = avd_name.strip()
+        if not cleaned_avd:
+            raise AdbError("avd_name이 비어 있습니다.")
+        port = _parse_emulator_port(serial)
+
+        cmd = [
+            self.emulator_path,
+            "-avd",
+            cleaned_avd,
+            "-port",
+            str(port),
+            "-no-snapshot-save",
+        ]
+        if headless:
+            cmd.append("-no-window")
+        if no_audio:
+            cmd.append("-no-audio")
+        if no_boot_anim:
+            cmd.append("-no-boot-anim")
+        cleaned_gpu = (gpu_mode or "").strip()
+        if cleaned_gpu:
+            cmd.extend(["-gpu", cleaned_gpu])
+        cleaned_snapshot = (snapshot_name or "").strip()
+        if cleaned_snapshot and cleaned_snapshot.lower() != "none":
+            cmd.extend(["-snapshot", cleaned_snapshot])
+
+        try:
+            self._popen_fn(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError as exc:
+            raise AdbError(f"에뮬레이터 실행 실패 ({_format_cmd(cmd)}): {exc}") from exc
+
+    def disable_animations(self, serial: str) -> None:
+        """기기 내 시스템 애니메이션 배율을 모두 0으로 설정해 리소스 부하를 줄인다."""
+        cmd, proc = self._run_text(
+            [
+                "shell",
+                "settings put global window_animation_scale 0 && "
+                "settings put global transition_animation_scale 0 && "
+                "settings put global animator_duration_scale 0",
+            ],
+            serial=serial,
+        )
+        self._ensure_shell_ok(cmd, proc)
+
+    def is_boot_completed(self, serial: str) -> bool:
+        """에뮬레이터의 `sys.boot_completed` 프로퍼티가 `"1"`인지 확인한다."""
+        try:
+            _, proc = self._run_text(
+                ["shell", "getprop", "sys.boot_completed"],
+                serial=serial,
+                timeout=10.0,
+            )
+        except AdbError:
+            return False
+        return proc.returncode == 0 and (proc.stdout or "").strip() == "1"
 
     def resolve_emulator_serial(self, requested_serial: str | None) -> str:
         """온라인 상태의 단일 `emulator-*` 시리얼을 검증 및 선택한다."""

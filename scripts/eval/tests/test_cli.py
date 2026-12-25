@@ -214,7 +214,13 @@ class CliTest(unittest.TestCase):
             def resolve_emulator_serial(self, requested: str | None) -> str:
                 return requested or "emulator-5554"
 
+            def get_avd_name(self, serial: str) -> str | None:
+                return "Medium_Phone_API_37.0"
+
             def load_snapshot(self, serial: str, snapshot_name: str, timeout_sec: float = 60.0) -> None:
+                return None
+
+            def disable_animations(self, serial: str) -> None:
                 return None
 
             def get_status(self, serial: str) -> EvalStatus:
@@ -329,6 +335,9 @@ class CliTest(unittest.TestCase):
             def resolve_emulator_serial(self, requested: str | None) -> str:
                 return requested or "emulator-5554"
 
+            def get_avd_name(self, serial: str) -> str | None:
+                return "Medium_Phone_API_37.0"
+
             def get_status(self, serial: str) -> EvalStatus:
                 return EvalStatus(True, False, "f.json", "FINISH")
 
@@ -358,3 +367,158 @@ class CliTest(unittest.TestCase):
         )
         self.assertEqual(r1.returncode, 0, r1.stderr)
         self.assertEqual(r2.returncode, 0, r2.stderr)
+
+    def test_recovery_flags_parsing_and_validation(self) -> None:
+        """복구·재시도 CLI 플래그 파싱 및 음수/0 검증을 확인한다."""
+        parser = build_parser()
+        args = parser.parse_args(
+            [
+                "collect",
+                "--max-retries",
+                "3",
+                "--avd",
+                "Medium_Phone_API_37.0",
+                "--no-emulator-restart",
+                "--emulator-boot-timeout",
+                "90",
+            ]
+        )
+        self.assertEqual(args.max_retries, 3)
+        self.assertEqual(args.avd, "Medium_Phone_API_37.0")
+        self.assertTrue(args.no_emulator_restart)
+        self.assertEqual(args.emulator_boot_timeout, 90.0)
+
+        self.assertNotEqual(main(["collect", "--max-retries", "-1"]), 0)
+        self.assertNotEqual(main(["collect", "--emulator-boot-timeout", "0"]), 0)
+
+    def test_lightweight_flags_parsing(self) -> None:
+        """경량화 관련 CLI 플래그 기본값과 오버라이드 파싱을 검증한다."""
+        parser = build_parser()
+        default_args = parser.parse_args(["collect"])
+        self.assertFalse(default_args.emulator_window)
+        self.assertFalse(default_args.emulator_audio)
+        self.assertIsNone(default_args.emulator_gpu)
+        self.assertFalse(default_args.keep_animations)
+
+        override_args = parser.parse_args(
+            [
+                "run",
+                "--emulator-window",
+                "--emulator-audio",
+                "--emulator-gpu",
+                "angle_indirect",
+                "--keep-animations",
+            ]
+        )
+        self.assertTrue(override_args.emulator_window)
+        self.assertTrue(override_args.emulator_audio)
+        self.assertEqual(override_args.emulator_gpu, "angle_indirect")
+        self.assertTrue(override_args.keep_animations)
+
+    def test_start_emulator_subcommand_defaults_overrides_and_avd_resolution(self) -> None:
+        """`start-emulator` 기본 경량화 실행, 오버라이드, 단일/다중 AVD 자동 선택을 검증한다."""
+
+        class _StubStartAdb:
+            def __init__(self, avds: list[str], *, booted: bool = True) -> None:
+                self._avds = avds
+                self._booted = booted
+                self.started: list[dict[str, object]] = []
+                self.disabled_animations: list[str] = []
+
+            def list_avds(self) -> list[str]:
+                return list(self._avds)
+
+            def start_emulator(
+                self,
+                avd_name: str,
+                serial: str,
+                snapshot_name: str | None = None,
+                *,
+                headless: bool = True,
+                no_audio: bool = True,
+                no_boot_anim: bool = True,
+                gpu_mode: str | None = None,
+            ) -> None:
+                self.started.append(
+                    {
+                        "avd_name": avd_name,
+                        "serial": serial,
+                        "snapshot_name": snapshot_name,
+                        "headless": headless,
+                        "no_audio": no_audio,
+                        "no_boot_anim": no_boot_anim,
+                        "gpu_mode": gpu_mode,
+                    }
+                )
+
+            def is_device_online(self, serial: str) -> bool:
+                return self._booted
+
+            def is_boot_completed(self, serial: str) -> bool:
+                return self._booted
+
+            def disable_animations(self, serial: str) -> None:
+                self.disabled_animations.append(serial)
+
+        # 단일 AVD 자동 선택 + 기본 경량화 옵션 + 애니메이션 비활성화
+        single = _StubStartAdb(["test"])
+        rc1 = main(["start-emulator"], adb_factory=lambda _root: single)
+        self.assertEqual(rc1, 0)
+        self.assertEqual(
+            single.started[0],
+            {
+                "avd_name": "test",
+                "serial": "emulator-5554",
+                "snapshot_name": "eval_base",
+                "headless": True,
+                "no_audio": True,
+                "no_boot_anim": True,
+                "gpu_mode": None,
+            },
+        )
+        self.assertEqual(single.disabled_animations, ["emulator-5554"])
+
+        # --window / --emulator-gpu / --no-wait 오버라이드
+        override = _StubStartAdb(["test"])
+        rc2 = main(
+            [
+                "start-emulator",
+                "--avd",
+                "test",
+                "--serial",
+                "emulator-5556",
+                "--snapshot",
+                "eval_base_angle",
+                "--window",
+                "--audio",
+                "--emulator-gpu",
+                "angle_indirect",
+                "--no-wait",
+            ],
+            adb_factory=lambda _root: override,
+        )
+        self.assertEqual(rc2, 0)
+        self.assertEqual(
+            override.started[0],
+            {
+                "avd_name": "test",
+                "serial": "emulator-5556",
+                "snapshot_name": "eval_base_angle",
+                "headless": False,
+                "no_audio": False,
+                "no_boot_anim": True,
+                "gpu_mode": "angle_indirect",
+            },
+        )
+        self.assertEqual(override.disabled_animations, [])
+
+        # 다중 AVD에서 --avd 미지정 시 실패
+        multi = _StubStartAdb(["test", "Medium_Phone_API_37.0"])
+        self.assertNotEqual(main(["start-emulator"], adb_factory=lambda _root: multi), 0)
+        self.assertEqual(multi.started, [])
+
+        # --boot-timeout 검증
+        self.assertNotEqual(
+            main(["start-emulator", "--avd", "test", "--boot-timeout", "0"], adb_factory=lambda _root: single),
+            0,
+        )

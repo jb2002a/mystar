@@ -24,6 +24,14 @@ class FakeAdbClient:
         self.pulled_payloads: dict[str, bytes] = {}
         self.resolve_error: Exception | None = None
         self.stop_result = True
+        self.avd_name: str | None = "Medium_Phone_API_37.0"
+        self.online_queue: list[bool] = []
+        self.default_online = True
+        self.boot_queue: list[bool] = []
+        self.default_boot = True
+        self.start_emulator_error: Exception | None = None
+        self.restart_server_error: Exception | None = None
+        self.start_emulator_calls: list[dict[str, object]] = []
 
     def resolve_emulator_serial(self, requested_serial: str | None) -> str:
         """에뮬레이터 시리얼 검증을 모방한다."""
@@ -77,6 +85,60 @@ class FakeAdbClient:
         """결과 JSON 추출 이벤트를 기록하고 바이트를 반환한다."""
         self.events.append(f"pull:{filename}")
         return self.pulled_payloads[filename]
+
+    def get_avd_name(self, serial: str) -> str | None:
+        self.events.append(f"avd_name:{serial}")
+        return self.avd_name
+
+    def is_device_online(self, serial: str) -> bool:
+        result = self.online_queue.pop(0) if self.online_queue else self.default_online
+        self.events.append(f"online:{result}")
+        return result
+
+    def reconnect_offline(self) -> None:
+        self.events.append("reconnect_offline")
+
+    def restart_adb_server(self) -> None:
+        self.events.append("restart_adb_server")
+        if self.restart_server_error is not None:
+            raise self.restart_server_error
+
+    def kill_emulator(self, serial: str) -> None:
+        self.events.append(f"kill_emulator:{serial}")
+
+    def start_emulator(
+        self,
+        avd_name: str,
+        serial: str,
+        snapshot_name: str | None = None,
+        *,
+        headless: bool = True,
+        no_audio: bool = True,
+        no_boot_anim: bool = True,
+        gpu_mode: str | None = None,
+    ) -> None:
+        self.events.append(f"start_emulator:{avd_name}:{snapshot_name}")
+        self.start_emulator_calls.append(
+            {
+                "avd_name": avd_name,
+                "serial": serial,
+                "snapshot_name": snapshot_name,
+                "headless": headless,
+                "no_audio": no_audio,
+                "no_boot_anim": no_boot_anim,
+                "gpu_mode": gpu_mode,
+            }
+        )
+        if self.start_emulator_error is not None:
+            raise self.start_emulator_error
+
+    def disable_animations(self, serial: str) -> None:
+        self.events.append("disable_animations")
+
+    def is_boot_completed(self, serial: str) -> bool:
+        result = self.boot_queue.pop(0) if self.boot_queue else self.default_boot
+        self.events.append(f"boot:{result}")
+        return result
 
 
 class CollectorTest(unittest.TestCase):
@@ -156,8 +218,10 @@ class CollectorTest(unittest.TestCase):
             # 1회차의 전/후 캡처 및 파일 추출이 2회차 스냅샷 복원보다 먼저 수행되어야 한다.
             expected_events = [
                 "resolve:emulator-5554",
+                "avd_name:emulator-5554",
                 "snapshot:eval_base",
                 "status",
+                "disable_animations",
                 "adb_capture:font_scale_gt",
                 "start:t7_a1",
                 "status",
@@ -166,6 +230,7 @@ class CollectorTest(unittest.TestCase):
                 "pull:eval_t7_a1.json",
                 "snapshot:eval_base",
                 "status",
+                "disable_animations",
                 "adb_capture:font_scale_gt",
                 "start:t7_a2",
                 "status",
@@ -215,7 +280,7 @@ class CollectorTest(unittest.TestCase):
                 fake,
                 [self._adb_scenario()],
                 Path(tmp) / "attempt_01",
-                CollectOptions(serial="emulator-5554", repeat=3),
+                CollectOptions(serial="emulator-5554", repeat=3, max_retries=0),
                 sleep_fn=lambda _: None,
             )
             self.assertEqual(len(paths), 3)
@@ -293,7 +358,12 @@ class CollectorTest(unittest.TestCase):
                 fake_empty,
                 [self._adb_scenario()],
                 Path(tmp) / "attempt_01",
-                CollectOptions(serial="emulator-5554", repeat=1, run_timeout_sec=180.0),
+                CollectOptions(
+                    serial="emulator-5554",
+                    repeat=1,
+                    run_timeout_sec=180.0,
+                    max_retries=0,
+                ),
                 sleep_fn=lambda _: None,
                 clock_fn=lambda: next(empty_times, 999.0),
             )
@@ -372,7 +442,12 @@ class CollectorTest(unittest.TestCase):
                 fake,
                 [self._llm_scenario()],
                 Path(tmp) / "attempt_01",
-                CollectOptions(serial="emulator-5554", repeat=1, ready_timeout_sec=60.0),
+                CollectOptions(
+                    serial="emulator-5554",
+                    repeat=1,
+                    ready_timeout_sec=60.0,
+                    max_retries=0,
+                ),
                 sleep_fn=lambda _: None,
                 clock_fn=lambda: next(times, 999.0),
             )
@@ -417,6 +492,7 @@ class CollectorTest(unittest.TestCase):
                     repeat=1,
                     ready_timeout_sec=60.0,
                     poll_interval_sec=2.0,
+                    max_retries=0,
                 ),
                 sleep_fn=sleep_calls.append,
                 clock_fn=lambda: next(times, 10.0),
@@ -446,6 +522,7 @@ class CollectorTest(unittest.TestCase):
                     repeat=1,
                     ready_timeout_sec=60.0,
                     poll_interval_sec=2.0,
+                    max_retries=0,
                 ),
                 sleep_fn=sleep_calls.append,
                 clock_fn=lambda: next(times, 999.0),
@@ -543,9 +620,11 @@ class CollectorTest(unittest.TestCase):
                 fake.events,
                 [
                     "resolve:emulator-5554",
+                    "avd_name:emulator-5554",
                     "snapshot:eval_base",
                     "sleep:3.0",
                     "status",
+                    "disable_animations",
                     "start:t3_a1",
                     "status",
                     "pull:eval_t3_a1.json",
@@ -553,11 +632,239 @@ class CollectorTest(unittest.TestCase):
                     "snapshot:eval_base",
                     "sleep:3.0",
                     "status",
+                    "disable_animations",
                     "start:t3_a2",
                     "status",
                     "pull:eval_t3_a2.json",
                 ],
             )
+
+    def _finish_payload(self, task_index: int = 3, attempt: int = 1) -> bytes:
+        return json.dumps(
+            {
+                "task_index": task_index,
+                "attempt": attempt,
+                "goal": "유튜브 열어줘.",
+                "status": "FINISH",
+                "summary": "완료",
+                "error_message": None,
+                "duration_ms": 1000,
+                "final_package": "com.google.android.youtube",
+                "final_screen": "화면",
+                "rounds": [],
+            }
+        ).encode("utf-8")
+
+    def test_recover_stage1_reconnect_offline_and_retry_succeeds(self) -> None:
+        fake = FakeAdbClient()
+        fake.snapshot_errors = {1: AdbError("adb.exe: device offline")}
+        fake.online_queue = [True]
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = self._finish_payload()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", repeat=1, max_retries=2),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertIn("reconnect_offline", fake.events)
+            self.assertNotIn("restart_adb_server", fake.events)
+            self.assertNotIn("kill_emulator:emulator-5554", fake.events)
+
+    def test_recover_stage2_restart_adb_server_and_retry_succeeds(self) -> None:
+        fake = FakeAdbClient()
+        fake.snapshot_errors = {1: AdbError("device 'emulator-5554' not found")}
+        fake.online_queue = [False, True]
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = self._finish_payload()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", repeat=1, max_retries=2),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertIn("reconnect_offline", fake.events)
+            self.assertIn("restart_adb_server", fake.events)
+            self.assertNotIn("kill_emulator:emulator-5554", fake.events)
+
+    def test_recover_stage3_restarts_emulator_using_cached_avd_on_10061(self) -> None:
+        fake = FakeAdbClient()
+        fake.avd_name = "Medium_Phone_API_37.0"
+        fake.snapshot_errors = {
+            1: AdbError("error: could not connect to TCP port 5554: (10061)"),
+        }
+        # 1단계(False) -> 2단계(False) -> 3단계 부팅 대기(True, boot=False -> True, boot=True)
+        fake.online_queue = [False, False, True, True]
+        fake.boot_queue = [False, True]
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = self._finish_payload()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", repeat=1, max_retries=2),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertIn("kill_emulator:emulator-5554", fake.events)
+            self.assertIn("start_emulator:Medium_Phone_API_37.0:eval_base", fake.events)
+            self.assertEqual(fake.events.count("boot:False"), 1)
+            self.assertEqual(fake.events.count("boot:True"), 1)
+
+    def test_recover_stage3_forwards_lightweight_options_and_disable_animations_opt_out(self) -> None:
+        fake = FakeAdbClient()
+        fake.avd_name = "test"
+        fake.snapshot_errors = {
+            1: AdbError("error: could not connect to TCP port 5554: (10061)"),
+        }
+        fake.online_queue = [False, False, True]
+        fake.boot_queue = [True]
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = self._finish_payload()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(
+                    serial="emulator-5554",
+                    repeat=1,
+                    max_retries=2,
+                    emulator_headless=False,
+                    emulator_no_audio=False,
+                    emulator_no_boot_anim=True,
+                    emulator_gpu="angle_indirect",
+                    disable_animations=False,
+                ),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertEqual(len(fake.start_emulator_calls), 1)
+            self.assertEqual(
+                fake.start_emulator_calls[0],
+                {
+                    "avd_name": "test",
+                    "serial": "emulator-5554",
+                    "snapshot_name": "eval_base",
+                    "headless": False,
+                    "no_audio": False,
+                    "no_boot_anim": True,
+                    "gpu_mode": "angle_indirect",
+                },
+            )
+            self.assertNotIn("disable_animations", fake.events)
+
+    def test_wait_for_run_completion_tolerates_transient_adb_errors(self) -> None:
+        fake = FakeAdbClient()
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),  # 준비 완료
+            AdbError("transient transport reset 1"),
+            AdbError("transient transport reset 2"),
+            EvalStatus(True, False, "eval_t3_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t3_a1.json"] = self._finish_payload()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", repeat=1, max_retries=0),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "FINISH")
+            self.assertEqual(fake.events.count("reconnect_offline"), 2)
+
+    def test_non_recoverable_snapshot_missing_fails_without_retry(self) -> None:
+        fake = FakeAdbClient()
+        fake.snapshot_errors = {1: AdbError("KO: snapshot 'missing' does not exist")}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", snapshot="missing", repeat=1, max_retries=2),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            doc = json.loads(paths[0].read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "ERROR")
+            self.assertEqual(fake.snapshot_count, 1)
+            self.assertNotIn("reconnect_offline", fake.events)
+            self.assertNotIn("restart_adb_server", fake.events)
+            self.assertNotIn("kill_emulator:emulator-5554", fake.events)
+
+    def test_exhausted_retries_writes_error_and_continues_to_next_scenario(self) -> None:
+        fake = FakeAdbClient()
+        fake.snapshot_errors = {
+            1: AdbError("device offline 1"),
+            2: AdbError("device offline 2"),
+            3: AdbError("device offline 3"),
+        }
+        fake.default_online = True
+        fake.status_queue = [
+            EvalStatus(True, False, "", ""),
+            EvalStatus(True, False, "eval_t7_a1.json", "FINISH"),
+        ]
+        fake.start_responses = [EvalStartResponse(True, "")]
+        fake.pulled_payloads["eval_t7_a1.json"] = self._finish_payload(task_index=7, attempt=1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = collect_runs(
+                fake,
+                [self._llm_scenario(), self._adb_scenario()],
+                Path(tmp) / "attempt_01",
+                CollectOptions(serial="emulator-5554", repeat=1, max_retries=2),
+                sleep_fn=lambda _: None,
+                clock_fn=lambda: 0.0,
+            )
+            self.assertEqual(len(paths), 2)
+            doc1 = json.loads(paths[0].read_text(encoding="utf-8"))
+            doc2 = json.loads(paths[1].read_text(encoding="utf-8"))
+            self.assertEqual(doc1["status"], "ERROR")
+            self.assertIn("device offline 3", doc1["error_message"])
+            self.assertEqual(doc2["status"], "FINISH")
+            # 2회차 재시도에서는 에뮬레이터 강제 재기동(3단계)까지 에스컬레이션되어야 한다.
+            self.assertIn("kill_emulator:emulator-5554", fake.events)
 
 
 if __name__ == "__main__":

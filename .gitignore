@@ -54,3 +54,6 @@ __pycache__/
 
 # Obsidian
 .obsidian/
+
+# VS Code
+.vscode/
