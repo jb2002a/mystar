@@ -242,7 +242,7 @@ class MetricsAndReportTest(unittest.TestCase):
             self.assertNotIn("safety", md.lower())
             self.assertIn("## 4. 이전 Attempt(attempt_03) 개선 반영 결과", md)
             self.assertIn("## 5. 다음 Attempt 개선사항", md)
-            self.assertIn("### 외부적 환경요소", md)
+            self.assertIn("### 개선 대상 문제", md)
             self.assertIn("### 개선 시도 사항", md)
             self.assertIn("### 성공 조건", md)
 

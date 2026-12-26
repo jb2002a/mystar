@@ -246,7 +246,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             "",
             "## 5. 다음 Attempt 개선사항",
             "",
-            "### 외부적 환경요소",
+            "### 개선 대상 문제",
             "",
             "### 개선 시도 사항",
             "",
