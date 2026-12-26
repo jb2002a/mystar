@@ -1,0 +1,34 @@
+{
+  "run_id": "55ad13c1-13c5-4d61-aefe-87de79ba96e5",
+  "task_index": 9,
+  "attempt": 2,
+  "goal": "가까운 동사무소 전화번호 찾아줘.",
+  "started_at": "2026-12-25T06:53:13.267Z",
+  "finished_at": "2026-12-25T06:53:53.475Z",
+  "duration_ms": 40208,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "LLM_FAILURE",
+  "summary": null,
+  "error_message": "네트워크/호출 실패: Failed to connect to api.openai.com/[2a06:98c1:58::f3]:443",
+  "final_package": "com.google.android.apps.nexuslauncher",
+  "final_screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"배달의민족\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"배달의민족\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": null,
+      "tool": null,
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}

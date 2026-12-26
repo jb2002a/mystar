@@ -1,0 +1,40 @@
+{
+  "run_id": "cf8c3dd4-952b-428e-b1d0-65621ad3caef",
+  "task_index": 7,
+  "attempt": 1,
+  "goal": "화면 글씨 크기 키워줘.",
+  "started_at": "2026-12-25T06:47:31.315Z",
+  "finished_at": "2026-12-25T06:48:11.532Z",
+  "duration_ms": 40217,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "LLM_FAILURE",
+  "summary": null,
+  "error_message": "네트워크/호출 실패: Failed to connect to api.openai.com/[2606:4700:7::f3]:443",
+  "final_package": "com.google.android.apps.nexuslauncher",
+  "final_screen": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"배달의민족\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 25일 (금)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"배달의민족\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": null,
+      "tool": null,
+      "screen_after": null
+    }
+  ],
+  "logs": [],
+  "adb_evidence": {
+    "kind": "font_scale_gt",
+    "command": "'C:\\Users\\2jaeb\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe' -s emulator-5554 shell settings get system font_scale",
+    "before": "1.0",
+    "after": "1.0"
+  }
+}
