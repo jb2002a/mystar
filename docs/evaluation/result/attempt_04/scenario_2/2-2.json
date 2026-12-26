@@ -1,0 +1,191 @@
+{
+  "run_id": "f4ce7ba0-2662-42e9-beb2-7e6da42114a8",
+  "task_index": 2,
+  "attempt": 2,
+  "goal": "익산역에서 원광대학교병원까지 버스타고가는법 알려줘.",
+  "started_at": "2026-12-25T22:17:08.240Z",
+  "finished_at": "2026-12-25T22:17:32.300Z",
+  "duration_ms": 24060,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "FINISH",
+  "summary": "익산역에서 원광대학교병원까지 버스로 약 18분 걸립니다. 익산역동부 정류장까지 도보 4분 이동한 뒤 41번 버스를 약 10분 타고, 원광대학교병원에서 하차하면 목적지까지 도보 3분입니다. 현재 안내에는 41번이 07:39 도착 예정이며, 39-1번도 이용할 수 있습니다.",
+  "error_message": null,
+  "final_package": "com.nhn.android.nmap",
+  "final_screen": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"전북 익산시 익산대로 153\"\n[n5]  tap\n  [n6] \"원광대학교병원\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9]  tap\n  [n10] \"더보기\"\n[n11] \"추천출입구\"\n[n12]  tap\n  [n13] \"출입구 변경\"\n[n14] \"대중교통 18분\"\n[n15] \"자동차\" tap\n[n16] \"도보\" tap\n[n17] \"자전거\" tap\n[n18]  tap\n  [n19]  tap\n    [n20] \"전체\"\n  [n21]  tap\n    [n22] \"버스 13\"\n  [n23]  tap\n    [n24] \"지하철 0\"\n  [n25]  tap\n    [n26] \"버스+지하철 0\"\n  [n27]  tap\n    [n28] \"오늘 07:17 출발\"\n  [n29]  tap\n    [n30] \"최적 경로순, 계단 포함\"\n  [n31]  scroll\n    [n32]  tap\n      [n33]  tap\n        [n34] \"광고 이미지\"\n    [n35]  tap\n      [n36] \"최적\"\n      [n37] \"18분\"\n      [n38] \"오전 7:35 - 오전 7:53\"\n      [n39]  tap\n        [n40] \"의견 남기기\"\n      [n41] \"경로 고정\" tap\n      [n42] \"도보 4분 이동, 41 버스 10분 이동, 도보 3분 이동\"\n        [n43] \"4분\"\n        [n44] \"10분\"\n        [n45] \"3분\"\n      [n46] \"일반\"\n      [n47] \"익산역동부\"\n      [n48] \"41\"\n      [n49] \"39-1\"\n      [n50] \"34\"\n      [n51] \"36\"\n      [n52] \"포함 18대\"\n      [n53] \"41\"\n      [n54] \"시간표\"\n      [n55] \"07:39 도착 예정\"\n      [n56] \"39-1\"\n      [n57] \"시간표\"\n      [n58] \"08:08 도착 예정\"\n      [n59]  tap\n        [n60] \"도착정보\"\n      [n61] \"하차\"\n      [n62] \"원광대학교병원\"\n      [n63]  tap\n        [n64] \"바로 안내시작\"\n    [n65]  tap\n      [n66] \"최소환승\"\n      [n67] \"19분\"\n      [n68] \"오전 7:31 - 오전 7:50\"\n      [n69] \"경로 고정\" tap\n      [n70] \"도보 5분 이동, 101 버스 9분 이동, 도보 4분 이동\"\n        [n71] \"5분\"\n        [n72] \"9분\"\n        [n73] \"4분\"\n      [n74] \"일반\"\n      [n75] \"중앙시장입구\"\n      [n76]  tap\n        [n77] \"도착정보\"\n  [n78]  tap\n    [n79] \"새로고침\"\n    [n80] \"14\"\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 26일 (토)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"YouTube\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1703,
+        "tool_call_id": "call_1dELmb7J0xqCgwfRzKMSCUAM",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"익산역에서 원광대학교병원까지의 버스 경로를 확인하기 위해 네이버지도를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1685,
+          "completion_tokens": 52,
+          "total_tokens": 1737
+        }
+      },
+      "tool": {
+        "duration_ms": 18,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.nhn.android.nmap\",\"reason\":\"익산역에서 원광대학교병원까지의 버스 경로를 확인하기 위해 네이버지도를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.nhn.android.nmap"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 66,
+        "text": "[n1] \"시트 크기 조절\"\n[n2] \"익산시 중앙동\"\n[n3]  tap\n  [n4] \"전국 트렌드\"\n[n5]  tap\n  [n6]  scroll\n    [n7]  tap\n      [n8] \"저장 많은\"\n    [n9]  tap\n      [n10] \"리뷰 급증\"\n    [n11]  tap\n      [n12] \"길찾기 많은\"\n    [n13]  tap\n      [n14] \"예약 많은\"\n    [n15]  scroll\n      [n16]  tap\n        [n17] \"1\"\n        [n18] \"오카에리\"\n        [n19] \"일식당\"\n        [n20] \"3.7km\"\n        [n21] \"저장 버튼\" tap\n        [n22] \"영등동 오카에리에서 오뎅나베 먹고 왔어요! 부드럽고 맛있어서 생맥주랑 맥..\"\n      [n23]  tap\n        [n24] \"2\"\n        [n25] \"석암생소금구이 익산영등점\"\n        [n26] \"육류,고기요리\"\n        [n27] \"3.6km\"\n        [n28] \"저장 버튼\" tap\n        [n29] \"고기가 두툼하고 육즙이 가득해서 정말 맛있게 먹었습니다!\"\n      [n30]  tap\n      [n31]  tap\n    [n32] \"이 주변 많이 찾는 장소��\"\n      [n33]  tap\n        [n34] \"정보\"\n    [n35] \"26.12.25.업데이트\"\n[n36] \"발견 탭\"\n[n37] \"예약 탭\" tap\n[n38] \"이동\" tap\n[n39] \"저장 탭\" tap\n[n40] \"마이\" tap\n[n41] \"집으로 가기 전에!\"\n[n42] \"검색 영역\"\n  [n43]  tap\n    [n44] \"네이버지도 검색\"\n  [n45]  tap\n    [n46] \"QR 주문\"\n  [n47]  tap\n    [n48] \"AI 에이전트로 검색\"\n  [n49]  tap\n    [n50] \"길찾기\"\n[n51]  scroll\n  [n52] \"광고, 선물 추첨 중\" tap\n  [n53] \"예약 기획전\" tap\n  [n54] \"음식점\" tap\n  [n55] \"카페\" tap\n[n56] \"지도\"\n  [n57]  tap\n    [n58] \"지도 레이어\"\n  [n59]  tap\n    [n60] \"저장 장소\"\n  [n61]  tap\n    [n62] \"거리뷰 레이어 켜기\"\n  [n63]  tap\n    [n64] \"내 위치로 이동\"\n  [n65]  tap\n    [n66] \"날씨, 특보, -6도, 미세먼지 좋음\"\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1441,
+        "tool_call_id": "call_ZHUcCLfZVRDVRTLgWinV19RE",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n50\",\"reason\":\"출발지와 목적지를 입력해 대중교통 경로를 찾기 위해 길찾기를 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1984,
+          "completion_tokens": 47,
+          "total_tokens": 2031
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n50\",\"reason\":\"출발지와 목적지를 입력해 대중교통 경로를 찾기 위해 길찾기를 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n50 \"길찾기\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 25,
+        "text": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"내위치: 전북 익산시 익산대로 153\"\n[n5]  tap\n  [n6] \"도착지 입력\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9] \"대중교통\"\n[n10] \"자동차\" tap\n[n11] \"도보\" tap\n[n12] \"자전거\" tap\n[n13]  tap\n  [n14] \"집\"\n[n15]  tap\n  [n16] \"회사\"\n[n17]  tap\n  [n18] \"더보기\"\n[n19]  tap\n  [n20] \"저장\"\n[n21]  tap\n  [n22]  tap\n    [n23] \"광고 옵션\"\n  [n24] \"[광고]우리 일상의 든든한 힘! 평생 어부바 신협보험\" tap\n    [n25] \"[광고]우리 일상의 든든한 힘! 평생 어부바 신협보험\"\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1021,
+        "tool_call_id": "call_0BMlljuKVS8H9SBLUny4kjLg",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n6\",\"reason\":\"도착지 입력란을 선택해 원광대학교병원을 검색합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1599,
+          "completion_tokens": 38,
+          "total_tokens": 1637
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n6\",\"reason\":\"도착지 입력란을 선택해 원광대학교병원을 검색합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n6 \"도착지 입력\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 18,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2] \"도착지 입력\" tap edit\n[n3] \"음성 검색\" tap\n[n4]  tap\n  [n5] \"내위치\"\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  tap\n  [n9] \"집\"\n[n10]  tap\n  [n11] \"회사\"\n[n12]  tap\n  [n13] \"더보기\"\n[n14]  tap\n  [n15] \"저장\"\n[n16] \"최근 검색\"\n[n17] \"편집\" tap\n[n18] \"최근 검색한 기록이 없습니다.\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 1094,
+        "tool_call_id": "call_S5VFDFuEURur8xwc9aHFZD2G",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"원광대학교병원\",\"reason\":\"도착지 입력란에 사용자가 요청한 목적지를 입력합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1554,
+          "completion_tokens": 45,
+          "total_tokens": 1599
+        }
+      },
+      "tool": {
+        "duration_ms": 418,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n2\",\"text\":\"원광대학교병원\",\"reason\":\"도착지 입력란에 사용자가 요청한 목적지를 입력합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n2) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 30,
+        "text": "[n1] \"뒤로 가기\" tap\n[n2]  tap\n  [n3] \"내위치\"\n[n4] \"원광대학교병원\" tap edit\n[n5]  tap\n[n6]  tap\n  [n7] \"지도에서 선택\"\n[n8]  scroll\n  [n9]  tap\n    [n10] \"원광대학교병원\"\n    [n11] \"전북 익산시 무왕로 895 원광대학병원\"\n    [n12] \"3km·종합병원·리뷰 999+\"\n  [n13]  tap\n    [n14] \"원광대학교병원 장례문화원\"\n    [n15] \"전북 익산시 익산대로 460 원광대학교\"\n    [n16] \"3.1km·장례식장\"\n  [n17]  tap\n    [n18] \"원광대학교병원\"\n    [n19] \"전북 익산시 무왕로 895 (신동)\"\n    [n20] \"3km·응급의료시설·리뷰 2\"\n  [n21]  tap\n    [n22] \"원광대학교병원본관\"\n    [n23] \"전북 익산시 무왕로 895 원광대학병원\"\n    [n24] \"3km·병의원부속시설·리뷰 3\"\n  [n25]  tap\n    [n26] \"원광대학교병원1주차장\"\n    [n27] \"전북 익산시 무왕로 893\"\n    [n28] \"2.9km·주차장\"\n  [n29]  tap\n    [n30] \"원광대학교병원정문\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1009,
+        "tool_call_id": "call_euFfrjgcZ1hNKSn7R10d8niT",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n9\",\"reason\":\"검색 결과에서 주소가 전북 익산시 무왕로 895로 표시된 원광대학교병원을 목적지로 선택합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1861,
+          "completion_tokens": 51,
+          "total_tokens": 1912
+        }
+      },
+      "tool": {
+        "duration_ms": 102,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n9\",\"reason\":\"검색 결과에서 주소가 전북 익산시 무왕로 895로 표시된 원광대학교병원을 목적지로 선택합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n9) OK"
+      },
+      "screen_after": {
+        "package_name": "com.nhn.android.nmap",
+        "mode": "COMPRESSED",
+        "node_count": 80,
+        "text": "[n1]  tap\n  [n2] \"출발지 도착지 전환\"\n[n3]  tap\n  [n4] \"전북 익산시 익산대로 153\"\n[n5]  tap\n  [n6] \"원광대학교병원\"\n[n7]  tap\n  [n8] \"닫기\"\n[n9]  tap\n  [n10] \"더보기\"\n[n11] \"추천출입구\"\n[n12]  tap\n  [n13] \"출입구 변경\"\n[n14] \"대중교통 18분\"\n[n15] \"자동차\" tap\n[n16] \"도보\" tap\n[n17] \"자전거\" tap\n[n18]  tap\n  [n19]  tap\n    [n20] \"전체\"\n  [n21]  tap\n    [n22] \"버스 13\"\n  [n23]  tap\n    [n24] \"지하철 0\"\n  [n25]  tap\n    [n26] \"버스+지하철 0\"\n  [n27]  tap\n    [n28] \"오늘 07:17 출발\"\n  [n29]  tap\n    [n30] \"최적 경로순, 계단 포함\"\n  [n31]  scroll\n    [n32]  tap\n      [n33]  tap\n        [n34] \"광고 이미지\"\n    [n35]  tap\n      [n36] \"최적\"\n      [n37] \"18분\"\n      [n38] \"오전 7:35 - 오전 7:53\"\n      [n39]  tap\n        [n40] \"의견 남기기\"\n      [n41] \"경로 고정\" tap\n      [n42] \"도보 4분 이동, 41 버스 10분 이동, 도보 3분 이동\"\n        [n43] \"4분\"\n        [n44] \"10분\"\n        [n45] \"3분\"\n      [n46] \"일반\"\n      [n47] \"익산역동부\"\n      [n48] \"41\"\n      [n49] \"39-1\"\n      [n50] \"34\"\n      [n51] \"36\"\n      [n52] \"포함 18대\"\n      [n53] \"41\"\n      [n54] \"시간표\"\n      [n55] \"07:39 도착 예정\"\n      [n56] \"39-1\"\n      [n57] \"시간표\"\n      [n58] \"08:08 도착 예정\"\n      [n59]  tap\n        [n60] \"도착정보\"\n      [n61] \"하차\"\n      [n62] \"원광대학교병원\"\n      [n63]  tap\n        [n64] \"바로 안내시작\"\n    [n65]  tap\n      [n66] \"최소환승\"\n      [n67] \"19분\"\n      [n68] \"오전 7:31 - 오전 7:50\"\n      [n69] \"경로 고정\" tap\n      [n70] \"도보 5분 이동, 101 버스 9분 이동, 도보 4분 이동\"\n        [n71] \"5분\"\n        [n72] \"9분\"\n        [n73] \"4분\"\n      [n74] \"일반\"\n      [n75] \"중앙시장입구\"\n      [n76]  tap\n        [n77] \"도착정보\"\n  [n78]  tap\n    [n79] \"새로고침\"\n    [n80] \"14\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1572,
+        "tool_call_id": "call_5adp0BwZsG5WpQtov48SMiai",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"익산역에서 원광대학교병원까지 버스로 약 18분 걸립니다. 익산역동부 정류장까지 도보 4분 이동한 뒤 41번 버스를 약 10분 타고, 원광대학교병원에서 하차하면 목적지까지 도보 3분입니다. 현재 안내에는 41번이 07:39 도착 예정이며, 39-1번도 이용할 수 있습니다.\",\"reason\":\"네이버지도에서 확인된 버스 경로와 소요시간을 안내합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2360,
+          "completion_tokens": 129,
+          "total_tokens": 2489
+        }
+      },
+      "tool": {
+        "duration_ms": 0,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"익산역에서 원광대학교병원까지 버스로 약 18분 걸립니다. 익산역동부 정류장까지 도보 4분 이동한 뒤 41번 버스를 약 10분 타고, 원광대학교병원에서 하차하면 목적지까지 도보 3분입니다. 현재 안내에는 41번이 07:39 도착 예정이며, 39-1번도 이용할 수 있습니다.\",\"reason\":\"네이버지도에서 확인된 버스 경로와 소요시간을 안내합니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 익산역에서 원광대학교병원까지 버스로 약 18분 걸립니다. 익산역동부 정류장까지 도보 4분 이동한 뒤 41번 버스를 약 10분 타고, 원광대학교병원에서 하차하면 목적지까지 도보 3분입니다. 현재 안내에는 41번이 07:39 도착 예정이며, 39-1번도 이용할 수 있습니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}

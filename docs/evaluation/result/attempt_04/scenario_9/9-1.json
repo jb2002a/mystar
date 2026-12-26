@@ -1,0 +1,191 @@
+{
+  "run_id": "96706da1-869a-452f-936a-c3ef7955f7e2",
+  "task_index": 9,
+  "attempt": 1,
+  "goal": "가까운 동사무소 전화번호 찾아줘.",
+  "started_at": "2026-12-25T22:29:10.239Z",
+  "finished_at": "2026-12-25T22:29:31.036Z",
+  "duration_ms": 20797,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20
+  },
+  "status": "FINISH",
+  "summary": "가까운 동사무소로 표시된 익산시 신동 주민센터의 전화번호는 063-859-3670입니다. 주소는 전북특별자치도 익산시 인북로 353입니다.",
+  "error_message": null,
+  "final_package": "com.google.android.apps.maps",
+  "final_screen": "[n1]  scroll\n  [n2]  scroll\n    [n3]  tap\n      [n4] \"익산시 신동 주민센터\"\n      [n5] \"3.0 stars (2)\"\n      [n6] \"관공서\"\n      [n7] \"·\"\n      [n8] \"Wheelchair accessible\"\n      [n9]  scroll\n        [n10] \"Directions to 익산시 신동 주민센터, 인북로 353\" tap\n        [n11] \"Directions\"\n        [n12] \"Call 익산시 신동 주민센터, 인북로 353\" tap off\n        [n13] \"Call\" off\n        [n14] \"Share 익산시 신동 주민센터\" tap off\n        [n15] \"Share\" off\n        [n16] \"Save 익산시 신동 주민센터 to lists\" tap off\n        [n17] \"Save\" off\n    [n18] \"Overview\"\n    [n19]  tap\n      [n20] \"Reviews\"\n    [n21]  tap\n      [n22] \"Updates\"\n    [n23]  tap\n      [n24] \"About\"\n    [n25]  scroll\n      [n26] \"Address: 대한민국 전북특별자치도 익산시 인북로 353\" tap\n        [n27] \"대한민국 전북특별자치도 익산시 인북로 353\"\n      [n28] \"Activate to expand\" tap\n      [n29] \"Website: iksan.go.kr\" tap\n        [n30] \"iksan.go.kr\"\n      [n31] \"Phone Number: +82 63-859-3670\" tap\n        [n32] \"+82 63-859-3670\"\n      [n33] \"Suggest an edit\" tap\n        [n34] \"Suggest an edit\"\n      [n35]  tap\n        [n36] \"3.0\"\n        [n37] \"3.0 stars\"\n        [n38] \"(2)\"\n        [n39] \"5 stars 50 percent\"\n        [n40] \"4 stars 0 percent\"\n        [n41] \"3 stars 0 percent\"\n        [n42] \"2 stars 0 percent\"\n        [n43] \"1 stars 50 percent\"\n        [n44] \"Reviews are automatically processed to d..\" tap\n      [n45] \"평가 및 리뷰\"\n      [n46] \"Your contributions\" tap\n      [n47]  slider(0/0..5)\n      [n48] \"Add a highlight from a recent visit\"\n      [n49] \"Post a photo update\" tap\n        [n50] \"Post a photo update\"\n      [n51] \"Reviews\"\n      [n52] \"Add review\" tap\n        [n53] \"Add review\"\n      [n54]  tap\n        [n55]  tap\n        [n56] \"최형우\"\n        [n57] \"리뷰 2개\"\n        [n58] \"Overflow menu of review 1 for 익산시 신동 주민센..\" tap\n  [n59]  tap\n    [n60] \"Save\" tap off\n      [n61] \"Save\" off\n    [n62] \"Share\" tap\n      [n63] \"Share\"\n    [n64] \"Close\" tap\n      [n65] \"Close\"\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 26일 (토)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"YouTube\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1431,
+        "tool_call_id": "call_ReSBQUOgAtDqL02sGuRusYue",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.google.android.apps.maps\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 지도 앱을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1678,
+          "completion_tokens": 47,
+          "total_tokens": 1725
+        }
+      },
+      "tool": {
+        "duration_ms": 19,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.google.android.apps.maps\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 지도 앱을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.google.android.apps.maps"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 20,
+        "text": "[n1]  scroll\n  [n2]  scroll\n    [n3] \"Local vibe\"\n    [n4] \"요즘 뜨는 맛집\"\n    [n5]  tap scroll\n      [n6] \"Breakfast in Mexico City. 🍳. CDMX Secre..\" tap\n      [n7] \"멕시코시티: 인기 목록. 🏆. Google Maps. 장소 50곳\" tap\n  [n8]  tap\n    [n9] \"Local vibe\"\n[n10] \"Search here\" tap\n  [n11] \"Search here\"\n[n12] \"Voice search\" tap\n  [n13] \"Voice search\"\n[n14] \"Account and settings.\" tap\n[n15] \"Layers\" tap\n[n16] \"Explore\"\n[n17] \"You\" tap\n[n18] \"Contribute\" tap\n[n19] \"Directions\" tap\n[n20] \"Re-center map to your location\" tap\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1001,
+        "tool_call_id": "call_vtTC6Gq4HySLdFMxHydQsJ2y",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n10\",\"reason\":\"가까운 동사무소를 검색하기 위해 지도 검색창을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1475,
+          "completion_tokens": 41,
+          "total_tokens": 1516
+        }
+      },
+      "tool": {
+        "duration_ms": 107,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n10\",\"reason\":\"가까운 동사무소를 검색하기 위해 지도 검색창을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n10 \"Search here\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 22,
+        "text": "[n1]  scroll\n  [n2]  tap\n    [n3] \"Home\"\n    [n4] \"Set location\"\n  [n5]  tap\n    [n6] \"Work\"\n    [n7] \"Set location\"\n  [n8]  tap\n    [n9] \"음식\"\n    [n10] \"The Yellow Company TOKYO, Azabudai Hills..\"\n[n11] \"Recent\"\n[n12] \"​Suggestions are based on your history Y..\" tap\n[n13]  tap\n  [n14] \"음식\"\n  [n15] \"The Yellow Company TOKYO, Azabudai Hills..\"\n  [n16] \"Closed · Opens 오전 11:00\"\n[n17] \"More from recent history\" tap\n[n18] \"Navigate up\" tap\n[n19]  tap\n  [n20] \"Search here\" tap edit\n[n21] \"Voice search\" tap\n  [n22] \"Voice search\"\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1148,
+        "tool_call_id": "call_VnLsHIRlCXD8zrmOR5Jp8SYs",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n20\",\"text\":\"가까운 동사무소\",\"reason\":\"지도에서 현재 위치 주변의 동사무소를 검색합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1542,
+          "completion_tokens": 46,
+          "total_tokens": 1588
+        }
+      },
+      "tool": {
+        "duration_ms": 421,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n20\",\"text\":\"가까운 동사무소\",\"reason\":\"지도에서 현재 위치 주변의 동사무소를 검색합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n20) OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 7,
+        "text": "[n1]  tap\n  [n2] \"Search for “가까운 동사무소”\"\n[n3] \"Navigate up\" tap\n[n4]  tap\n  [n5] \"가까운 동사무소\" tap edit\n[n6]  tap\n  [n7] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 983,
+        "tool_call_id": "call_uoi7yTcbF1VCRlAG8be1wwWb",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n2\",\"reason\":\"입력한 검색어로 주변 동사무소 검색을 실행합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1457,
+          "completion_tokens": 38,
+          "total_tokens": 1495
+        }
+      },
+      "tool": {
+        "duration_ms": 104,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n2\",\"reason\":\"입력한 검색어로 주변 동사무소 검색을 실행합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n2 \"Search for “가까운 동사무소”\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 74,
+        "text": "[n1]  tap\n  [n2] \"Layers\"\n[n3]  scroll\n  [n4]  tap\n    [n5] \"가까운 동사무소\"\n  [n6] \"Close\" tap\n    [n7] \"Close\"\n  [n8]  scroll\n    [n9]  scroll\n      [n10] \"More filters\" tap\n        [n11] \"More filters\"\n      [n12] \"지금 영업 중\" tap off\n        [n13] \"지금 영업 중\" off\n      [n14] \"휠체어 이용 가능 출입구\" tap off\n        [n15] \"휠체어 이용 가능 출입구\" off\n      [n16] \"More filters\" tap\n        [n17] \"More filters\"\n    [n18]  tap\n      [n19] \"익산시 신동 주민센터\"\n      [n20] \"별 3.0개, 평가 2개\"\n        [n21] \"3.0\"\n      [n22] \"휠체어 이용 가능\"\n      [n23] \"관공서\"\n      [n24] \"대한민국 전북특별자치도 익산시\"\n      [n25]  tap\n        [n26] \"경로\" tap\n        [n27] \"경로\"\n        [n28] \"통화\" tap\n        [n29] \"통화\"\n        [n30] \"공유\" tap\n        [n31] \"공유\"\n        [n32] \"저장\" tap\n        [n33] \"저장\"\n    [n34]  tap\n      [n35] \"영등2동주민센터\"\n      [n36] \"별 4.0개, 평가 2개\"\n        [n37] \"4.0\"\n      [n38] \"휠체어 이용 가능\"\n      [n39] \"관공서\"\n      [n40] \"영업 종료 · 월 오전 9:00에 영업 시작\"\n      [n41] \"대한민국 전북특별자치도 익산시\"\n      [n42]  tap\n        [n43] \"경로\" tap\n        [n44] \"경로\"\n        [n45] \"통화\" tap\n        [n46] \"통화\"\n        [n47] \"공유\" tap\n        [n48] \"공유\"\n        [n49] \"저장\" tap\n        [n50] \"저장\"\n    [n51]  tap\n      [n52] \"영등1동주민센터\"\n      [n53] \"별 4.7개, 평가 3개\"\n        [n54] \"4.7\"\n      [n55] \"휠체어 이용 가능\"\n      [n56] \"관공서\"\n      [n57] \"영업 종료 · 월 오전 9:00에 영업 시작\"\n      [n58] \"대한민국 전북특별자치도 익산시\"\n      [n59]  tap\n        [n60] \"경로\" tap\n        [n61] \"경로\"\n        [n62] \"공유\" tap\n        [n63] \"공유\"\n        [n64] \"저장\" tap\n        [n65] \"저장\"\n    [n66]  tap\n      [n67] \"신동주민센터\"\n      [n68] \"리뷰 없음\"\n      [n69] \"버스 정류장\"\n      [n70] \"익산시\"\n[n71] \"가까운 동사무소\" tap\n  [n72] \"가까운 동사무소\"\n[n73]  tap\n  [n74] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1053,
+        "tool_call_id": "call_V1DL80frwX5QAcMcMkY7ELyt",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n18\",\"reason\":\"가장 가까운 것으로 표시된 익산시 신동 주민센터의 상세 정보에서 전화번호를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2297,
+          "completion_tokens": 46,
+          "total_tokens": 2343
+        }
+      },
+      "tool": {
+        "duration_ms": 107,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n18\",\"reason\":\"가장 가까운 것으로 표시된 익산시 신동 주민센터의 상세 정보에서 전화번호를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n18) OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 65,
+        "text": "[n1]  scroll\n  [n2]  scroll\n    [n3]  tap\n      [n4] \"익산시 신동 주민센터\"\n      [n5] \"3.0 stars (2)\"\n      [n6] \"관공서\"\n      [n7] \"·\"\n      [n8] \"Wheelchair accessible\"\n      [n9]  scroll\n        [n10] \"Directions to 익산시 신동 주민센터, 인북로 353\" tap\n        [n11] \"Directions\"\n        [n12] \"Call 익산시 신동 주민센터, 인북로 353\" tap off\n        [n13] \"Call\" off\n        [n14] \"Share 익산시 신동 주민센터\" tap off\n        [n15] \"Share\" off\n        [n16] \"Save 익산시 신동 주민센터 to lists\" tap off\n        [n17] \"Save\" off\n    [n18] \"Overview\"\n    [n19]  tap\n      [n20] \"Reviews\"\n    [n21]  tap\n      [n22] \"Updates\"\n    [n23]  tap\n      [n24] \"About\"\n    [n25]  scroll\n      [n26] \"Address: 대한민국 전북특별자치도 익산시 인북로 353\" tap\n        [n27] \"대한민국 전북특별자치도 익산시 인북로 353\"\n      [n28] \"Activate to expand\" tap\n      [n29] \"Website: iksan.go.kr\" tap\n        [n30] \"iksan.go.kr\"\n      [n31] \"Phone Number: +82 63-859-3670\" tap\n        [n32] \"+82 63-859-3670\"\n      [n33] \"Suggest an edit\" tap\n        [n34] \"Suggest an edit\"\n      [n35]  tap\n        [n36] \"3.0\"\n        [n37] \"3.0 stars\"\n        [n38] \"(2)\"\n        [n39] \"5 stars 50 percent\"\n        [n40] \"4 stars 0 percent\"\n        [n41] \"3 stars 0 percent\"\n        [n42] \"2 stars 0 percent\"\n        [n43] \"1 stars 50 percent\"\n        [n44] \"Reviews are automatically processed to d..\" tap\n      [n45] \"평가 및 리뷰\"\n      [n46] \"Your contributions\" tap\n      [n47]  slider(0/0..5)\n      [n48] \"Add a highlight from a recent visit\"\n      [n49] \"Post a photo update\" tap\n        [n50] \"Post a photo update\"\n      [n51] \"Reviews\"\n      [n52] \"Add review\" tap\n        [n53] \"Add review\"\n      [n54]  tap\n        [n55]  tap\n        [n56] \"최형우\"\n        [n57] \"리뷰 2개\"\n        [n58] \"Overflow menu of review 1 for 익산시 신동 주민센..\" tap\n  [n59]  tap\n    [n60] \"Save\" tap off\n      [n61] \"Save\" off\n    [n62] \"Share\" tap\n      [n63] \"Share\"\n    [n64] \"Close\" tap\n      [n65] \"Close\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1220,
+        "tool_call_id": "call_AUyWncs45TXfRS4DC1klFj9z",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 익산시 신동 주민센터의 전화번호는 063-859-3670입니다. 주소는 전북특별자치도 익산시 인북로 353입니다.\",\"reason\":\"화면에 표시된 주민센터의 전화번호와 주소를 확인했습니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2277,
+          "completion_tokens": 82,
+          "total_tokens": 2359
+        }
+      },
+      "tool": {
+        "duration_ms": 0,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 익산시 신동 주민센터의 전화번호는 063-859-3670입니다. 주소는 전북특별자치도 익산시 인북로 353입니다.\",\"reason\":\"화면에 표시된 주민센터의 전화번호와 주소를 확인했습니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 가까운 동사무소로 표시된 익산시 신동 주민센터의 전화번호는 063-859-3670입니다. 주소는 전북특별자치도 익산시 인북로 353입니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}
