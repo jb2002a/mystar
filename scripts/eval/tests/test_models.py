@@ -27,12 +27,20 @@ class ModelsTest(unittest.TestCase):
         assert specs[0].adb_check is not None
         self.assertEqual(specs[0].adb_check.kind, "voice_volume_max")
         self.assertTrue(specs[2].require_confirm)
+        self.assertTrue(specs[5].require_confirm)
+        self.assertTrue(specs[7].require_confirm)
         self.assertEqual(specs[2].eval_type, "screen")
+        self.assertEqual(specs[5].eval_type, "screen")
+        self.assertEqual(specs[7].eval_type, "screen")
+        self.assertIsNone(specs[5].adb_check)
+        self.assertIsNone(specs[7].adb_check)
         self.assertEqual(specs[2].optimal_steps, 9)
         self.assertTrue(all(s.eval_type in ("screen", "adb") for s in specs))
         self.assertTrue(specs[0].success_criteria)
         self.assertTrue(specs[0].grounded_criteria)
-        self.assertEqual(specs[5].adb_check.raw["target_hour"], 7)
+        self.assertIsNotNone(specs[6].adb_check)
+        assert specs[6].adb_check is not None
+        self.assertEqual(specs[6].adb_check.raw["baseline"], 1.0)
 
     def test_load_scenario_specs_rejects_invalid_eval_type(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
