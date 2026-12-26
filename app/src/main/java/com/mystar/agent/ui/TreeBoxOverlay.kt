@@ -286,6 +286,7 @@ class TreeBoxOverlay(
             NodeKind.EDIT -> Color.parseColor("#2196F3")
             NodeKind.SCROLL -> Color.parseColor("#FF9800")
             NodeKind.CHECK -> Color.parseColor("#9C27B0")
+            NodeKind.SLIDER -> Color.parseColor("#00BCD4")
             NodeKind.GENERIC -> Color.parseColor("#B0BEC5")
         }
 

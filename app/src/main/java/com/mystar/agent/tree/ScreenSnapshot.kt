@@ -20,6 +20,7 @@ enum class NodeKind {
     EDIT,
     SCROLL,
     CHECK,
+    SLIDER,
     GENERIC,
 }
 
@@ -28,6 +29,7 @@ data class NodeTarget(
     val bounds: NodeBounds,
     val label: String,
     val kind: NodeKind,
+    val rangeInfo: NodeRangeInfo? = null,
 )
 
 data class ScreenSnapshot(

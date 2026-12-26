@@ -141,6 +141,31 @@ class DeviceToolRunnerTest {
 
         val badDir = runner.execute("scroll", """{"direction":"diagonal","reason":"스크롤"}""", sampleSnapshot())
         assertTrue(badDir is ToolResult.Failed)
+
+        val badPercent = runner.execute(
+            "set_slider",
+            """{"node_id":"n1","percent":"120","reason":"범위 초과"}""",
+            sampleSnapshot(),
+        )
+        assertTrue(badPercent is ToolResult.Failed)
+
+        val missingSliderNode = runner.execute(
+            "set_slider",
+            """{"node_id":"n99","percent":"100","reason":"없는 노드"}""",
+            sampleSnapshot(),
+        )
+        assertTrue(missingSliderNode is ToolResult.Failed)
+    }
+
+    @Test(expected = AccessibilityDisconnectedException::class)
+    fun setSlider_whenServiceDisconnected_throws() = runTest {
+        val (runner, _) = runner()
+
+        runner.execute(
+            "set_slider",
+            """{"node_id":"n1","percent":"100","reason":"슬라이더 조절"}""",
+            sampleSnapshot(),
+        )
     }
 
     @Test(expected = AccessibilityDisconnectedException::class)

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Intent
 import android.graphics.Path
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.DisplayMetrics
@@ -14,6 +15,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.round
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -130,6 +132,102 @@ class AgentAccessibilityService : AccessibilityService() {
         }
     }
 
+    /**
+     * 지정 bounds와 일치하는 슬라이더 노드(또는 이를 감싸는 부모 슬라이더)에 ACTION_SET_PROGRESS를 수행한다.
+     */
+    fun setSliderProgress(
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        percent: Float,
+        preferredValue: Float? = null,
+    ): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val clampedPercent = percent.coerceIn(0f, 100f)
+        return try {
+            val found = findSliderActionNode(root, left, top, right, bottom, depth = 0)
+            val actionNode = found.actionNode ?: return false
+            try {
+                performSetProgress(actionNode, clampedPercent, preferredValue)
+            } finally {
+                if (actionNode !== root) actionNode.recycle()
+            }
+        } finally {
+            root.recycle()
+        }
+    }
+
+    private data class SliderSearchResult(
+        val actionNode: AccessibilityNodeInfo?,
+        val matchedBounds: Boolean,
+    )
+
+    private fun findSliderActionNode(
+        node: AccessibilityNodeInfo,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        depth: Int,
+    ): SliderSearchResult {
+        val rect = Rect()
+        node.getBoundsInScreen(rect)
+        val isExactBounds = rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom
+        if (isExactBounds && supportsSetProgress(node)) {
+            return SliderSearchResult(actionNode = node, matchedBounds = true)
+        }
+
+        var childMatchedBounds = isExactBounds
+        if (depth < MAX_SLIDER_SEARCH_DEPTH) {
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                val childResult = findSliderActionNode(child, left, top, right, bottom, depth + 1)
+                if (childResult.actionNode != null) {
+                    if (childResult.actionNode !== child) child.recycle()
+                    return childResult
+                }
+                child.recycle()
+                if (childResult.matchedBounds) {
+                    childMatchedBounds = true
+                    break
+                }
+            }
+        }
+
+        if (childMatchedBounds && supportsSetProgress(node)) {
+            return SliderSearchResult(actionNode = node, matchedBounds = true)
+        }
+        return SliderSearchResult(actionNode = null, matchedBounds = childMatchedBounds)
+    }
+
+    private fun supportsSetProgress(node: AccessibilityNodeInfo): Boolean =
+        node.actionList.any { it.id == AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id }
+
+    private fun performSetProgress(
+        node: AccessibilityNodeInfo,
+        clampedPercent: Float,
+        preferredValue: Float?,
+    ): Boolean {
+        val range = node.rangeInfo
+        val targetValue = when {
+            range != null && range.max > range.min -> {
+                val raw = range.min + (range.max - range.min) * (clampedPercent / 100f)
+                if (range.type == AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT) {
+                    round(raw)
+                } else {
+                    raw
+                }
+            }
+            preferredValue != null -> preferredValue
+            else -> clampedPercent
+        }
+        val args = Bundle().apply {
+            putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, targetValue)
+        }
+        return node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id, args)
+    }
+
     private fun connectionOrNull(): AccessibilityConnection<AgentAccessibilityService>? {
         return (applicationContext as? AccessibilityConnectionOwner)?.accessibilityConnection
     }
@@ -218,5 +316,6 @@ class AgentAccessibilityService : AccessibilityService() {
         private const val EDITABLE_RETRY_COUNT = 5
         private const val SET_TEXT_RETRY_COUNT = 3
         private const val RETRY_SLEEP_MS = 200L
+        private const val MAX_SLIDER_SEARCH_DEPTH = 64
     }
 }

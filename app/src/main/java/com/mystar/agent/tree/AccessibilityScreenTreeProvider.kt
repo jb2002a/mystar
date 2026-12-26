@@ -80,6 +80,17 @@ class AccessibilityScreenTreeProvider(
                 }
             }
         }
+        val rangeInfo = node.rangeInfo?.let { info ->
+            if (info.max > info.min) {
+                NodeRangeInfo(
+                    min = info.min,
+                    max = info.max,
+                    current = info.current,
+                )
+            } else {
+                null
+            }
+        }
         return TreeNodeData(
             className = node.className?.toString().orEmpty(),
             viewIdResourceName = node.viewIdResourceName,
@@ -97,6 +108,7 @@ class AccessibilityScreenTreeProvider(
             isFocusable = node.isFocusable,
             isFocused = node.isFocused,
             isSelected = node.isSelected,
+            rangeInfo = rangeInfo,
             children = children,
         )
     }

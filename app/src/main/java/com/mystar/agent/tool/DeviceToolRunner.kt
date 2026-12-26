@@ -42,6 +42,7 @@ class DeviceToolRunner(
             "input_text" -> executeInputText(args, snapshot)
             "back" -> executeBack()
             "scroll" -> executeScroll(args, snapshot)
+            "set_slider" -> executeSetSlider(args, snapshot)
             "ask_user" -> executeAskUser(args)
             "finish" -> executeFinish(args)
             else -> ToolResult.Failed("알 수 없는 도구: $name")
@@ -130,6 +131,38 @@ class DeviceToolRunner(
             ToolResult.Success("scroll($label, $direction) OK")
         } else {
             ToolResult.Failed("scroll($label, $direction) 실패")
+        }
+    }
+
+    private fun executeSetSlider(args: JsonObject, snapshot: ScreenSnapshot): ToolResult {
+        val rawId = ToolArgParser.requireString(args, "node_id")
+            ?: return ToolResult.Failed("node_id 인자 필요")
+        val id = ToolArgParser.parseNodeId(rawId)
+            ?: return ToolResult.Failed("유효하지 않은 node_id: $rawId")
+        val percent = ToolArgParser.requireFloat(args, "percent")
+            ?: return ToolResult.Failed("percent 인자 필요 (0~100 숫자)")
+        if (percent !in 0f..100f) {
+            return ToolResult.Failed("percent는 0~100 범위만 가능: $percent")
+        }
+        val target = snapshot.nodes[id]
+            ?: return ToolResult.Failed("set_slider(n$id) 실패: 현재 스냅샷에 존재하지 않는 노드")
+        val preferredValue = target.rangeInfo?.let { info ->
+            info.min + (info.max - info.min) * (percent / 100f)
+        }
+        val service = connection.requireService()
+        val described = describeNode(target)
+        val ok = service.setSliderProgress(
+            left = target.bounds.left,
+            top = target.bounds.top,
+            right = target.bounds.right,
+            bottom = target.bounds.bottom,
+            percent = percent,
+            preferredValue = preferredValue,
+        )
+        return if (ok) {
+            ToolResult.Success("set_slider($described, ${percent.toInt()}%) OK")
+        } else {
+            ToolResult.Failed("set_slider($described, ${percent.toInt()}%) 실패 (ACTION_SET_PROGRESS 불가)")
         }
     }
 

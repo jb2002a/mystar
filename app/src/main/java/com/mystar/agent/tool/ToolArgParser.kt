@@ -39,6 +39,10 @@ object ToolArgParser {
     fun optionalString(args: JsonObject, key: String): String? =
         args[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
+    fun requireFloat(args: JsonObject, key: String): Float? =
+        args[key]?.jsonPrimitive?.contentOrNull?.trim()?.toFloatOrNull()
+            ?.takeIf { !it.isNaN() && !it.isInfinite() }
+
     /** "n3", "[n3]", "3" 같은 문자열을 양의 정수 node id로 정규화한다. */
     fun parseNodeId(raw: String): Int? {
         val cleaned = raw

@@ -1,5 +1,7 @@
 package com.mystar.agent.tree
 
+import java.util.Locale
+
 /**
  * 순수 Kotlin 접근성 트리 직렬화기.
  * COMPRESSED: 가시성·화면 내·의미 있는 노드 중심으로 가지치기하고 깊이 들여쓰기를 4단계로 제한한다.
@@ -97,8 +99,9 @@ object ScreenTreeBuilder {
         val desc = node.contentDescription.trim()
         val hasText = text.isNotEmpty()
         val hasDesc = desc.isNotEmpty()
+        val isSlider = isSliderNode(node)
         val isInteractive = node.isClickable || node.isScrollable || node.isEditable ||
-            node.isCheckable || node.isLongClickable
+            node.isCheckable || node.isLongClickable || isSlider
         val isProgress = node.className.contains("ProgressBar")
         val isMeaningful = hasText || hasDesc || isInteractive || isProgress
 
@@ -117,6 +120,7 @@ object ScreenTreeBuilder {
                 sb.append(" progress")
                 onProgress()
             }
+            if (isSlider) sb.append(formatSliderTag(node.rangeInfo))
             if (node.isScrollable) sb.append(" scroll")
             if (node.isCheckable) sb.append(if (node.isChecked) " on" else " off")
             sb.append('\n')
@@ -148,8 +152,9 @@ object ScreenTreeBuilder {
         val desc = node.contentDescription.trim()
         val hasText = text.isNotEmpty()
         val hasDesc = desc.isNotEmpty()
+        val isSlider = isSliderNode(node)
         val isInteractive = node.isClickable || node.isScrollable || node.isEditable ||
-            node.isCheckable || node.isLongClickable
+            node.isCheckable || node.isLongClickable || isSlider
         val isProgress = node.className.contains("ProgressBar")
         val isMeaningful = hasText || hasDesc || isInteractive || isProgress
 
@@ -166,6 +171,7 @@ object ScreenTreeBuilder {
                 bounds = node.bounds,
                 label = label,
                 kind = kind,
+                rangeInfo = node.rangeInfo,
             )
 
             repeat(minOf(depth, MAX_COMPRESSED_INDENT)) { sb.append("  ") }
@@ -176,6 +182,7 @@ object ScreenTreeBuilder {
             if (node.isClickable) sb.append(" tap")
             if (node.isEditable) sb.append(" edit")
             if (isProgress) sb.append(" progress")
+            if (isSlider) sb.append(formatSliderTag(node.rangeInfo))
             if (node.isScrollable) sb.append(" scroll")
             if (node.isCheckable) sb.append(if (node.isChecked) " on" else " off")
             sb.append('\n')
@@ -207,6 +214,7 @@ object ScreenTreeBuilder {
             bounds = node.bounds,
             label = label,
             kind = nodeKindOf(node),
+            rangeInfo = node.rangeInfo,
         )
 
         repeat(depth) { sb.append("  ") }
@@ -230,6 +238,12 @@ object ScreenTreeBuilder {
         if (node.isFocusable) sb.append(" focusable")
         if (node.isFocused) sb.append(" focused")
         if (node.isSelected) sb.append(" selected")
+        node.rangeInfo?.let { info ->
+            sb.append(" range=")
+                .append(formatNumber(info.current)).append('/')
+                .append(formatNumber(info.min)).append("..")
+                .append(formatNumber(info.max))
+        }
         sb.append('\n')
 
         for (child in node.children) {
@@ -237,7 +251,24 @@ object ScreenTreeBuilder {
         }
     }
 
+    private fun isSliderNode(node: TreeNodeData): Boolean =
+        node.rangeInfo != null || node.className.contains("SeekBar")
+
+    private fun formatSliderTag(rangeInfo: NodeRangeInfo?): String =
+        if (rangeInfo != null) {
+            " slider(${formatNumber(rangeInfo.current)}/${formatNumber(rangeInfo.min)}..${formatNumber(rangeInfo.max)})"
+        } else {
+            " slider"
+        }
+
+    private fun formatNumber(value: Float): String {
+        val asInt = value.toInt()
+        if (value == asInt.toFloat()) return asInt.toString()
+        return String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
+    }
+
     private fun nodeKindOf(node: TreeNodeData): NodeKind = when {
+        isSliderNode(node) -> NodeKind.SLIDER
         node.isScrollable -> NodeKind.SCROLL
         node.isClickable -> NodeKind.TAP
         node.isEditable -> NodeKind.EDIT

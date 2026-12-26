@@ -68,6 +68,21 @@ object ToolSchemas {
             ),
         ),
         ToolDefinition(
+            name = "set_slider",
+            description = "slider 마크가 있는 node id의 슬라이더 값을 설정한다. percent(0~100)로 목표 비율을 지정한다. 예: 최소=0, 절반=50, 최대=100",
+            parameters = listOf(
+                ToolParameter(
+                    name = "node_id",
+                    description = "조절할 슬라이더의 node id (예: n11)",
+                ),
+                ToolParameter(
+                    name = "percent",
+                    description = "목표 비율 (0~100 숫자. 최소=0, 최대=100)",
+                ),
+                reasonParam(),
+            ),
+        ),
+        ToolDefinition(
             name = "ask_user",
             description = "전송·결제·구매·가입완료·동의 등 되돌릴 수 없는 탭 직전에 루프를 멈추고 사용자에게 승인/거절을 받는다. " +
                 "단순 정보 질문이나 목록 탭·스크롤·open_app·back에는 쓰지 않는다. " +

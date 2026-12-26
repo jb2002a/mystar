@@ -180,4 +180,37 @@ class ScreenTreeBuilderTest {
         assertEquals("닫기 버튼", snapshot.nodes.getValue(2).label)
         assertFalse(snapshot.nodes.getValue(2).bounds.centerX != 0)
     }
+
+    @Test
+    fun compressedAndRaw_renderSliderWithRangeInfo() {
+        val root = TreeNodeData(
+            className = "android.widget.LinearLayout",
+            bounds = NodeBounds(0, 0, 1080, 1000),
+            children = listOf(
+                TreeNodeData(
+                    className = "android.widget.SeekBar",
+                    contentDescription = "통화 볼륨,",
+                    bounds = NodeBounds(174, 833, 300, 959),
+                    rangeInfo = NodeRangeInfo(min = 1f, max = 15f, current = 3f),
+                ),
+                TreeNodeData(
+                    className = "android.widget.SeekBar",
+                    contentDescription = "밝기",
+                    bounds = NodeBounds(100, 500, 900, 600),
+                ),
+            ),
+        )
+
+        val compressed = ScreenTreeBuilder.build(root, TreeMode.COMPRESSED, "com.android.settings", screenW, screenH)
+        assertEquals(
+            "[n1] \"통화 볼륨,\" slider(3/1..15)\n[n2] \"밝기\" slider\n",
+            compressed.text,
+        )
+        assertEquals(NodeKind.SLIDER, compressed.nodes.getValue(1).kind)
+        assertEquals(NodeRangeInfo(1f, 15f, 3f), compressed.nodes.getValue(1).rangeInfo)
+        assertEquals(NodeKind.SLIDER, compressed.nodes.getValue(2).kind)
+
+        val raw = ScreenTreeBuilder.build(root, TreeMode.RAW, "com.android.settings", screenW, screenH)
+        assertTrue(raw.text.contains("range=3/1..15"))
+    }
 }

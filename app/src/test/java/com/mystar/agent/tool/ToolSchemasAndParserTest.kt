@@ -9,14 +9,14 @@ import org.junit.Test
 class ToolSchemasAndParserTest {
 
     @Test
-    fun definitions_containsExactSevenExpectedTools() {
+    fun definitions_containsExactEightExpectedTools() {
         val names = ToolSchemas.definitions.map { it.name }.toSet()
 
         assertEquals(
-            setOf("open_app", "tap_node", "input_text", "back", "scroll", "ask_user", "finish"),
+            setOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "ask_user", "finish"),
             names,
         )
-        assertEquals(7, ToolSchemas.definitions.size)
+        assertEquals(8, ToolSchemas.definitions.size)
     }
 
     @Test
@@ -66,6 +66,26 @@ class ToolSchemasAndParserTest {
         assertNull(ToolArgParser.parseNodeId("n0"))
         assertNull(ToolArgParser.parseNodeId("-5"))
         assertNull(ToolArgParser.parseNodeId("abc"))
+    }
+
+    @Test
+    fun setSliderSchema_requiresNodeIdPercentAndReason() {
+        val setSlider = ToolSchemas.findByName("set_slider")!!
+        val required = setSlider.parameters.filter { it.required }.map { it.name }
+
+        assertEquals(listOf("node_id", "percent", "reason"), required)
+    }
+
+    @Test
+    fun requireFloat_parsesStringAndNumericJson() {
+        val fromStr = (ToolArgParser.parseObject("""{"percent":"100"}""") as ArgsParseResult.Ok).args
+        assertEquals(100f, ToolArgParser.requireFloat(fromStr, "percent"))
+
+        val fromNum = (ToolArgParser.parseObject("""{"percent":50.5}""") as ArgsParseResult.Ok).args
+        assertEquals(50.5f, ToolArgParser.requireFloat(fromNum, "percent"))
+
+        val invalid = (ToolArgParser.parseObject("""{"percent":"abc"}""") as ArgsParseResult.Ok).args
+        assertNull(ToolArgParser.requireFloat(invalid, "percent"))
     }
 
     @Test
