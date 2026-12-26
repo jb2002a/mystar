@@ -84,8 +84,7 @@ object ToolSchemas {
         ),
         ToolDefinition(
             name = "ask_user",
-            description = "전송·결제·구매·가입완료·동의 등 되돌릴 수 없는 탭 직전에 루프를 멈추고 사용자에게 승인/거절을 받는다. " +
-                "단순 정보 질문이나 목록 탭·스크롤·open_app·back에는 쓰지 않는다. " +
+            description = "저장·전송·결제·신청·삭제처럼 작업을 최종 확정하는 버튼 직전에만 루프를 멈추고 사용자에게 승인/거절을 받는다. " +
                 "거절 시 tap_node하지 말고 finish로 종료. " +
                 "확인 후 실제 탭은 tap_node가 한다. ask_user는 finish가 아니다.",
             parameters = listOf(
