@@ -83,6 +83,13 @@ object ToolSchemas {
             ),
         ),
         ToolDefinition(
+            name = "wait",
+            description = "앱 시작·스플래시·로딩 화면처럼 UI가 아직 준비되지 않았을 때 약 3초 기다린 뒤 화면을 다시 확인한다. 연속 3회까지만 사용할 수 있다.",
+            parameters = listOf(
+                reasonParam(),
+            ),
+        ),
+        ToolDefinition(
             name = "ask_user",
             description = "저장·전송·결제·신청·삭제처럼 작업을 최종 확정하는 버튼 직전에만 루프를 멈추고 사용자에게 승인/거절을 받는다. " +
                 "거절 시 tap_node하지 말고 finish로 종료. " +

@@ -8,6 +8,7 @@ import com.mystar.agent.tree.NodeKind
 import com.mystar.agent.tree.NodeTarget
 import com.mystar.agent.tree.ScreenSnapshot
 import com.mystar.agent.tree.TreeMode
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,6 +41,23 @@ class DeviceToolRunnerTest {
         packageName = "com.example",
         mode = TreeMode.COMPRESSED,
     )
+
+    @Test
+    fun wait_delaysConfiguredDurationAndReturnsSuccess() = runTest {
+        val (runner, _) = runner()
+        val before = currentTime
+
+        val result = runner.execute(
+            "wait",
+            """{"reason":"스플래시 로딩 대기"}""",
+            sampleSnapshot(),
+        )
+
+        val elapsed = currentTime - before
+        assertTrue(result is ToolResult.Success)
+        assertEquals(DeviceToolRunner.DEFAULT_WAIT_DURATION_MS, elapsed)
+        assertTrue(result.output.contains("3000ms"))
+    }
 
     @Test
     fun askUser_approved_returnsSuccess() = runTest {

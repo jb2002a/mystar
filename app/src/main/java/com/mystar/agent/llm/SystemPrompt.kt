@@ -20,6 +20,7 @@ object SystemPrompt {
 - 확인된 내용만 finish(summary)로 1~2문장 한국어로 말한다. 못 찾으면 못 찾았다고 말한다.
 - input_text의 text는 사용자가 말한 문구 그대로.
 - 앱 전환은 back이 아니라 open_app.
+- 앱 시작·스플래시·로딩 화면이면 바로 finish하지 말고 wait로 기다린다.
 """.trimIndent()
 
     /** 기록/추적용 시스템 프롬프트 SHA-256 앞 8자리. */

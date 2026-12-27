@@ -5,6 +5,7 @@ import com.mystar.agent.service.AgentAccessibilityService
 import com.mystar.agent.tree.NodeBounds
 import com.mystar.agent.tree.NodeTarget
 import com.mystar.agent.tree.ScreenSnapshot
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 
 data class SwipePoints(
@@ -15,14 +16,19 @@ data class SwipePoints(
 )
 
 /**
- * 7개 도구를 실행하는 stateless ToolRunner 구현체.
+ * 도구를 실행하는 stateless ToolRunner 구현체.
  * 노드 좌표 조회는 core가 매 라운드 넘겨주는 최신 ScreenSnapshot에서만 수행한다.
  * 접근성 서비스 끊김(AccessibilityDisconnectedException)은 삼키지 않고 core로 전파한다.
  */
 class DeviceToolRunner(
     private val connection: AccessibilityConnection<AgentAccessibilityService>,
     private val hitlPrompter: HitlPrompter,
+    private val waitDurationMs: Long = DEFAULT_WAIT_DURATION_MS,
 ) : ToolRunner {
+
+    init {
+        require(waitDurationMs >= 0L) { "waitDurationMs는 0 이상이어야 합니다: $waitDurationMs" }
+    }
 
     override suspend fun execute(
         name: String,
@@ -43,6 +49,7 @@ class DeviceToolRunner(
             "back" -> executeBack()
             "scroll" -> executeScroll(args, snapshot)
             "set_slider" -> executeSetSlider(args, snapshot)
+            "wait" -> executeWait()
             "ask_user" -> executeAskUser(args)
             "finish" -> executeFinish(args)
             else -> ToolResult.Failed("알 수 없는 도구: $name")
@@ -166,6 +173,11 @@ class DeviceToolRunner(
         }
     }
 
+    private suspend fun executeWait(): ToolResult {
+        delay(waitDurationMs)
+        return ToolResult.Success("wait(${waitDurationMs}ms) OK")
+    }
+
     private suspend fun executeAskUser(args: JsonObject): ToolResult {
         val question = ToolArgParser.requireString(args, "question")
             ?: return ToolResult.Failed("question 인자 필요")
@@ -201,6 +213,7 @@ class DeviceToolRunner(
 
     companion object {
         const val DEFAULT_FINISH_SUMMARY = "작업을 마쳤습니다."
+        const val DEFAULT_WAIT_DURATION_MS = 3_000L
         private const val SWIPE_HALF_FRACTION = 0.30
 
         fun computeSwipePoints(bounds: NodeBounds, direction: String): SwipePoints {

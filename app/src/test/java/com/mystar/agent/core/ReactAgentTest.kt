@@ -566,6 +566,90 @@ class ReactAgentTest {
         assertFalse(agent.isRunning)
     }
 
+    @Test
+    fun wait_blocksAfterMaxConsecutiveWaits_andHintsOnLimit() = runTest {
+        val tree = FakeScreenTreeProvider(listOf(defaultSnapshot("splash")))
+        val llm = FakeLlmClient { index, _ ->
+            when (index) {
+                0, 1, 2, 3 -> toolResponse("c${index + 1}", "wait", """{"reason":"로딩 대기"}""")
+                else -> toolResponse("c5", "finish", """{"summary":"종료","reason":"done"}""")
+            }
+        }
+        val tool = FakeToolRunner { name, _, _ ->
+            when (name) {
+                "wait" -> ToolResult.Success("wait(3000ms) OK")
+                else -> ToolResult.Stop("종료", StopReason.Finished("종료"))
+            }
+        }
+        val logger = RecordingLogger()
+        val agent = ReactAgent(
+            llmClient = llm,
+            screenTreeProvider = tree,
+            toolRunner = tool,
+            appCatalog = FakeAppCatalog(),
+            logger = logger,
+            isAccessibilityConnected = { true },
+        )
+
+        val result = agent.run("스플래시 대기 테스트")
+
+        assertEquals(RunStatus.FINISH, result.status)
+        assertEquals(5, result.rounds)
+        // 4회차 wait는 toolRunner.execute와 waitForStable을 모두 건너뛴다.
+        assertEquals(listOf("wait", "wait", "wait", "finish"), tool.executed.map { it.first })
+        assertEquals(3, tree.waitForStableCount)
+
+        // 3회차 wait 성공 결과에는 상한 도달 힌트가 포함되고, 4회차 wait는 Failed 메시지가 기록된다.
+        val round4Messages = llm.recordedRequests[3].filterIsInstance<ChatMessage.ToolResult>()
+        assertFalse(round4Messages[0].content.contains("연속 wait 3/3 도달"))
+        assertFalse(round4Messages[1].content.contains("연속 wait 3/3 도달"))
+        assertTrue(round4Messages[2].content.contains("연속 wait 3/3 도달"))
+
+        val round5Messages = llm.recordedRequests[4].filterIsInstance<ChatMessage.ToolResult>()
+        assertTrue(round5Messages[3].content.contains("연속 3회까지만 사용할 수 있습니다"))
+    }
+
+    @Test
+    fun wait_resetsCounterAfterOtherTool() = runTest {
+        val tree = FakeScreenTreeProvider(listOf(defaultSnapshot("s0")))
+        val llm = FakeLlmClient { index, _ ->
+            when (index) {
+                0, 1 -> toolResponse("c${index + 1}", "wait", """{"reason":"대기"}""")
+                2 -> toolResponse("c3", "tap_node", """{"node_id":"n1","reason":"버튼 탭"}""")
+                3, 4, 5 -> toolResponse("c${index + 1}", "wait", """{"reason":"대기"}""")
+                else -> toolResponse("c7", "finish", """{"summary":"완료","reason":"done"}""")
+            }
+        }
+        val tool = FakeToolRunner { name, _, _ ->
+            when (name) {
+                "wait" -> ToolResult.Success("wait(3000ms) OK")
+                "tap_node" -> ToolResult.Success("tap OK")
+                else -> ToolResult.Stop("완료", StopReason.Finished("완료"))
+            }
+        }
+        val agent = ReactAgent(
+            llmClient = llm,
+            screenTreeProvider = tree,
+            toolRunner = tool,
+            appCatalog = FakeAppCatalog(),
+            isAccessibilityConnected = { true },
+        )
+
+        val result = agent.run("wait 리셋 테스트")
+
+        assertEquals(RunStatus.FINISH, result.status)
+        assertEquals(
+            listOf("wait", "wait", "tap_node", "wait", "wait", "wait", "finish"),
+            tool.executed.map { it.first },
+        )
+        assertEquals(6, tree.waitForStableCount)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun agentRunConfig_rejectsNegativeMaxConsecutiveWaits() {
+        AgentRunConfig(maxConsecutiveWaits = -1)
+    }
+
     private companion object {
         fun defaultSnapshot(text: String): ScreenSnapshot = ScreenSnapshot(
             text = text,

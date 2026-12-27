@@ -9,14 +9,14 @@ import org.junit.Test
 class ToolSchemasAndParserTest {
 
     @Test
-    fun definitions_containsExactEightExpectedTools() {
+    fun definitions_containsExactNineExpectedTools() {
         val names = ToolSchemas.definitions.map { it.name }.toSet()
 
         assertEquals(
-            setOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "ask_user", "finish"),
+            setOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "wait", "ask_user", "finish"),
             names,
         )
-        assertEquals(8, ToolSchemas.definitions.size)
+        assertEquals(9, ToolSchemas.definitions.size)
     }
 
     @Test
@@ -74,6 +74,14 @@ class ToolSchemasAndParserTest {
         val required = setSlider.parameters.filter { it.required }.map { it.name }
 
         assertEquals(listOf("node_id", "percent", "reason"), required)
+    }
+
+    @Test
+    fun waitSchema_requiresOnlyReason() {
+        val wait = ToolSchemas.findByName("wait")!!
+        val required = wait.parameters.filter { it.required }.map { it.name }
+
+        assertEquals(listOf("reason"), required)
     }
 
     @Test

@@ -123,7 +123,7 @@ class OpenAiCodecTest {
     }
 
     @Test
-    fun encodeRequestJson_includesAllEightToolsAndToolChoiceRequired() {
+    fun encodeRequestJson_includesAllNineToolsAndToolChoiceRequired() {
         val root = OpenAiCodec.encodeRequestJson(
             config = validConfig(temperature = 0.2),
             messages = listOf(ChatMessage.User("테스트")),
@@ -135,10 +135,10 @@ class OpenAiCodecTest {
         assertEquals(0.2, root["temperature"]!!.jsonPrimitive.double, 0.0001)
 
         val tools = root["tools"]!!.jsonArray
-        assertEquals(8, tools.size)
+        assertEquals(9, tools.size)
         val names = tools.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }
         assertEquals(
-            listOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "ask_user", "finish"),
+            listOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "wait", "ask_user", "finish"),
             names,
         )
         assertTrue(tools.all { it.jsonObject["type"]!!.jsonPrimitive.content == "function" })

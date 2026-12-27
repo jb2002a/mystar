@@ -8,9 +8,13 @@ data class AgentRunConfig(
     val treeMode: TreeMode = TreeMode.COMPRESSED,
     val screenHistoryMode: ScreenHistoryMode = ScreenHistoryMode.EPHEMERAL,
     val maxRounds: Int = 20,
+    val maxConsecutiveWaits: Int = 3,
 ) {
     init {
         require(maxRounds > 0) { "maxRounds는 1 이상이어야 합니다: $maxRounds" }
+        require(maxConsecutiveWaits >= 0) {
+            "maxConsecutiveWaits는 0 이상이어야 합니다: $maxConsecutiveWaits"
+        }
     }
 }
 

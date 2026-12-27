@@ -84,6 +84,8 @@ class ReactAgent(
                     initialAppCatalog = catalog,
                 )
 
+                var consecutiveWaits = 0
+
                 // 4. ReAct 메인 루프 (최대 config.maxRounds회)
                 for (round in 1..config.maxRounds) {
                     currentCoroutineContext().ensureActive()
@@ -102,9 +104,22 @@ class ReactAgent(
                     val call = response.toolCall
                     logger.safeNotify { onToolStarted(round, call) }
                     val toolStart = clockMs()
-                    val toolResult = toolRunner.execute(call.name, call.argumentsJson, currentSnapshot)
+                    val toolResult = if (call.name == WAIT_TOOL_NAME && consecutiveWaits >= config.maxConsecutiveWaits) {
+                        ToolResult.Failed(
+                            "wait는 연속 ${config.maxConsecutiveWaits}회까지만 사용할 수 있습니다. " +
+                                "다른 도구를 사용하거나 진행할 수 없으면 finish로 종료하라.",
+                        )
+                    } else {
+                        toolRunner.execute(call.name, call.argumentsJson, currentSnapshot)
+                    }
                     val toolDuration = (clockMs() - toolStart).coerceAtLeast(0L)
                     logger.safeNotify { onToolFinished(round, call, toolResult, toolDuration) }
+
+                    consecutiveWaits = when {
+                        call.name != WAIT_TOOL_NAME -> 0
+                        toolResult is ToolResult.Success -> consecutiveWaits + 1
+                        else -> consecutiveWaits
+                    }
 
                     // 4-3. [Observe] 다음 라운드용 화면·히스토리 갱신(stop시 종료)
                     when (toolResult) {
@@ -133,7 +148,16 @@ class ReactAgent(
                             }
                             currentSnapshot = screenTreeProvider.capture(config.treeMode)
                             logger.safeNotify { onScreenRefreshed(round, currentSnapshot) }
-                            history.appendTurn(response, toolResult.output, currentSnapshot.text)
+                            val historyOutput = if (
+                                call.name == WAIT_TOOL_NAME &&
+                                toolResult is ToolResult.Success &&
+                                consecutiveWaits >= config.maxConsecutiveWaits
+                            ) {
+                                "${toolResult.output} (연속 wait $consecutiveWaits/${config.maxConsecutiveWaits} 도달: 다음 턴에는 wait 대신 다른 행동 또는 finish 선택)"
+                            } else {
+                                toolResult.output
+                            }
+                            history.appendTurn(response, historyOutput, currentSnapshot.text)
                         }
                     }
                 }
@@ -174,5 +198,9 @@ class ReactAgent(
             errorMessage = finalError,
             rounds = completedRounds,
         )
+    }
+
+    private companion object {
+        const val WAIT_TOOL_NAME = "wait"
     }
 }
