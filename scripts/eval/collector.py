@@ -24,6 +24,7 @@ class CollectOptions:
     tree_mode: str = "COMPRESSED"
     history_mode: str = "EPHEMERAL"
     max_rounds: int = 20
+    reasoning_effort: str = "medium"
     run_timeout_sec: float = 180.0
     ready_timeout_sec: float = 60.0
     poll_interval_sec: float = 2.0
@@ -34,7 +35,6 @@ class CollectOptions:
     avd_name: str | None = None
     restart_emulator_on_failure: bool = True
     emulator_boot_timeout_sec: float = 120.0
-    emulator_no_audio: bool = True
     emulator_no_boot_anim: bool = True
     disable_animations: bool = True
 
@@ -134,7 +134,6 @@ def _recover_emulator(
             avd_name=avd_name,
             serial=serial,
             snapshot_name=snapshot_arg,
-            no_audio=options.emulator_no_audio,
             no_boot_anim=options.emulator_no_boot_anim,
         )
     except AdbError as exc:
@@ -295,6 +294,7 @@ def _collect_single_run(
         tree_mode=options.tree_mode,
         history_mode=options.history_mode,
         max_rounds=options.max_rounds,
+        reasoning_effort=options.reasoning_effort,
     )
     if not start_resp.started:
         raise AdbError(f"EVAL_START 거절됨: {start_resp.reason or 'unknown'}")

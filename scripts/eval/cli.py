@@ -32,6 +32,8 @@ _DEFAULT_SNAPSHOT = "test_host_snap"
 _DEFAULT_RESULT_ROOT = "docs/evaluation/result"
 _DEFAULT_SPECS_PATH = "docs/evaluation/scenario_specs.json"
 _DEFAULT_EMULATOR_BOOT_TIMEOUT_SEC = 120.0
+_DEFAULT_REASONING_EFFORT = "medium"
+_VALID_REASONING_EFFORTS = ("none", "low", "medium", "high")
 
 
 def _default_adb_factory(repo_root: Path) -> AdbClient:
@@ -70,6 +72,14 @@ def _normalize_history_mode(raw: str) -> str:
     if cleaned in ("accumulate", "accumulated"):
         return "ACCUMULATE"
     raise ValueError(f"지원하지 않는 history-mode 값입니다: {raw!r}")
+
+
+def _normalize_reasoning_effort(raw: str) -> str:
+    """CLI `--reasoning-effort` 값을 소문자 문자열로 정규화하고 검증한다."""
+    cleaned = raw.strip().lower()
+    if cleaned in _VALID_REASONING_EFFORTS:
+        return cleaned
+    raise ValueError(f"지원하지 않는 reasoning-effort 값입니다: {raw!r}")
 
 
 def _resolve_specs_path(raw: str, repo_root: Path) -> Path:
@@ -145,6 +155,13 @@ def _add_collect_arguments(parser: argparse.ArgumentParser) -> None:
         type=int,
         default=20,
         help="단일 실행의 최대 라운드 수 (기본값: 20).",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str.lower,
+        choices=_VALID_REASONING_EFFORTS,
+        default=_DEFAULT_REASONING_EFFORT,
+        help=f"에이전트 LLM reasoning_effort 수준: none, low, medium, high (기본값: {_DEFAULT_REASONING_EFFORT}).",
     )
     parser.add_argument(
         "--run-timeout",
@@ -274,7 +291,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     start_emu_parser = subparsers.add_parser(
         "start-emulator",
-        help="경량화 옵션(-no-audio, -no-boot-anim, 애니메이션 off)으로 에뮬레이터를 기동합니다.",
+        help="경량화 옵션(-no-boot-anim, 애니메이션 off)으로 에뮬레이터를 기동합니다.",
     )
     start_emu_parser.add_argument(
         "--avd",
@@ -339,6 +356,7 @@ def _execute_collect(
         tree_mode=_normalize_tree_mode(args.tree_mode),
         history_mode=_normalize_history_mode(args.history_mode),
         max_rounds=args.max_rounds,
+        reasoning_effort=_normalize_reasoning_effort(args.reasoning_effort),
         run_timeout_sec=args.run_timeout,
         max_retries=args.max_retries,
         avd_name=args.avd,
@@ -440,7 +458,6 @@ def _execute_start_emulator(
         avd_name=avd_name,
         serial=args.serial,
         snapshot_name=args.snapshot,
-        no_audio=True,
         no_boot_anim=True,
     )
 

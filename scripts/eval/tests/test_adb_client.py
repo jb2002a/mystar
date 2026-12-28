@@ -144,6 +144,7 @@ class AdbClientTest(unittest.TestCase):
             tree_mode="compressed",
             history_mode="accumulated",
             max_rounds=15,
+            reasoning_effort="HIGH",
         )
         self.assertTrue(resp.started)
         self.assertEqual(resp.reason, "")
@@ -160,6 +161,7 @@ class AdbClientTest(unittest.TestCase):
         self.assertEqual(start_cmd[start_cmd.index("tree_mode") + 1], "COMPRESSED")
         self.assertEqual(start_cmd[start_cmd.index("history_mode") + 1], "ACCUMULATED")
         self.assertEqual(start_cmd[start_cmd.index("max_rounds") + 1], "15")
+        self.assertEqual(start_cmd[start_cmd.index("reasoning_effort") + 1], "high")
 
         st = client.get_status("emulator-5554")
         self.assertEqual(recorded[1][:3], ["adb", "-s", "emulator-5554"])
@@ -375,12 +377,12 @@ class AdbClientTest(unittest.TestCase):
                 "Medium_Phone_API_37.0",
                 "-port",
                 "5556",
-                "-no-audio",
                 "-no-boot-anim",
                 "-snapshot",
                 "eval_base",
             ],
         )
+        self.assertNotIn("-no-audio", spawned[0][0])
         self.assertNotIn("-no-window", spawned[0][0])
         self.assertNotIn("-no-snapshot-save", spawned[0][0])
         self.assertEqual(spawned[0][1]["stdout"], subprocess.DEVNULL)
@@ -411,7 +413,6 @@ class AdbClientTest(unittest.TestCase):
             "test",
             "emulator-5554",
             snapshot_name="eval_base_angle",
-            no_audio=False,
             no_boot_anim=False,
         )
         self.assertEqual(

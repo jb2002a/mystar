@@ -203,11 +203,16 @@ class CliTest(unittest.TestCase):
         self.assertEqual(args.history_mode, "accumulated")
         self.assertEqual(args.tree_mode, "raw")
 
-        # --repeat 기본값은 3회로 고정되어 있어야 한다.
+        # --repeat 기본값은 3회, --reasoning-effort 기본값은 medium으로 고정되어 있어야 한다.
         default_run_args = parser.parse_args(["run"])
         default_collect_args = parser.parse_args(["collect"])
         self.assertEqual(default_run_args.repeat, 3)
         self.assertEqual(default_collect_args.repeat, 3)
+        self.assertEqual(default_run_args.reasoning_effort, "medium")
+        self.assertEqual(default_collect_args.reasoning_effort, "medium")
+        self.assertEqual(parser.parse_args(["run", "--reasoning-effort", "NONE"]).reasoning_effort, "none")
+        with self.assertRaises(SystemExit):
+            parser.parse_args(["run", "--reasoning-effort", "minimal"])
 
     def test_collect_and_run_forward_normalized_accumulated_history_mode(self) -> None:
         """`collect`와 `run` 모두 `--history-mode accumulated`/`accumulate`를 `ACCUMULATE`로 정규화해 전달해야 한다."""
@@ -244,6 +249,7 @@ class CliTest(unittest.TestCase):
                 tree_mode: str = "COMPRESSED",
                 history_mode: str = "EPHEMERAL",
                 max_rounds: int = 20,
+                reasoning_effort: str = "medium",
             ) -> EvalStartResponse:
                 self.started_calls.append(
                     {
@@ -252,6 +258,7 @@ class CliTest(unittest.TestCase):
                         "tree_mode": tree_mode,
                         "history_mode": history_mode,
                         "max_rounds": max_rounds,
+                        "reasoning_effort": reasoning_effort,
                     }
                 )
                 return EvalStartResponse(True)
@@ -294,6 +301,7 @@ class CliTest(unittest.TestCase):
             self.assertEqual(rc_collect, 0)
             self.assertEqual(len(stub_collect.started_calls), 1)
             self.assertEqual(stub_collect.started_calls[0]["history_mode"], "ACCUMULATE")
+            self.assertEqual(stub_collect.started_calls[0]["reasoning_effort"], "medium")
             self.assertTrue((Path(tmp) / "collect_acc" / "scenario_2" / "2-1.json").exists())
 
             stub_run = _StubAdb()
@@ -318,6 +326,8 @@ class CliTest(unittest.TestCase):
                     tmp,
                     "--history-mode",
                     "accumulate",
+                    "--reasoning-effort",
+                    "low",
                     "--judge-model",
                     "test-model",
                     "--judge-base-url",
@@ -331,6 +341,7 @@ class CliTest(unittest.TestCase):
             self.assertEqual(rc_run, 0)
             self.assertEqual(len(stub_run.started_calls), 1)
             self.assertEqual(stub_run.started_calls[0]["history_mode"], "ACCUMULATE")
+            self.assertEqual(stub_run.started_calls[0]["reasoning_effort"], "low")
             self.assertTrue((Path(tmp) / "run_acc" / "eval_report.json").exists())
             self.assertTrue((Path(tmp) / "run_acc" / "eval_report.md").exists())
 
@@ -430,7 +441,6 @@ class CliTest(unittest.TestCase):
                 serial: str,
                 snapshot_name: str | None = None,
                 *,
-                no_audio: bool = True,
                 no_boot_anim: bool = True,
             ) -> None:
                 self.started.append(
@@ -438,7 +448,6 @@ class CliTest(unittest.TestCase):
                         "avd_name": avd_name,
                         "serial": serial,
                         "snapshot_name": snapshot_name,
-                        "no_audio": no_audio,
                         "no_boot_anim": no_boot_anim,
                     }
                 )
@@ -462,7 +471,6 @@ class CliTest(unittest.TestCase):
                 "avd_name": "test",
                 "serial": "emulator-5554",
                 "snapshot_name": "test_host_snap",
-                "no_audio": True,
                 "no_boot_anim": True,
             },
         )
@@ -490,7 +498,6 @@ class CliTest(unittest.TestCase):
                 "avd_name": "test",
                 "serial": "emulator-5556",
                 "snapshot_name": "eval_base_angle",
-                "no_audio": True,
                 "no_boot_anim": True,
             },
         )

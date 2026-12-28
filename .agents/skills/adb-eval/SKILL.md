@@ -48,7 +48,7 @@ python -m scripts.eval stop
 
 ### `start-emulator` — 에뮬레이터 기동
 
-기본으로 `-no-audio -no-boot-anim` 및 `quickbootChoice.ini`(`saveOnExit = false`)를 적용해 GUI 창으로 기동하고, `sys.boot_completed=1`(최대 `120s`)까지 대기한 뒤 시스템 애니메이션을 `0`으로 끕니다.
+기본으로 `-no-boot-anim` 및 `quickbootChoice.ini`(`saveOnExit = false`)를 적용해 GUI 창으로 기동하고, `sys.boot_completed=1`(최대 `120s`)까지 대기한 뒤 시스템 애니메이션을 `0`으로 끕니다.
 
 ```powershell
 # 기본 기동 (AVD 1개면 자동 선택, emulator-5554, 스냅샷 test_host_snap)
@@ -91,6 +91,10 @@ python -m scripts.eval run --tasks 1,3-5,8 --repeat 3 --attempt-name attempt_03
 
 # Ablation 실험 (RAW 트리 / ACCUMULATE 히스토리)
 python -m scripts.eval run --tasks 6,7 --repeat 3 --tree-mode raw --history-mode accumulated --attempt-name ablation_raw_acc
+
+# reasoning_effort 비교 실험 (기본값: medium)
+python -m scripts.eval run --tasks 5 --repeat 3 --reasoning-effort low --attempt-name effort_low
+python -m scripts.eval run --tasks 5 --repeat 3 --reasoning-effort none --attempt-name effort_none
 
 # 스냅샷 복원 생략 모드 (디버깅용)
 python -m scripts.eval run --tasks 1 --repeat 1 --snapshot none --attempt-name debug_nosnap
@@ -144,6 +148,7 @@ python -m scripts.eval evaluate --attempt-name attempt_02 --judge-model <MODEL>
 | `--tree-mode` | `compressed` | 화면 트리 모드: `compressed` \| `raw` |
 | `--history-mode` | `ephemeral` | 화면 히스토리 모드: `ephemeral` \| `accumulated` \| `accumulate` |
 | `--max-rounds` | `20` | 단일 실행 최대 라운드 수 |
+| `--reasoning-effort` | `medium` | 에이전트 LLM `reasoning_effort`: `none` \| `low` \| `medium` \| `high` (`none`일 때만 `temperature` 전송) |
 | `--run-timeout` | `180.0` | 단일 실행 타임아웃(초). 초과 시 `EVAL_STOP` 후 부분 결과 회수 |
 | `--max-retries` | `2` | 복구 가능한 ADB/인프라 오류 시 런당 재시도 횟수 (`0`은 비활성화) |
 | `--avd` | 자동 감지 | 3단계 복구(에뮬레이터 재기동) 시 사용할 AVD 이름 |

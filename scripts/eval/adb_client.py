@@ -483,7 +483,6 @@ class AdbClient:
         serial: str,
         snapshot_name: str | None = None,
         *,
-        no_audio: bool = True,
         no_boot_anim: bool = True,
     ) -> None:
         """백그라운드에서 지정 AVD와 포트로 경량화 옵션을 적용해 에뮬레이터를 기동한다."""
@@ -504,8 +503,6 @@ class AdbClient:
             "-port",
             str(port),
         ]
-        if no_audio:
-            cmd.append("-no-audio")
         if no_boot_anim:
             cmd.append("-no-boot-anim")
         cleaned_snapshot = (snapshot_name or "").strip()
@@ -607,6 +604,7 @@ class AdbClient:
         tree_mode: str = "COMPRESSED",
         history_mode: str = "EPHEMERAL",
         max_rounds: int = 20,
+        reasoning_effort: str = "medium",
     ) -> EvalStartResponse:
         """한글 goal을 Base64 인코딩해 `EVAL_START` 브로드캐스트로 평가 실행을 시작한다."""
         goal_b64 = base64.b64encode(goal.encode("utf-8")).decode("ascii")
@@ -617,6 +615,7 @@ class AdbClient:
             "--es", "tree_mode", tree_mode.strip().upper(),
             "--es", "history_mode", history_mode.strip().upper(),
             "--ei", "max_rounds", str(max_rounds),
+            "--es", "reasoning_effort", reasoning_effort.strip().lower(),
         ]
         pairs = self._send_broadcast(serial, ACTION_EVAL_START, extra_args=extra_args)
         if "started" not in pairs:

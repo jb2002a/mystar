@@ -112,7 +112,6 @@ class FakeAdbClient:
         serial: str,
         snapshot_name: str | None = None,
         *,
-        no_audio: bool = True,
         no_boot_anim: bool = True,
     ) -> None:
         self.events.append(f"start_emulator:{avd_name}:{snapshot_name}")
@@ -121,7 +120,6 @@ class FakeAdbClient:
                 "avd_name": avd_name,
                 "serial": serial,
                 "snapshot_name": snapshot_name,
-                "no_audio": no_audio,
                 "no_boot_anim": no_boot_anim,
             }
         )
@@ -759,8 +757,7 @@ class CollectorTest(unittest.TestCase):
                     serial="emulator-5554",
                     repeat=1,
                     max_retries=2,
-                    emulator_no_audio=False,
-                    emulator_no_boot_anim=True,
+                    emulator_no_boot_anim=False,
                     disable_animations=False,
                 ),
                 sleep_fn=lambda _: None,
@@ -775,8 +772,7 @@ class CollectorTest(unittest.TestCase):
                     "avd_name": "test",
                     "serial": "emulator-5554",
                     "snapshot_name": "test_host_snap",
-                    "no_audio": False,
-                    "no_boot_anim": True,
+                    "no_boot_anim": False,
                 },
             )
             self.assertNotIn("disable_animations", fake.events)
