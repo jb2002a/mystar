@@ -1,0 +1,256 @@
+{
+  "run_id": "3f6fc8b7-34ed-4fdb-9928-e719ec05eef7",
+  "task_index": 9,
+  "attempt": 2,
+  "goal": "가까운 동사무소 전화번호 찾아줘.",
+  "started_at": "2026-12-27T22:57:49.283Z",
+  "finished_at": "2026-12-27T22:58:17.858Z",
+  "duration_ms": 28575,
+  "config": {
+    "tree_mode": "COMPRESSED",
+    "screen_history_mode": "EPHEMERAL",
+    "max_rounds": 20,
+    "reasoning_effort": "low"
+  },
+  "status": "FINISH",
+  "summary": "가까운 동사무소로 표시된 평화2동주민센터의 전화번호는 063-220-5610입니다. 주소는 전북특별자치도 전주시 완산구 평화동1가 720-4입니다.",
+  "error_message": null,
+  "final_package": "com.google.android.apps.maps",
+  "final_screen": "[n1] \"View Street view imagery for 평화2동주민센터\" tap\n[n2]  scroll\n  [n3]  scroll\n    [n4]  tap\n      [n5] \"평화2동주민센터\"\n      [n6] \"4.0 stars (8)\"\n      [n7] \"영업 종료 · 오전 9:00에 영업 시작\"\n      [n8]  scroll\n        [n9] \"Directions to 평화2동주민센터, 평화동1가 720-4\" tap\n        [n10] \"Directions\"\n        [n11] \"Call 평화2동주민센터, 평화동1가 720-4\" tap off\n        [n12] \"Call\" off\n        [n13] \"Share 평화2동주민센터\" tap off\n        [n14] \"Share\" off\n        [n15] \"Save 평화2동주민센터 to lists\" tap off\n        [n16] \"Save\" off\n    [n17] \"Overview\"\n    [n18]  tap\n      [n19] \"Reviews\"\n    [n20]  tap\n      [n21] \"Updates\"\n    [n22]  tap\n      [n23] \"About\"\n    [n24]  scroll\n      [n25]  tap\n        [n26] \"영업 종료 · 오전 9:00에 영업 시작\"\n      [n27] \"Address: 대한민국 전북특별자치도 전주시 완산구 평화동1가 720-..\" tap\n        [n28] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 720-4\"\n      [n29] \"Activate to expand\" tap\n      [n30] \"Phone Number: +82 63-220-5610\" tap\n        [n31] \"+82 63-220-5610\"\n      [n32] \"Suggest an edit\" tap\n        [n33] \"Suggest an edit\"\n      [n34] \"Popular times\"\n      [n35]  tap off\n        [n36] \"Mondays\"\n      [n37]  tap\n        [n38] \"Popular times chart is based on historic..\"\n  [n39]  tap\n    [n40] \"Save\" tap off\n      [n41] \"Save\" off\n    [n42] \"Share\" tap\n      [n43] \"Share\"\n    [n44] \"Close\" tap\n      [n45] \"Close\"\n[n46] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길 평화2동주민센..\" tap\n  [n47] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길 평화2동주민센..\"\n[n48]  tap\n  [n49] \"Clear\"\n",
+  "initial_screen": {
+    "package_name": "com.google.android.apps.nexuslauncher",
+    "mode": "COMPRESSED",
+    "node_count": 18,
+    "text": "[n1]  scroll\n  [n2] \"한눈에 보기\" scroll\n    [n3]  tap\n      [n4] \"12월 28일 (월)\" tap\n  [n5] \"Play 스토어\" tap\n  [n6] \"Gmail\" tap\n  [n7] \"포토\" tap\n  [n8] \"YouTube\" tap\n[n9] \"홈\"\n[n10] \"휴대전화\" tap\n[n11] \"메시지\" tap\n[n12] \"Chrome\" tap\n[n13] \"배달의민족\" tap\n[n14] \"Google\"\n  [n15] \"Google 검색\" tap\n  [n16] \"Google 앱\" tap\n  [n17] \"음성 검색\" tap\n  [n18] \"카메라 검색\" tap\n"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "duration_ms": 1651,
+        "tool_call_id": "call_d9ec9bb4979a4c7394e4fba3dca64a53",
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.google.android.apps.maps\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 지도 앱을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1764,
+          "completion_tokens": 70,
+          "total_tokens": 1834,
+          "reasoning_tokens": 20
+        }
+      },
+      "tool": {
+        "duration_ms": 22,
+        "tool_name": "open_app",
+        "arguments_json": "{\"package\":\"com.google.android.apps.maps\",\"reason\":\"가까운 동사무소의 위치와 전화번호를 찾기 위해 지도 앱을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "앱 실행: com.google.android.apps.maps"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 20,
+        "text": "[n1]  scroll\n  [n2]  scroll\n    [n3] \"Local vibe\"\n    [n4] \"요즘 뜨는 맛집\"\n    [n5]  tap scroll\n      [n6] \"Breakfast in Mexico City. 🍳. CDMX Secre..\" tap\n      [n7] \"멕시코시티: 인기 목록. 🏆. Google Maps. 장소 50곳\" tap\n  [n8]  tap\n    [n9] \"Local vibe\"\n[n10] \"Search here\" tap\n  [n11] \"Search here\"\n[n12] \"Voice search\" tap\n  [n13] \"Voice search\"\n[n14] \"Account and settings.\" tap\n[n15] \"Layers\" tap\n[n16] \"Explore\"\n[n17] \"You\" tap\n[n18] \"Contribute\" tap\n[n19] \"Directions\" tap\n[n20] \"Re-center map to your location\" tap\n"
+      }
+    },
+    {
+      "round": 2,
+      "llm": {
+        "duration_ms": 1563,
+        "tool_call_id": "call_d58c335880e8436fb5b13693d31dbffc",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n10\",\"reason\":\"지도에서 주변 동사무소를 검색하기 위해 검색창을 엽니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1581,
+          "completion_tokens": 53,
+          "total_tokens": 1634,
+          "reasoning_tokens": 10
+        }
+      },
+      "tool": {
+        "duration_ms": 108,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n10\",\"reason\":\"지도에서 주변 동사무소를 검색하기 위해 검색창을 엽니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n10 \"Search here\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 35,
+        "text": "[n1]  scroll\n  [n2]  tap\n    [n3] \"Home\"\n    [n4] \"Set location\"\n  [n5]  tap\n    [n6] \"Work\"\n    [n7] \"Set location\"\n  [n8]  tap\n    [n9] \"음식\"\n    [n10] \"The Yellow Company TOKYO, Azabudai Hills..\"\n[n11] \"Recent\"\n[n12] \"​Suggestions are based on your history Y..\" tap\n[n13]  tap\n  [n14] \"평화2동주민센터\"\n  [n15] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길\"\n  [n16] \"Closed · Opens 오전 9:00\"\n[n17]  tap\n  [n18] \"원광대학교병원\"\n  [n19] \"대한민국 전북특별자치도 익산시 신동 무왕로\"\n  [n20] \"Closed · Opens 오전 8:30\"\n[n21]  tap\n  [n22] \"익산역 서측주차장\"\n  [n23] \"대한민국 전북특별자치도 익산시 모현동1가 무왕로\"\n[n24]  tap\n  [n25] \"동사무소\"\n[n26]  tap\n  [n27] \"음식\"\n  [n28] \"The Yellow Company TOKYO, Azabudai Hills..\"\n  [n29] \"Closed · Opens 오전 11:00\"\n[n30] \"More from recent history\" tap\n[n31] \"Navigate up\" tap\n[n32]  tap\n  [n33] \"Search here\" tap edit\n[n34] \"Voice search\" tap\n  [n35] \"Voice search\"\n"
+      }
+    },
+    {
+      "round": 3,
+      "llm": {
+        "duration_ms": 1431,
+        "tool_call_id": "call_e40661705fc14bbeba2993eb63215918",
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n33\",\"text\":\"동사무소\",\"reason\":\"가까운 동사무소를 찾기 위해 검색어를 입력합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1847,
+          "completion_tokens": 60,
+          "total_tokens": 1907,
+          "reasoning_tokens": 11
+        }
+      },
+      "tool": {
+        "duration_ms": 433,
+        "tool_name": "input_text",
+        "arguments_json": "{\"node_id\":\"n33\",\"text\":\"동사무소\",\"reason\":\"가까운 동사무소를 찾기 위해 검색어를 입력합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "input_text(n33) OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 34,
+        "text": "[n1]  tap\n  [n2] \"동사무소\"\n  [n3] \"Activate to enter suggestion 동사무소 into s..\" tap\n[n4]  tap\n  [n5] \"동사무소 영업시간\"\n  [n6] \"Activate to enter suggestion 동사무소 영업시간 i..\" tap\n[n7]  tap\n  [n8] \"동사무소 운영시간\"\n  [n9] \"Activate to enter suggestion 동사무소 운영시간 i..\" tap\n[n10]  tap\n  [n11] \"동사무소사거리\"\n  [n12] \"창원시\"\n  [n13] \"Activate to enter suggestion 동사무소사거리 int..\" tap\n[n14]  tap\n  [n15] \"동사무소 시간\"\n  [n16] \"Activate to enter suggestion 동사무소 시간 int..\" tap\n[n17]  tap\n  [n18] \"평화2동주민센터\"\n  [n19] \"대한민국 전북특별자치도 전주시 완산구 평화동1가\"\n  [n20] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n21]  tap\n  [n22] \"해안동 행정복지센터\"\n  [n23] \"대구광역시\"\n  [n24] \"Activate to enter suggestion 해안동 행정복지센터 ..\" tap\n[n25]  tap\n  [n26] \"화정2동 행정복지센터\"\n  [n27] \"대한민국 광주광역시 서구 화운로\"\n  [n28] \"Activate to enter suggestion 화정2동 행정복지센터..\" tap\n[n29]  tap\n[n30] \"Navigate up\" tap\n[n31]  tap\n  [n32] \"동사무소\" tap edit\n[n33]  tap\n  [n34] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 4,
+      "llm": {
+        "duration_ms": 1215,
+        "tool_call_id": "call_49f0ffd037b748dcbc930f613b593055",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n3\",\"reason\":\"입력한 동사무소 검색어로 주변 검색 결과를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1955,
+          "completion_tokens": 52,
+          "total_tokens": 2007,
+          "reasoning_tokens": 10
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n3\",\"reason\":\"입력한 동사무소 검색어로 주변 검색 결과를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n3 \"Activate to enter suggestion 동사무소 into s..\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 34,
+        "text": "[n1]  tap\n  [n2] \"동사무소\"\n  [n3] \"Activate to enter suggestion 동사무소 into s..\" tap\n[n4]  tap\n  [n5] \"동사무소 영업시간\"\n  [n6] \"Activate to enter suggestion 동사무소 영업시간 i..\" tap\n[n7]  tap\n  [n8] \"동사무소 운영시간\"\n  [n9] \"Activate to enter suggestion 동사무소 운영시간 i..\" tap\n[n10]  tap\n  [n11] \"동사무소사거리\"\n  [n12] \"창원시\"\n  [n13] \"Activate to enter suggestion 동사무소사거리 int..\" tap\n[n14]  tap\n  [n15] \"동사무소 시간\"\n  [n16] \"Activate to enter suggestion 동사무소 시간 int..\" tap\n[n17]  tap\n  [n18] \"평화2동주민센터\"\n  [n19] \"대한민국 전북특별자치도 전주시 완산구 평화동1가\"\n  [n20] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n21]  tap\n  [n22] \"해안동 행정복지센터\"\n  [n23] \"대구광역시\"\n  [n24] \"Activate to enter suggestion 해안동 행정복지센터 ..\" tap\n[n25]  tap\n  [n26] \"화정2동 행정복지센터\"\n  [n27] \"대한민국 광주광역시 서구 화운로\"\n  [n28] \"Activate to enter suggestion 화정2동 행정복지센터..\" tap\n[n29]  tap\n[n30] \"Navigate up\" tap\n[n31]  tap\n  [n32] \"동사무소\" tap edit\n[n33]  tap\n  [n34] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 5,
+      "llm": {
+        "duration_ms": 1706,
+        "tool_call_id": "call_346dcdb5f2a84424aa43e153b7206f2c",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n20\",\"reason\":\"검색 제안에 표시된 인근 주민센터 후보를 열어 전화번호를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2036,
+          "completion_tokens": 112,
+          "total_tokens": 2148,
+          "reasoning_tokens": 67
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n20\",\"reason\":\"검색 제안에 표시된 인근 주민센터 후보를 열어 전화번호를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n20 \"Activate to enter suggestion 평화2동주민센터 in..\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 17,
+        "text": "[n1]  tap\n  [n2] \"평화2동주민센터\"\n  [n3] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길\"\n  [n4] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n5]  tap\n  [n6] \"Transit station\"\n  [n7] \"평화2동주민센터\"\n  [n8] \"전주시\"\n  [n9] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n10]  tap\n  [n11] \"Choose on map\"\n  [n12] \"Map\"\n[n13] \"Navigate up\" tap\n[n14]  tap\n  [n15] \"평화2동주민센터\" tap edit\n[n16]  tap\n  [n17] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 6,
+      "llm": {
+        "duration_ms": 1328,
+        "tool_call_id": "call_2ba5e22e45d340d2b9aa1a31ec9828df",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"표시된 평화2동주민센터 검색 결과를 열어 상세 정보와 전화번호를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 1943,
+          "completion_tokens": 60,
+          "total_tokens": 2003,
+          "reasoning_tokens": 11
+        }
+      },
+      "tool": {
+        "duration_ms": 106,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n4\",\"reason\":\"표시된 평화2동주민센터 검색 결과를 열어 상세 정보와 전화번호를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n4 \"Activate to enter suggestion 평화2동주민센터 in..\") OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 17,
+        "text": "[n1]  tap\n  [n2] \"평화2동주민센터\"\n  [n3] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길\"\n  [n4] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n5]  tap\n  [n6] \"Transit station\"\n  [n7] \"평화2동주민센터\"\n  [n8] \"전주시\"\n  [n9] \"Activate to enter suggestion 평화2동주민센터 in..\" tap\n[n10]  tap\n  [n11] \"Choose on map\"\n  [n12] \"Map\"\n[n13] \"Navigate up\" tap\n[n14]  tap\n  [n15] \"평화2동주민센터\" tap edit\n[n16]  tap\n  [n17] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 7,
+      "llm": {
+        "duration_ms": 1393,
+        "tool_call_id": "call_c0ed451ebd6749e3b03d1b14e839ced5",
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n1\",\"reason\":\"선택된 평화2동주민센터의 상세 페이지를 열어 전화번호를 확인합니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2034,
+          "completion_tokens": 59,
+          "total_tokens": 2093,
+          "reasoning_tokens": 12
+        }
+      },
+      "tool": {
+        "duration_ms": 103,
+        "tool_name": "tap_node",
+        "arguments_json": "{\"node_id\":\"n1\",\"reason\":\"선택된 평화2동주민센터의 상세 페이지를 열어 전화번호를 확인합니다.\"}",
+        "outcome": "SUCCESS",
+        "output": "tap_node(n1) OK"
+      },
+      "screen_after": {
+        "package_name": "com.google.android.apps.maps",
+        "mode": "COMPRESSED",
+        "node_count": 49,
+        "text": "[n1] \"View Street view imagery for 평화2동주민센터\" tap\n[n2]  scroll\n  [n3]  scroll\n    [n4]  tap\n      [n5] \"평화2동주민센터\"\n      [n6] \"4.0 stars (8)\"\n      [n7] \"영업 종료 · 오전 9:00에 영업 시작\"\n      [n8]  scroll\n        [n9] \"Directions to 평화2동주민센터, 평화동1가 720-4\" tap\n        [n10] \"Directions\"\n        [n11] \"Call 평화2동주민센터, 평화동1가 720-4\" tap off\n        [n12] \"Call\" off\n        [n13] \"Share 평화2동주민센터\" tap off\n        [n14] \"Share\" off\n        [n15] \"Save 평화2동주민센터 to lists\" tap off\n        [n16] \"Save\" off\n    [n17] \"Overview\"\n    [n18]  tap\n      [n19] \"Reviews\"\n    [n20]  tap\n      [n21] \"Updates\"\n    [n22]  tap\n      [n23] \"About\"\n    [n24]  scroll\n      [n25]  tap\n        [n26] \"영업 종료 · 오전 9:00에 영업 시작\"\n      [n27] \"Address: 대한민국 전북특별자치도 전주시 완산구 평화동1가 720-..\" tap\n        [n28] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 720-4\"\n      [n29] \"Activate to expand\" tap\n      [n30] \"Phone Number: +82 63-220-5610\" tap\n        [n31] \"+82 63-220-5610\"\n      [n32] \"Suggest an edit\" tap\n        [n33] \"Suggest an edit\"\n      [n34] \"Popular times\"\n      [n35]  tap off\n        [n36] \"Mondays\"\n      [n37]  tap\n        [n38] \"Popular times chart is based on historic..\"\n  [n39]  tap\n    [n40] \"Save\" tap off\n      [n41] \"Save\" off\n    [n42] \"Share\" tap\n      [n43] \"Share\"\n    [n44] \"Close\" tap\n      [n45] \"Close\"\n[n46] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길 평화2동주민센..\" tap\n  [n47] \"대한민국 전북특별자치도 전주시 완산구 평화동1가 평화18길 평화2동주민센..\"\n[n48]  tap\n  [n49] \"Clear\"\n"
+      }
+    },
+    {
+      "round": 8,
+      "llm": {
+        "duration_ms": 1784,
+        "tool_call_id": "call_357ed97bc5d442e9be4d1964546a3507",
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 평화2동주민센터의 전화번호는 063-220-5610입니다. 주소는 전북특별자치도 전주시 완산구 평화동1가 720-4입니다.\",\"reason\":\"지도 상세 화면에서 주민센터명, 전화번호와 주소를 확인했습니다.\"}",
+        "assistant_content": null,
+        "usage": {
+          "prompt_tokens": 2566,
+          "completion_tokens": 101,
+          "total_tokens": 2667,
+          "reasoning_tokens": 10
+        }
+      },
+      "tool": {
+        "duration_ms": 1,
+        "tool_name": "finish",
+        "arguments_json": "{\"summary\":\"가까운 동사무소로 표시된 평화2동주민센터의 전화번호는 063-220-5610입니다. 주소는 전북특별자치도 전주시 완산구 평화동1가 720-4입니다.\",\"reason\":\"지도 상세 화면에서 주민센터명, 전화번호와 주소를 확인했습니다.\"}",
+        "outcome": "STOP_FINISHED",
+        "output": "finish: 가까운 동사무소로 표시된 평화2동주민센터의 전화번호는 063-220-5610입니다. 주소는 전북특별자치도 전주시 완산구 평화동1가 720-4입니다."
+      },
+      "screen_after": null
+    }
+  ],
+  "logs": []
+}

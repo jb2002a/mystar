@@ -93,7 +93,7 @@
 ### 개선 시도 사항
 
 - **`wait` 도구 추가 및 연속 호출 가드 구현**: `ToolSchemas`·`DeviceToolRunner`·`SystemPrompt`에 고정 3초 대기 `wait` 도구를 추가하고, 코드단 `ReactAgent`에 연속 `wait` 3회 상한 가드(`AgentRunConfig.maxConsecutiveWaits = 3`)를 적용해 무한 대기 방지.
-- **#3 시나리오 변경 (`scenario_database.md`, `scenario_specs.json`)**: 24시간 운영 매장 및 서버 장바구니 미오염 조건을 확보하기 위해 `bhc에서 뿌링클 주문해줘.` → `짬뽕관에서 게살볶음밥 장바구니에 담아줘.`(`require_confirm: true`, `'장바구니 담기'` 버튼 직전 HITL)로 변경.
+- **#3 시나리오 변경 (`scenario_database.md`, `scenario_specs.json`)**: 24시간 운영 매장 조건을 확보하기 위해 `bhc에서 뿌링클 주문해줘.` → `짬뽕관에서 게살볶음밥 장바구니에 담아줘.`(`require_confirm: true`, `'장바구니 담기'` 버튼 직전 HITL)로 변경.
 
 ### 성공 조건
 

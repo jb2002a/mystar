@@ -94,7 +94,7 @@
 
 ### 개선 시도 사항
 
-- 네이버 앱(`com.nhn.android.search`) 임시 삭제 및 스냅샷(`test_host_snap`) 갱신 (Chrome/네이버지도 등 대체 경로 유도)
+- 본래는 네이버 앱(`com.nhn.android.search`)을 우회하는 방법을 찾거나, UI를 베낀 가짜 app을 만들어 해결 할 수 있지만 일단 임시 삭제 및 스냅샷(`test_host_snap`) 갱신 (Chrome/네이버지도 등 대체 경로 유도)
 - 접근성 트리에 `rangeInfo`(`slider(현재/최소..최대)`) 정보 추가 및 `set_slider` 도구(`ACTION_SET_PROGRESS`) 구현
 
 ### 성공 조건
