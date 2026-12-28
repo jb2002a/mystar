@@ -96,7 +96,7 @@ class ReactAgent(
                     val requestMessages = history.buildRequestMessages(currentSnapshot.text)
                     logger.safeNotify { onLlmStarted(round, requestMessages) }
                     val llmStart = clockMs()
-                    val response = llmClient.send(requestMessages)
+                    val response = llmClient.send(requestMessages, config.reasoningEffort)
                     val llmDuration = (clockMs() - llmStart).coerceAtLeast(0L)
                     logger.safeNotify { onLlmFinished(round, response, llmDuration) }
 

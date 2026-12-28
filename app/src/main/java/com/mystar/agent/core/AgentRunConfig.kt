@@ -9,6 +9,7 @@ data class AgentRunConfig(
     val screenHistoryMode: ScreenHistoryMode = ScreenHistoryMode.EPHEMERAL,
     val maxRounds: Int = 20,
     val maxConsecutiveWaits: Int = 3,
+    val reasoningEffort: String? = null,
 ) {
     init {
         require(maxRounds > 0) { "maxRounds는 1 이상이어야 합니다: $maxRounds" }

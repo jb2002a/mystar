@@ -37,6 +37,7 @@ class EvalCommandReceiver : BroadcastReceiver() {
             treeMode = intent.getStringExtra(EXTRA_TREE_MODE),
             historyMode = intent.getStringExtra(EXTRA_HISTORY_MODE),
             maxRounds = if (intent.hasExtra(EXTRA_MAX_ROUNDS)) intent.getIntExtra(EXTRA_MAX_ROUNDS, -1) else null,
+            reasoningEffort = intent.getStringExtra(EXTRA_REASONING_EFFORT),
         )
     }
 
@@ -48,5 +49,6 @@ class EvalCommandReceiver : BroadcastReceiver() {
         const val EXTRA_TREE_MODE = "tree_mode"
         const val EXTRA_HISTORY_MODE = "history_mode"
         const val EXTRA_MAX_ROUNDS = "max_rounds"
+        const val EXTRA_REASONING_EFFORT = "reasoning_effort"
     }
 }

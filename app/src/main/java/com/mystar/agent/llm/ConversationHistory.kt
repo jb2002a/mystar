@@ -65,6 +65,7 @@ class ConversationHistory(
                 toolCallId = call.id,
                 toolName = call.name,
                 argumentsJson = call.argumentsJson,
+                reasoningItem = response.reasoningItem,
             ),
         )
         val resultContent = when (mode) {

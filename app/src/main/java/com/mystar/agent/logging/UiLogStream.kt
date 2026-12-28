@@ -41,9 +41,10 @@ class UiLogStream(
     }
 
     override fun onRunStarted(goal: String, config: AgentRunConfig) {
+        val effortText = config.reasoningEffort?.let { ", reasoningEffort=$it" }.orEmpty()
         append(
             "▶ 실행 시작: ${LogPayloadTruncator.truncateText(goal, 160)} " +
-                "(tree=${config.treeMode}, history=${config.screenHistoryMode}, maxRounds=${config.maxRounds})",
+                "(tree=${config.treeMode}, history=${config.screenHistoryMode}, maxRounds=${config.maxRounds}$effortText)",
         )
     }
 

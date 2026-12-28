@@ -54,13 +54,17 @@ class EvalCommandDispatcherTest {
                 treeMode = "RAW",
                 historyMode = "ACCUMULATED",
                 maxRounds = 15,
+                reasoningEffort = "  MEDIUM ",
             ),
         )
         assertEquals("started=true", r1)
         assertEquals("통화 볼륨 최대로 키워줘.", ctrl.lastStart!!.goal)
         assertEquals(1, ctrl.lastStart!!.taskIndex)
         assertEquals(2, ctrl.lastStart!!.attempt)
-        assertEquals(AgentRunConfig(TreeMode.RAW, ScreenHistoryMode.ACCUMULATE, 15), ctrl.lastStart!!.config)
+        assertEquals(
+            AgentRunConfig(TreeMode.RAW, ScreenHistoryMode.ACCUMULATE, 15, reasoningEffort = "medium"),
+            ctrl.lastStart!!.config,
+        )
 
         val r2 = dispatcher.handle(
             EvalBroadcastActions.ACTION_START,
@@ -158,6 +162,20 @@ class EvalCommandDispatcherTest {
             dispatcher.handle(
                 EvalBroadcastActions.ACTION_START,
                 EvalCommandExtras(goal = "ok", taskIndex = 1, attempt = 1, maxRounds = 0),
+            ),
+        )
+        assertEquals(
+            "started=false;reason=invalid_config",
+            dispatcher.handle(
+                EvalBroadcastActions.ACTION_START,
+                EvalCommandExtras(goal = "ok", taskIndex = 1, attempt = 1, reasoningEffort = "   "),
+            ),
+        )
+        assertEquals(
+            "started=false;reason=invalid_config",
+            dispatcher.handle(
+                EvalBroadcastActions.ACTION_START,
+                EvalCommandExtras(goal = "ok", taskIndex = 1, attempt = 1, reasoningEffort = "minimal"),
             ),
         )
     }

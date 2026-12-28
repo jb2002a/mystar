@@ -20,7 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 /**
- * OpenAI Chat Completions API 전용 [LlmClient] 구현체.
+ * OpenAI Responses API(`/v1/responses`) 전용 [LlmClient] 구현체.
  * 설정 오류·네트워크 오류·HTTP 비정상 응답·파싱 오류 시 [LlmException]을 던진다.
  */
 class OpenAiClient(
@@ -30,10 +30,21 @@ class OpenAiClient(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : LlmClient {
 
-    override suspend fun send(messages: List<ChatMessage>): LlmToolResponse {
+    override suspend fun send(messages: List<ChatMessage>): LlmToolResponse =
+        send(messages, reasoningEffortOverride = null)
+
+    override suspend fun send(
+        messages: List<ChatMessage>,
+        reasoningEffortOverride: String?,
+    ): LlmToolResponse {
         OpenAiCodec.validateConfig(config)
-        val endpoint = OpenAiCodec.buildChatCompletionsUrl(config.baseUrl)
-        val bodyText = OpenAiCodec.encodeRequest(config, messages, tools)
+        val endpoint = OpenAiCodec.buildResponsesUrl(config.baseUrl)
+        val effectiveConfig = reasoningEffortOverride
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { config.copy(reasoningEffort = it) }
+            ?: config
+        val bodyText = OpenAiCodec.encodeRequest(effectiveConfig, messages, tools)
 
         val request = try {
             Request.Builder()
@@ -66,7 +77,7 @@ class OpenAiClient(
                                     if (!continuation.isActive) return
                                     val responseBody = res.body?.string().orEmpty()
                                     if (!res.isSuccessful) {
-                                        val snippet = responseBody.take(200).replace('\n', ' ')
+                                        val snippet = responseBody.take(500).replace('\n', ' ')
                                         continuation.resumeWithException(
                                             LlmException("HTTP ${res.code}: $snippet"),
                                         )

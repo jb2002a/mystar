@@ -26,6 +26,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -73,11 +74,16 @@ class EvalLeafComponentsTest {
                 mode = TreeMode.COMPRESSED,
             )
             val call = LlmToolCall("c1", "open_app", """{"package":"com.example.shop"}""")
-            val resp = LlmToolResponse(call, "앱을 엽니다.", TokenUsage(1200, 45, 1245))
+            val resp = LlmToolResponse(call, "앱을 엽니다.", TokenUsage(1200, 45, 1245, reasoningTokens = 18))
 
             logger.onRunStarted(
                 "bhc에서 뿌링클 주문해줘.",
-                AgentRunConfig(TreeMode.COMPRESSED, ScreenHistoryMode.EPHEMERAL, maxRounds = 20),
+                AgentRunConfig(
+                    TreeMode.COMPRESSED,
+                    ScreenHistoryMode.EPHEMERAL,
+                    maxRounds = 20,
+                    reasoningEffort = "medium",
+                ),
             )
             logger.onScreenRefreshed(0, snap0)
             logger.onRoundStarted(1)
@@ -106,6 +112,7 @@ class EvalLeafComponentsTest {
             assertEquals(3, root["task_index"]!!.jsonPrimitive.int)
             assertEquals(2, root["attempt"]!!.jsonPrimitive.int)
             assertEquals(1_250L, root["duration_ms"]!!.jsonPrimitive.long)
+            assertEquals("medium", root["config"]!!.jsonObject["reasoning_effort"]!!.jsonPrimitive.content)
             assertEquals("FINISH", root["status"]!!.jsonPrimitive.content)
             assertEquals("완료", root["summary"]!!.jsonPrimitive.content)
             assertEquals(JsonNull, root["error_message"])
@@ -114,7 +121,9 @@ class EvalLeafComponentsTest {
             assertEquals(longInitial, root["initial_screen"]!!.jsonObject["text"]!!.jsonPrimitive.content)
 
             val round1 = root["rounds"]!!.jsonArray[0].jsonObject
-            assertEquals(1245, round1["llm"]!!.jsonObject["usage"]!!.jsonObject["total_tokens"]!!.jsonPrimitive.int)
+            val round1Usage = round1["llm"]!!.jsonObject["usage"]!!.jsonObject
+            assertEquals(1245, round1Usage["total_tokens"]!!.jsonPrimitive.int)
+            assertEquals(18, round1Usage["reasoning_tokens"]!!.jsonPrimitive.int)
             assertEquals("SUCCESS", round1["tool"]!!.jsonObject["outcome"]!!.jsonPrimitive.content)
             assertEquals("MID_SCREEN", round1["screen_after"]!!.jsonObject["text"]!!.jsonPrimitive.content)
 
@@ -136,11 +145,23 @@ class EvalLeafComponentsTest {
             assertNull(logger.lastWrittenFile)
 
             logger.onRunStarted("목표", AgentRunConfig())
+            logger.onRoundStarted(1)
+            logger.onLlmFinished(
+                1,
+                LlmToolResponse(
+                    LlmToolCall("c0", "back", """{"reason":"테스트"}"""),
+                    null,
+                    TokenUsage(10, 5, 15),
+                ),
+                100L,
+            )
             logger.onRunFinished(RunStatus.ERROR, null, "boom")
             val root = Json.parseToJsonElement(logger.lastWrittenFile!!.readText(Charsets.UTF_8)).jsonObject
             assertEquals("", root["final_screen"]!!.jsonPrimitive.content)
             assertEquals(JsonNull, root["final_package"])
             assertEquals("boom", root["error_message"]!!.jsonPrimitive.content)
+            val usageObj = root["rounds"]!!.jsonArray[0].jsonObject["llm"]!!.jsonObject["usage"]!!.jsonObject
+            assertFalse(usageObj.containsKey("reasoning_tokens"))
         } finally {
             tempDir.deleteRecursively()
         }

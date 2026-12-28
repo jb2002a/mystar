@@ -182,6 +182,7 @@ class LangSmithLogger(
                     put("tree_mode", config.treeMode.name)
                     put("screen_history_mode", config.screenHistoryMode.name)
                     put("max_rounds", config.maxRounds)
+                    config.reasoningEffort?.let { put("reasoning_effort", it) }
                 },
             )
         }
@@ -306,6 +307,7 @@ class LangSmithLogger(
                                 put("prompt_tokens", usage.promptTokens)
                                 put("completion_tokens", usage.completionTokens)
                                 put("total_tokens", usage.totalTokens)
+                                usage.reasoningTokens?.let { put("reasoning_tokens", it) }
                             },
                         )
                     }

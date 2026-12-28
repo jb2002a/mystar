@@ -25,6 +25,7 @@ data class EvalCommandExtras(
     val treeMode: String? = null,
     val historyMode: String? = null,
     val maxRounds: Int? = null,
+    val reasoningEffort: String? = null,
 )
 
 /**
@@ -155,11 +156,18 @@ class EvalCommandDispatcher(
             ?: return "started=false;reason=invalid_config"
         val historyMode = parseHistoryMode(extras.historyMode)
             ?: return "started=false;reason=invalid_config"
+        val reasoningEffort = if (extras.reasoningEffort == null) {
+            null
+        } else {
+            parseReasoningEffort(extras.reasoningEffort)
+                ?: return "started=false;reason=invalid_config"
+        }
 
         val config = AgentRunConfig(
             treeMode = treeMode,
             screenHistoryMode = historyMode,
             maxRounds = maxRounds,
+            reasoningEffort = reasoningEffort,
         )
         return when (val result = controller.start(goal, taskIndex, attempt, config)) {
             EvalStartResult.Started -> "started=true"
@@ -185,7 +193,13 @@ class EvalCommandDispatcher(
         }
     }
 
+    private fun parseReasoningEffort(raw: String): String? {
+        val normalized = raw.trim().lowercase(Locale.ROOT)
+        return normalized.takeIf { it in VALID_REASONING_EFFORTS }
+    }
+
     private companion object {
         const val DEFAULT_MAX_ROUNDS = 20
+        val VALID_REASONING_EFFORTS = setOf("none", "low", "medium", "high")
     }
 }

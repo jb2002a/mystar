@@ -80,6 +80,7 @@ class LocalJsonLogger(
                             put("prompt_tokens", usage.promptTokens)
                             put("completion_tokens", usage.completionTokens)
                             put("total_tokens", usage.totalTokens)
+                            usage.reasoningTokens?.let { put("reasoning_tokens", it) }
                         },
                     )
                 } else {
@@ -157,6 +158,7 @@ class LocalJsonLogger(
                     put("tree_mode", run.config.treeMode.name)
                     put("screen_history_mode", run.config.screenHistoryMode.name)
                     put("max_rounds", run.config.maxRounds)
+                    put("reasoning_effort", run.config.reasoningEffort)
                 },
             )
             put("status", status.name)

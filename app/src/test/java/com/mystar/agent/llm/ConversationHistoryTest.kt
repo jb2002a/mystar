@@ -122,6 +122,23 @@ class ConversationHistoryTest {
     }
 
     @Test
+    fun appendTurn_preservesReasoningItemInAssistantMessage() {
+        val history = ConversationHistory(goal = "카카오톡 사진 보내기", mode = ScreenHistoryMode.EPHEMERAL)
+        val reasoning = ReasoningItem(id = "rs_99", encryptedContent = "enc_blob")
+        val response = LlmToolResponse(
+            toolCall = LlmToolCall(id = "call_1", name = "open_app", argumentsJson = """{"package":"com.kakao.talk","reason":"열기"}"""),
+            assistantContent = null,
+            usage = TokenUsage(promptTokens = 100, completionTokens = 40, totalTokens = 140, reasoningTokens = 20),
+            reasoningItem = reasoning,
+        )
+
+        history.appendTurn(response, "open_app OK", "[n1] \"친구\" tap")
+
+        val assistant = history.permanentMessages()[2] as ChatMessage.Assistant
+        assertEquals(reasoning, assistant.reasoningItem)
+    }
+
+    @Test
     fun systemPromptSha_isEightHexChars() {
         val sha = SystemPrompt.systemPromptSha
         assertEquals(8, sha.length)

@@ -2,7 +2,8 @@ package com.mystar.agent.llm
 
 import com.mystar.agent.tool.ToolSchemas
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -65,7 +66,7 @@ class OpenAiCodecTest {
     }
 
     @Test
-    fun encodeRequestJson_serializesAllFourChatMessageVariants() {
+    fun encodeRequestJson_serializesAllFourChatMessageVariantsAndReasoningItem() {
         val messages = listOf(
             ChatMessage.System("시스템 지침"),
             ChatMessage.User("목표: 설정 열기"),
@@ -74,6 +75,10 @@ class OpenAiCodecTest {
                 toolCallId = "call_1",
                 toolName = "open_app",
                 argumentsJson = """{"package":"com.android.settings","reason":"설정 열기"}""",
+                reasoningItem = ReasoningItem(
+                    id = "rs_123",
+                    encryptedContent = "enc_payload_abc",
+                ),
             ),
             ChatMessage.ToolResult(
                 toolCallId = "call_1",
@@ -85,68 +90,100 @@ class OpenAiCodecTest {
                 toolCallId = "call_2",
                 toolName = "back",
                 argumentsJson = """{"reason":"뒤로"}""",
+                reasoningItem = null,
             ),
         )
 
         val root = OpenAiCodec.encodeRequestJson(validConfig(), messages)
-        val encodedMessages = root["messages"]!!.jsonArray
-        assertEquals(5, encodedMessages.size)
+        assertFalse(root.containsKey("messages"))
+        val encodedInput = root["input"]!!.jsonArray
+        assertEquals(7, encodedInput.size)
 
-        val systemMsg = encodedMessages[0].jsonObject
+        val systemMsg = encodedInput[0].jsonObject
         assertEquals("system", systemMsg["role"]!!.jsonPrimitive.content)
         assertEquals("시스템 지침", systemMsg["content"]!!.jsonPrimitive.content)
 
-        val userMsg = encodedMessages[1].jsonObject
+        val userMsg = encodedInput[1].jsonObject
         assertEquals("user", userMsg["role"]!!.jsonPrimitive.content)
         assertEquals("목표: 설정 열기", userMsg["content"]!!.jsonPrimitive.content)
 
-        val assistantWithText = encodedMessages[2].jsonObject
-        assertEquals("assistant", assistantWithText["role"]!!.jsonPrimitive.content)
-        assertEquals("설정을 열겠습니다.", assistantWithText["content"]!!.jsonPrimitive.content)
-        val toolCall1 = assistantWithText["tool_calls"]!!.jsonArray[0].jsonObject
-        assertEquals("call_1", toolCall1["id"]!!.jsonPrimitive.content)
-        assertEquals("function", toolCall1["type"]!!.jsonPrimitive.content)
-        assertEquals("open_app", toolCall1["function"]!!.jsonObject["name"]!!.jsonPrimitive.content)
+        val reasoningItem = encodedInput[2].jsonObject
+        assertEquals("reasoning", reasoningItem["type"]!!.jsonPrimitive.content)
+        assertEquals("rs_123", reasoningItem["id"]!!.jsonPrimitive.content)
+        assertEquals(0, reasoningItem["summary"]!!.jsonArray.size)
+        assertEquals("enc_payload_abc", reasoningItem["encrypted_content"]!!.jsonPrimitive.content)
+
+        val assistantText = encodedInput[3].jsonObject
+        assertEquals("assistant", assistantText["role"]!!.jsonPrimitive.content)
+        assertEquals("설정을 열겠습니다.", assistantText["content"]!!.jsonPrimitive.content)
+
+        val toolCall1 = encodedInput[4].jsonObject
+        assertEquals("function_call", toolCall1["type"]!!.jsonPrimitive.content)
+        assertEquals("call_1", toolCall1["call_id"]!!.jsonPrimitive.content)
+        assertEquals("open_app", toolCall1["name"]!!.jsonPrimitive.content)
         assertEquals(
             """{"package":"com.android.settings","reason":"설정 열기"}""",
-            toolCall1["function"]!!.jsonObject["arguments"]!!.jsonPrimitive.content,
+            toolCall1["arguments"]!!.jsonPrimitive.content,
         )
 
-        val toolResult = encodedMessages[3].jsonObject
-        assertEquals("tool", toolResult["role"]!!.jsonPrimitive.content)
-        assertEquals("call_1", toolResult["tool_call_id"]!!.jsonPrimitive.content)
-        assertEquals("open_app", toolResult["name"]!!.jsonPrimitive.content)
-        assertEquals("open_app OK", toolResult["content"]!!.jsonPrimitive.content)
+        val toolResult = encodedInput[5].jsonObject
+        assertEquals("function_call_output", toolResult["type"]!!.jsonPrimitive.content)
+        assertEquals("call_1", toolResult["call_id"]!!.jsonPrimitive.content)
+        assertEquals("open_app OK", toolResult["output"]!!.jsonPrimitive.content)
 
-        val assistantNullText = encodedMessages[4].jsonObject
-        assertTrue(assistantNullText["content"] is JsonNull)
+        val toolCall2 = encodedInput[6].jsonObject
+        assertEquals("function_call", toolCall2["type"]!!.jsonPrimitive.content)
+        assertEquals("call_2", toolCall2["call_id"]!!.jsonPrimitive.content)
+        assertEquals("back", toolCall2["name"]!!.jsonPrimitive.content)
+        assertEquals("""{"reason":"뒤로"}""", toolCall2["arguments"]!!.jsonPrimitive.content)
     }
 
     @Test
-    fun encodeRequestJson_includesAllNineToolsAndToolChoiceRequired() {
+    fun encodeRequestJson_includesAllNineFlattenedToolsAndResponsesDefaults() {
         val root = OpenAiCodec.encodeRequestJson(
-            config = validConfig(temperature = 0.2),
+            config = validConfig(reasoningEffort = "none", temperature = 0.2),
             messages = listOf(ChatMessage.User("테스트")),
             tools = ToolSchemas.definitions,
         )
 
         assertEquals("gpt-test", root["model"]!!.jsonPrimitive.content)
         assertEquals("required", root["tool_choice"]!!.jsonPrimitive.content)
+        assertFalse(root["parallel_tool_calls"]!!.jsonPrimitive.boolean)
+        assertFalse(root["store"]!!.jsonPrimitive.boolean)
+        assertEquals("none", root["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
         assertEquals(0.2, root["temperature"]!!.jsonPrimitive.double, 0.0001)
+        assertFalse(root.containsKey("include"))
+        assertFalse(root.containsKey("reasoning_effort"))
 
         val tools = root["tools"]!!.jsonArray
         assertEquals(9, tools.size)
-        val names = tools.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }
+        val names = tools.map { it.jsonObject["name"]!!.jsonPrimitive.content }
         assertEquals(
             listOf("open_app", "tap_node", "input_text", "back", "scroll", "set_slider", "wait", "ask_user", "finish"),
             names,
         )
         assertTrue(tools.all { it.jsonObject["type"]!!.jsonPrimitive.content == "function" })
+        assertTrue(tools.all { !it.jsonObject["strict"]!!.jsonPrimitive.boolean })
+        assertTrue(tools.none { it.jsonObject.containsKey("function") })
 
         val byName = tools.associateBy {
-            it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content
+            it.jsonObject["name"]!!.jsonPrimitive.content
         }
-        val openAppParams = byName["open_app"]!!.jsonObject["function"]!!.jsonObject["parameters"]!!.jsonObject
+        for ((toolName, toolElement) in byName) {
+            val params = toolElement.jsonObject["parameters"]!!.jsonObject
+            assertEquals(
+                "도구 $toolName properties 마지막 키는 reason이어야 함",
+                "reason",
+                params["properties"]!!.jsonObject.keys.last(),
+            )
+            assertEquals(
+                "도구 $toolName required 마지막 키는 reason이어야 함",
+                "reason",
+                params["required"]!!.jsonArray.last().jsonPrimitive.content,
+            )
+        }
+
+        val openAppParams = byName["open_app"]!!.jsonObject["parameters"]!!.jsonObject
         assertEquals("object", openAppParams["type"]!!.jsonPrimitive.content)
         assertEquals("false", openAppParams["additionalProperties"]!!.jsonPrimitive.content)
         assertTrue("package" in openAppParams["properties"]!!.jsonObject)
@@ -155,7 +192,7 @@ class OpenAiCodecTest {
             openAppParams["required"]!!.jsonArray.map { it.jsonPrimitive.content },
         )
 
-        val scrollParams = byName["scroll"]!!.jsonObject["function"]!!.jsonObject["parameters"]!!.jsonObject
+        val scrollParams = byName["scroll"]!!.jsonObject["parameters"]!!.jsonObject
         assertEquals("object", scrollParams["type"]!!.jsonPrimitive.content)
         assertEquals("false", scrollParams["additionalProperties"]!!.jsonPrimitive.content)
         val scrollProps = scrollParams["properties"]!!.jsonObject
@@ -171,108 +208,154 @@ class OpenAiCodecTest {
     }
 
     @Test
-    fun encodeRequestJson_handlesReasoningEffortPresence() {
-        val withEffort = OpenAiCodec.encodeRequestJson(
-            config = validConfig(reasoningEffort = "  medium  "),
+    fun encodeRequestJson_handlesReasoningEffortTemperatureAndIncludeRules() {
+        val withNone = OpenAiCodec.encodeRequestJson(
+            config = validConfig(reasoningEffort = "  NONE  ", temperature = 0.0),
             messages = emptyList(),
         )
-        assertEquals("medium", withEffort["reasoning_effort"]!!.jsonPrimitive.content)
+        assertEquals("none", withNone["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertEquals(0.0, withNone["temperature"]!!.jsonPrimitive.double, 0.0001)
+        assertFalse(withNone.containsKey("include"))
+
+        val withLow = OpenAiCodec.encodeRequestJson(
+            config = validConfig(reasoningEffort = "low", temperature = 0.0),
+            messages = emptyList(),
+        )
+        assertEquals("low", withLow["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertFalse(withLow.containsKey("temperature"))
+        assertEquals(
+            listOf("reasoning.encrypted_content"),
+            withLow["include"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+
+        val withMedium = OpenAiCodec.encodeRequestJson(
+            config = validConfig(reasoningEffort = "  medium  ", temperature = 0.2),
+            messages = emptyList(),
+        )
+        assertEquals("medium", withMedium["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertFalse(withMedium.containsKey("temperature"))
+        assertEquals(
+            listOf("reasoning.encrypted_content"),
+            withMedium["include"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+
+        val withHigh = OpenAiCodec.encodeRequestJson(
+            config = validConfig(reasoningEffort = "HIGH", temperature = 0.0),
+            messages = emptyList(),
+        )
+        assertEquals("high", withHigh["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertFalse(withHigh.containsKey("temperature"))
+        assertEquals(
+            listOf("reasoning.encrypted_content"),
+            withHigh["include"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
 
         val withNull = OpenAiCodec.encodeRequestJson(
-            config = validConfig(reasoningEffort = null),
+            config = validConfig(reasoningEffort = null, temperature = 0.0),
             messages = emptyList(),
         )
-        assertFalse(withNull.containsKey("reasoning_effort"))
+        assertFalse(withNull.containsKey("reasoning"))
+        assertFalse(withNull.containsKey("temperature"))
+        assertFalse(withNull.containsKey("include"))
 
         val withBlank = OpenAiCodec.encodeRequestJson(
-            config = validConfig(reasoningEffort = "   "),
+            config = validConfig(reasoningEffort = "   ", temperature = 0.0),
             messages = emptyList(),
         )
-        assertFalse(withBlank.containsKey("reasoning_effort"))
+        assertFalse(withBlank.containsKey("reasoning"))
+        assertFalse(withBlank.containsKey("temperature"))
+        assertFalse(withBlank.containsKey("include"))
     }
 
     @Test
-    fun decodeResponse_parsesValidToolCallContentAndUsageVariants() {
-        val bodyWithPromptTokens = """
+    fun decodeResponse_parsesFunctionCallReasoningMessageAndUsageVariants() {
+        val bodyWithReasoningAndMessage = """
             {
-              "choices": [{
-                "message": {
+              "id": "resp_1",
+              "status": "completed",
+              "error": null,
+              "output": [
+                {
+                  "type": "reasoning",
+                  "id": "rs_001",
+                  "summary": [],
+                  "encrypted_content": "gAAAAAB_encrypted"
+                },
+                {
+                  "type": "message",
                   "role": "assistant",
-                  "content": "버튼을 누릅니다",
-                  "tool_calls": [{
-                    "id": "call_abc",
-                    "type": "function",
-                    "function": {
-                      "name": "tap_node",
-                      "arguments": "{\"node_id\":\"n3\",\"reason\":\"확인 탭\"}"
-                    }
-                  }]
+                  "content": [
+                    {"type": "output_text", "text": "버튼을 누릅니다"}
+                  ]
+                },
+                {
+                  "type": "function_call",
+                  "id": "fc_001",
+                  "call_id": "call_abc",
+                  "name": "tap_node",
+                  "arguments": "{\"node_id\":\"n3\",\"reason\":\"확인 탭\"}"
                 }
-              }],
+              ],
               "usage": {
-                "prompt_tokens": 120,
-                "completion_tokens": 30,
-                "total_tokens": 150
+                "input_tokens": 120,
+                "output_tokens": 55,
+                "output_tokens_details": {
+                  "reasoning_tokens": 25
+                },
+                "total_tokens": 175
               }
             }
         """.trimIndent()
 
-        val parsed = OpenAiCodec.decodeResponse(bodyWithPromptTokens)
+        val parsed = OpenAiCodec.decodeResponse(bodyWithReasoningAndMessage)
         assertEquals("call_abc", parsed.toolCall.id)
         assertEquals("tap_node", parsed.toolCall.name)
         assertEquals("""{"node_id":"n3","reason":"확인 탭"}""", parsed.toolCall.argumentsJson)
         assertEquals("버튼을 누릅니다", parsed.assistantContent)
-        assertEquals(TokenUsage(120, 30, 150), parsed.usage)
+        assertEquals(ReasoningItem(id = "rs_001", encryptedContent = "gAAAAAB_encrypted"), parsed.reasoningItem)
+        assertEquals(TokenUsage(120, 55, 175, reasoningTokens = 25), parsed.usage)
 
-        val bodyWithInputOutputTokensAndObjectArgs = """
+        val bodyWithObjectArgsAndFallbackUsage = """
             {
-              "choices": [{
-                "message": {
-                  "role": "assistant",
-                  "content": null,
-                  "tool_calls": [{
-                    "id": "call_obj",
-                    "type": "function",
-                    "function": {
-                      "name": "back",
-                      "arguments": {"reason": "이전 화면"}
-                    }
-                  }]
+              "status": "completed",
+              "output": [
+                {
+                  "type": "function_call",
+                  "call_id": "call_obj",
+                  "name": "back",
+                  "arguments": {"reason": "이전 화면"}
                 }
-              }],
+              ],
               "usage": {
-                "input_tokens": 40,
-                "output_tokens": 10
+                "prompt_tokens": 40,
+                "completion_tokens": 10
               }
             }
         """.trimIndent()
 
-        val parsedObj = OpenAiCodec.decodeResponse(bodyWithInputOutputTokensAndObjectArgs)
+        val parsedObj = OpenAiCodec.decodeResponse(bodyWithObjectArgsAndFallbackUsage)
         assertNull(parsedObj.assistantContent)
+        assertNull(parsedObj.reasoningItem)
         assertEquals("""{"reason":"이전 화면"}""", parsedObj.toolCall.argumentsJson)
-        assertEquals(TokenUsage(40, 10, 50), parsedObj.usage)
+        assertEquals(TokenUsage(40, 10, 50, reasoningTokens = null), parsedObj.usage)
 
         val bodyWithEmptyArgsAndNoUsage = """
             {
-              "choices": [{
-                "message": {
-                  "role": "assistant",
-                  "tool_calls": [{
-                    "id": "call_empty",
-                    "type": "function",
-                    "function": {
-                      "name": "back",
-                      "arguments": "   "
-                    }
-                  }]
+              "output": [
+                {
+                  "type": "function_call",
+                  "call_id": "call_empty",
+                  "name": "back",
+                  "arguments": "   "
                 }
-              }]
+              ]
             }
         """.trimIndent()
 
         val parsedEmpty = OpenAiCodec.decodeResponse(bodyWithEmptyArgsAndNoUsage)
         assertEquals("{}", parsedEmpty.toolCall.argumentsJson)
         assertNull(parsedEmpty.usage)
+        assertNull(parsedEmpty.reasoningItem)
     }
 
     @Test
@@ -281,15 +364,16 @@ class OpenAiCodecTest {
             "not json",
             "[1,2,3]",
             """{}""",
-            """{"choices":[]}""",
-            """{"choices":[{"message":{"role":"assistant","content":"완료했습니다"}}]}""",
-            """{"choices":[{"message":{"role":"assistant","tool_calls":[]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":" ","function":{"name":"back","arguments":"{}"}}]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":"c1"}]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":"c1","function":{"name":" ","arguments":"{}"}}]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":"c1","function":{"name":"back","arguments":"{invalid"}}]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":"c1","function":{"name":"back","arguments":"[1,2]"}}]}}]}""",
-            """{"choices":[{"message":{"tool_calls":[{"id":"c1","function":{"name":"back","arguments":123}}]}}]}""",
+            """{"error":{"message":"bad request"},"output":[]}""",
+            """{"status":"failed","output":[]}""",
+            """{"output":[]}""",
+            """{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[{"type":"reasoning","id":"rs_1"}]}""",
+            """{"output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"완료했습니다"}]}]}""",
+            """{"output":[{"type":"function_call","call_id":" ","name":"back","arguments":"{}"}]}""",
+            """{"output":[{"type":"function_call","call_id":"c1","name":" ","arguments":"{}"}]}""",
+            """{"output":[{"type":"function_call","call_id":"c1","name":"back","arguments":"{invalid"}]}""",
+            """{"output":[{"type":"function_call","call_id":"c1","name":"back","arguments":"[1,2]"}]}""",
+            """{"output":[{"type":"function_call","call_id":"c1","name":"back","arguments":123}]}""",
         )
 
         for (payload in cases) {
@@ -298,20 +382,20 @@ class OpenAiCodecTest {
     }
 
     @Test
-    fun buildChatCompletionsUrl_normalizesAndRejectsBlank() {
+    fun buildResponsesUrl_normalizesAndRejectsBlank() {
         assertEquals(
-            "https://api.openai.com/v1/chat/completions",
-            OpenAiCodec.buildChatCompletionsUrl("https://api.openai.com/v1"),
+            "https://api.openai.com/v1/responses",
+            OpenAiCodec.buildResponsesUrl("https://api.openai.com/v1"),
         )
         assertEquals(
-            "https://api.openai.com/v1/chat/completions",
-            OpenAiCodec.buildChatCompletionsUrl("https://api.openai.com/v1///"),
+            "https://api.openai.com/v1/responses",
+            OpenAiCodec.buildResponsesUrl("https://api.openai.com/v1///"),
         )
         assertEquals(
-            "https://example.com/custom/chat/completions",
-            OpenAiCodec.buildChatCompletionsUrl("  https://example.com/custom/chat/completions/  "),
+            "https://example.com/custom/responses",
+            OpenAiCodec.buildResponsesUrl("  https://example.com/custom/responses/  "),
         )
-        assertThrowsLlmException { OpenAiCodec.buildChatCompletionsUrl("   ") }
+        assertThrowsLlmException { OpenAiCodec.buildResponsesUrl("   ") }
     }
 
     @Test
@@ -337,21 +421,22 @@ class OpenAiCodecTest {
     fun openAiClient_send_handlesSuccessHttpErrorAndInvalidUrl() = runTest {
         val responseJson = """
             {
-              "choices": [{
-                "message": {
-                  "role": "assistant",
-                  "content": null,
-                  "tool_calls": [{
-                    "id": "call_ok",
-                    "type": "function",
-                    "function": {
-                      "name": "finish",
-                      "arguments": "{\"summary\":\"완료\",\"reason\":\"끝\"}"
-                    }
-                  }]
+              "id": "resp_ok",
+              "status": "completed",
+              "output": [
+                {
+                  "type": "function_call",
+                  "call_id": "call_ok",
+                  "name": "finish",
+                  "arguments": "{\"summary\":\"완료\",\"reason\":\"끝\"}"
                 }
-              }],
-              "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
+              ],
+              "usage": {
+                "input_tokens": 10,
+                "output_tokens": 5,
+                "output_tokens_details": {"reasoning_tokens": 2},
+                "total_tokens": 15
+              }
             }
         """.trimIndent()
 
@@ -366,13 +451,14 @@ class OpenAiCodecTest {
         )
         val result = successClient.send(listOf(ChatMessage.User("끝내줘")))
         assertEquals("Bearer sk-test", capturedAuth)
-        assertEquals("https://api.openai.com/v1/chat/completions", capturedUrl)
+        assertEquals("https://api.openai.com/v1/responses", capturedUrl)
         assertEquals("finish", result.toolCall.name)
-        assertEquals(TokenUsage(10, 5, 15), result.usage)
+        assertEquals(TokenUsage(10, 5, 15, reasoningTokens = 2), result.usage)
 
+        val longErrorBody = "E".repeat(320) + "_TAIL_MARKER"
         val errorClient = OpenAiClient(
             config = validConfig(),
-            httpClient = fakeHttpClient(500, "internal server error"),
+            httpClient = fakeHttpClient(500, longErrorBody),
         )
         var httpError: LlmException? = null
         try {
@@ -381,6 +467,7 @@ class OpenAiCodecTest {
             httpError = e
         }
         assertTrue(httpError?.message?.contains("HTTP 500") == true)
+        assertTrue(httpError?.message?.contains("_TAIL_MARKER") == true)
 
         val invalidUrlClient = OpenAiClient(
             config = validConfig(baseUrl = "not-a-valid-url"),
@@ -393,5 +480,48 @@ class OpenAiCodecTest {
             urlError = e
         }
         assertTrue(urlError != null)
+    }
+
+    @Test
+    fun openAiClient_send_appliesReasoningEffortOverrideAndTemperatureRule() = runTest {
+        val responseJson = """
+            {
+              "status": "completed",
+              "output": [
+                {
+                  "type": "function_call",
+                  "call_id": "call_ok",
+                  "name": "finish",
+                  "arguments": "{\"summary\":\"완료\",\"reason\":\"끝\"}"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val bodies = mutableListOf<String>()
+        val client = OpenAiClient(
+            config = validConfig(reasoningEffort = "none", temperature = 0.0),
+            httpClient = fakeHttpClient(200, responseJson) { req ->
+                val buffer = okio.Buffer()
+                req.body?.writeTo(buffer)
+                bodies.add(buffer.readUtf8())
+            },
+        )
+
+        client.send(listOf(ChatMessage.User("기본")))
+        client.send(listOf(ChatMessage.User("추론")), reasoningEffortOverride = "medium")
+
+        val defaultPayload = Json.parseToJsonElement(bodies[0]).jsonObject
+        assertEquals("none", defaultPayload["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertTrue(defaultPayload.containsKey("temperature"))
+        assertFalse(defaultPayload.containsKey("include"))
+
+        val overridePayload = Json.parseToJsonElement(bodies[1]).jsonObject
+        assertEquals("medium", overridePayload["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertFalse(overridePayload.containsKey("temperature"))
+        assertEquals(
+            listOf("reasoning.encrypted_content"),
+            overridePayload["include"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
     }
 }
