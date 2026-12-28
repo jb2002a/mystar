@@ -20,6 +20,22 @@ class ToolSchemasAndParserTest {
     }
 
     @Test
+    fun allTools_includeRequiredReasonLast() {
+        for (def in ToolSchemas.definitions) {
+            val lastParam = def.parameters.lastOrNull()
+            assertNotNull("도구 ${def.name}에 파라미터가 있어야 함", lastParam)
+            assertEquals("도구 ${def.name}의 마지막 파라미터는 reason이어야 함", "reason", lastParam!!.name)
+            assertTrue("도구 ${def.name}의 reason은 필수여야 함", lastParam.required)
+            assertEquals(
+                "도구 ${def.name}의 reason 설명이 일치해야 함",
+                "툴 선택의 간단한 근거를 한 문장으로 작성한다.",
+                lastParam.description,
+            )
+            assertTrue("도구 ${def.name}에 thought 파라미터가 남아있으면 안 됨", def.parameters.none { it.name == "thought" })
+        }
+    }
+
+    @Test
     fun openAppSchema_usesPackageParameter() {
         val openApp = ToolSchemas.findByName("open_app")!!
         val paramNames = openApp.parameters.map { it.name }

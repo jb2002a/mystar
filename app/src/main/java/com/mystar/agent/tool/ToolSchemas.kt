@@ -122,6 +122,6 @@ object ToolSchemas {
 
     private fun reasonParam(): ToolParameter = ToolParameter(
         name = "reason",
-        description = "이 도구를 지금 고른 이유. 한 문장.",
+        description = "툴 선택의 간단한 근거를 한 문장으로 작성한다.",
     )
 }
